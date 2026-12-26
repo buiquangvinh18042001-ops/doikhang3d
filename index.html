@@ -5461,7 +5461,7 @@ class Fighter {
   }
   awaken(force = false) { const isGoku = this.key === 'viem', isSasuke = this.key === 'uminh'; if (this.awkU || G.cine || (!force && ((!isGoku && !isSasuke && this.hp > this.max * .42) || (isGoku && this.hp > this.max * .42 && this.uiBar < 100) || (isSasuke && this.hp > this.max * .42 && this.rage < 50))) || !(this.canAct || this.state === 'hit' || this.state === 'charge')) return; this.awkU = true; if (isGoku) { G.startUICine(this); return; } this.awk = isSasuke ? 30 : 14; if (isSasuke) { this.setSusanoo('rib'); this.armT = 30; } this.en = 100; this.guard = 100; this.inv = 1.1; this.set_('cineA', .85); G.slow(.35, .5); const ac = isSasuke ? 0x8a38ff : this.c; FX.pillar(this.x, this.z, ac, 2.2, 13, 1.5); FX.explode(this.x, .9, this.z, ac, 3.8); FX.ring(this.x, .08, this.z, ac, 9, .9); SND.play('power', 1, this.x); SND.play('thunder', .6, this.x); G.banner(isSasuke ? 'SUSANOO · DẠNG CUNG' : 'THỨC TỈNH', isSasuke ? 'Sasuke · Cung Tiễn' : this.H.name, ac); POST.rb = 1; if (this.dist < 4.5) { const o = this.opp, a = this.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; } }
   skill(i) { if (this.state === 'atk' ? !(this.A.kind !== 'skill' && this.A.kind !== 'ult' && this.at > (this.A.hits[0] || { t: .1 }).t + .02) : !this.canAct && this.state !== 'dash') return false; const S = this.H.sk[i]; if (this.cds[i] > 0 || this.en < S[1] || G.lock) { if (!this.isAI) SND.play('tick', .25, undefined, .6, 0); return false; } if (!this.grounded && this.y > 1.6) return false; this.en -= S[1]; this.cds[i] = S[2]; this.y = 0; this.vy = 0; const form = this.key === 'uminh' ? (this.susanoo === 'full' ? 'uminhSusanooFull' : this.susanoo === 'rib' ? 'uminhSusanooRib' : 'uminh') : this.key !== 'viem' ? this.key : this.awk > 0 ? 'viemUI' : this.uiSign ? 'viemUISign' : this.ssb ? 'viemSSB' : this.ssg ? 'viemSSG' : this.ssj3 ? 'viemSSJ3' : this.ssj2 ? 'viemSSJ2' : 'viem'; const NM = { uminhSusanooFull: ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'], uminhSusanooRib: ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'], viemUI: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'], viemUISign: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'], viemSSB: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'], viemSSG: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'], viemSSJ3: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'], viemSSJ2: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] }; G.skillName(NM[form] ? NM[form][i] : S[0], this); SKILLS[form][i](this, this.opp); return true; }
-  ult() { if (this.rage < 100 || !this.canAct || !this.grounded || G.cine || this.opp.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; G.startCine(this); return true; }
+  ult() { if (this.rage < 100 || !this.canAct || !this.grounded || G.cine || this.opp.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; if (this.key === 'uminh' && this.susanoo === 'full') { ULTS.uminhFull(this, this.opp); return true; } G.startCine(this); return true; }
   // ---- cập nhật ----
   update(dt, I) {
     this.inp = I; const o = this.opp; this.t -= dt; for (let i = 0; i < 3; i++) this.cds[i] = Math.max(0, this.cds[i] - dt * (this.awk > 0 ? 1.6 : 1)); for (const k of ['cT', 'inv', 'armT', 'absShield', 'blackBurn', 'dcd', 'burst', 'slow', 'awk', 'bufT', 'counter', 'flash']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); this.launchT += dt; this.hitT += dt; if (this.hitT > 1.1 && !['hit', 'air', 'stun', 'frozen', 'down'].includes(this.state)) { this.hits = 0; this.hitDmg = 0; } this.en = Math.min(100, this.en + dt * (this.awk > 0 ? 13 : 5.5)); if (this.state !== 'block') this.guard = Math.min(100, this.guard + dt * 14); this.hpS = this.hitT > .5 ? damp(this.hpS, this.hp, 5, dt) : this.hpS; if (this.chill > 0) this.chill = Math.max(0, this.chill - dt * .28); if (this.shock > 0) this.shock = Math.max(0, this.shock - dt * .25); if (this.aura && (this.aura.t -= dt) <= 0) this.aura = null; if (this.inf && (this.inf.t -= dt) <= 0) this.inf = null; if ((this.key === 'viem' && this.awk > 0) || this.absShield > 0) { this.burn = 0; this.blackBurn = 0; this.slow = 0; } if (this.burn > 0) { this.burn -= dt; G.dot(this, 11 * dt); if (Math.random() < dt * 26) FX.flame(this.x + rnds(.25), this.y + rand(.3, 1.4), this.z + rnds(.25), 1, .1, [4, 1.2, .2], .5, 1.6); } if (this.blackBurn > 0) { G.dot(this, 26 * dt); if (Math.random() < dt * 36) FX.p(this.x + rnds(.35), this.y + rand(.2, 1.5), this.z + rnds(.35), rnds(.4), rand(1.4, 3.2), rnds(.4), { smoke: 1, k: 1, c: Math.random() < .7 ? [.03, .01, .05] : [2.4, .45, 4.2], s: .42, s1: .95, l: .55, a: .9 }); }
@@ -6412,13 +6412,23 @@ const ULTS = {
       if (t >= 3.0) { f.scr = null; f.y = 0; f.vy = 0; G.ultCam = null; POST.des = 0; }
     };
   },
-  // SASUKE (Chiêu 4 khi đã ở Susanoo Toàn Thể): Tích sét tạo Mũi Tên Indra bắn nổ lôi điện cực đại
+  // SASUKE (Chiêu 4 khi đã ở Susanoo Toàn Thể): Giữ tối đa 12s tích sét vào Mũi Tên Indra & làm mờ dần Susanoo
   uminhFull(f, o) {
-    f.inv = 4.0; POST.des = .45;
-    const a0 = f.to(); f.ang = a0;
-    f.start({ clip: 'castF', kind: 'ult', dur: 3.1, hits: [], ev: [] });
+    let ch = 0, fired = 0, animT = 0, projRef = null;
+    const maxCh = 12.0, aiHold = f.isAI ? rand(1.1, 2.6) : 0;
+    const a0 = f.to(); f.ang = a0; f.inv = 3.0; POST.des = .45;
+    f.start({ clip: 'castF', kind: 'ult', dur: 16, hits: [], ev: [] });
     SND.play('power', 1.45, f.x, .85); SND.play('thunder', 1.3, f.x);
-    G.banner('MŨI TÊN INDRA', 'Susanoo · Tích Tụ Lôi Điện', 0x6fe3ff);
+    G.banner('MŨI TÊN INDRA', 'Giữ để tích sét (tối đa 12s)', 0x6fe3ff);
+    const setSusanooGlow = k => {
+      if (!f.rig || !f.rig.susanooM) return;
+      f.rig.susanooM.traverse(m => {
+        if (!m.isMesh || !m.material) return;
+        if (m.userData._bEm === undefined) { m.userData._bEm = m.material.emissiveIntensity || 1; m.userData._bOp = m.material.opacity ?? 1; }
+        if (m.material.emissiveIntensity !== undefined) m.material.emissiveIntensity = m.userData._bEm * k;
+        if (m.material.transparent) m.material.opacity = m.userData._bOp * (.42 + .58 * k);
+      });
+    };
     const bowG = new THREE.Group();
     const bow = new THREE.Mesh(new THREE.TorusGeometry(3.2, .16, 8, 28, PI * 1.15), MATS.glow(0x6fe3ff, 5.2));
     bow.rotation.set(0, PI / 2, -PI * .58);
@@ -6427,24 +6437,24 @@ const ULTS = {
     const head = new THREE.Mesh(new THREE.ConeGeometry(.52, 1.75, 4), MATS.glow(0x38b6ff, 6.0));
     head.rotation.x = PI / 2; head.position.z = 4.1;
     bowG.add(bow, shaft, head);
-    let t = 0, fired = 0, projRef = null;
-    FX.push(bowG, 1.6, (e, u) => {
-      if (fired || f.hp <= 0) { e.dead = 1; return; }
-      const q = f.dir(), sc = .6 + Math.min(1, t / 1.15) * .75;
+    FX.push(bowG, maxCh + 2, () => {
+      if (fired || f.hp <= 0 || f.state !== 'atk') { bowG.visible = false; return; }
+      const q = f.dir(), uCh = Math.min(1, ch / maxCh), sc = .65 + uCh * 1.6;
+      bowG.visible = true;
       bowG.position.set(f.x + q.x * 2.8, f.y + 8.6, f.z + q.z * 2.8);
       bowG.rotation.y = f.ang; bowG.scale.setScalar(sc);
-      FX.light(bowG.position.x, bowG.position.y, bowG.position.z, 0x6fe3ff, 130 * sc, 18);
+      FX.light(bowG.position.x, bowG.position.y, bowG.position.z, 0x6fe3ff, 130 * sc, 20);
     });
     G.ultCam = (P, L) => {
       if (!fired) {
-        const q = f.ang + lerp(-.4, .35, Math.min(1, t / 1.3));
-        P.set(f.x + Math.sin(q) * 9.5, f.y + 10.8, f.z + Math.cos(q) * 9.5);
+        const q = f.ang + lerp(-.4, .35, Math.min(1, ch / 3.0));
+        P.set(f.x + Math.sin(q) * (9.5 + Math.min(4, ch * .35)), f.y + 10.8, f.z + Math.cos(q) * (9.5 + Math.min(4, ch * .35)));
         L.set(f.x + Math.sin(f.ang) * 2.2, f.y + 8.8, f.z + Math.cos(f.ang) * 2.2);
         return { k: 14, fov: 48 };
       }
       if (projRef && projRef.life > 0) {
         const q = f.ang + .72;
-        P.set(projRef.x + Math.sin(q) * 7.5, projRef.y + 2.6, projRef.z + Math.cos(q) * 7.5);
+        P.set(projRef.x + Math.sin(q) * 7.8, projRef.y + 2.6, projRef.z + Math.cos(q) * 7.8);
         L.set(projRef.x, projRef.y, projRef.z);
         return { k: 18, fov: 50 };
       }
@@ -6454,59 +6464,65 @@ const ULTS = {
       return { k: 12, fov: 48 };
     };
     f.scr = dt => {
-      t += dt;
-      if (f.hp <= 0) { f.scr = null; G.ultCam = null; POST.des = 0; return; }
+      if (f.hp <= 0) { setSusanooGlow(1); f.scr = null; G.ultCam = null; POST.des = 0; return; }
       if (!fired) {
-        f.at = Math.min(f.at, .15); f.ang = f.to();
+        ch += dt; f.at = Math.min(f.at, .15); f.ang = f.to(); f.inv = Math.max(f.inv, 1.5);
+        if (f.awk > 0) f.awk = Math.max(f.awk, 2.5);
+        const uCh = Math.min(1, ch / maxCh);
+        setSusanooGlow(1 - uCh * .82);
         const q = f.dir(), ax = f.x + q.x * 3.0, ay = f.y + 8.6, az = f.z + q.z * 3.0;
-        if (Math.random() < dt * 36) {
-          FX.bolt(v3(ax + rnds(5.5), ay + rand(-2, 7), az + rnds(5.5)), v3(ax, ay, az), Math.random() < .5 ? 0x6fe3ff : 0xe8f8ff, .12, .22, .25);
-          FX.p(ax + rnds(3.2), ay + rnds(2.5), az + rnds(3.2), 0, 1.5, 0, { c: [2.2, 4.4, 6.0], s: .38, l: .28 });
+        if (Math.random() < dt * (28 + uCh * 32)) {
+          FX.bolt(v3(ax + rnds(5.5 + uCh * 3), ay + rand(-2, 7 + uCh * 3), az + rnds(5.5 + uCh * 3)), v3(ax, ay, az), Math.random() < .5 ? 0x6fe3ff : 0xe8f8ff, .1 + uCh * .08, .22, .25);
+          FX.p(ax + rnds(3.2), ay + rnds(2.5), az + rnds(3.2), 0, 1.5, 0, { c: [2.2, 4.4, 6.0], s: .38 + uCh * .25, l: .28 });
         }
-        if (t >= 1.35) {
+        const held = f.isAI ? ch < aiHold : (f.inp && f.inp.ultH);
+        if ((!held && ch >= .2) || ch >= maxCh) {
           fired = 1; f.at = .26; f.A.dur = 1.65;
+          const sc = 1.0 + uCh * 1.15;
           const arr = new THREE.Group();
-          const aS = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 6.2, 8), MATS.glow(0xe8f8ff, 7.0));
+          const aS = new THREE.Mesh(new THREE.CylinderGeometry(.16 * sc, .16 * sc, 6.2 * sc, 8), MATS.glow(0xe8f8ff, 7.0));
           aS.rotation.x = PI / 2;
-          const aH = new THREE.Mesh(new THREE.ConeGeometry(.62, 2.1, 4), MATS.glow(0x6fe3ff, 6.5));
-          aH.rotation.x = PI / 2; aH.position.z = 3.4;
-          const aG = new THREE.Mesh(new THREE.ConeGeometry(.82, 2.4, 4), MATS.glow(0x8a38ff, 4.5));
-          aG.rotation.x = PI / 2; aG.position.z = 3.2;
+          const aH = new THREE.Mesh(new THREE.ConeGeometry(.62 * sc, 2.1 * sc, 4), MATS.glow(0x6fe3ff, 6.5));
+          aH.rotation.x = PI / 2; aH.position.z = 3.4 * sc;
+          const aG = new THREE.Mesh(new THREE.ConeGeometry(.82 * sc, 2.4 * sc, 4), MATS.glow(0x8a38ff, 4.5));
+          aG.rotation.x = PI / 2; aG.position.z = 3.2 * sc;
           arr.add(aS, aH, aG); arr.rotation.y = f.ang;
           SND.play('boom', 1.45, f.x, .95); SND.play('thunder', 1.5, f.x); SND.play('whoosh', 1.4, f.x, 1.2);
-          G.shake(1.3); POST.flash(0x6fe3ff, .9);
-          FX.ring(ax, ay, az, 0x6fe3ff, 5.5, .45, [PI / 2, f.ang, 0]);
+          G.shake(1.3 + uCh * .7); POST.flash(0x6fe3ff, .9 + uCh * .4);
+          FX.ring(ax, ay, az, 0x6fe3ff, 5.5 * sc, .45, [PI / 2, f.ang, 0]);
           const dx = o.x - ax, dy = (o.y + 1.2) - ay, dz = o.z - az, L = Math.hypot(dx, dy, dz) || 1;
-          projRef = G.proj({ f, x: ax, y: ay, z: az, vx: dx / L * 38, vy: dy / L * 38, vz: dz / L * 38, r: 2.3, life: 1.25, mesh: arr,
-            h: { dmg: 440, kb: 16, up: 12, st: 1.6, unb: .9, heavy: 1, ult: 1, el: 'loi', yr: 12, stun: 1.4, snd: 'boom' },
+          projRef = G.proj({ f, x: ax, y: ay, z: az, vx: dx / L * (38 + uCh * 10), vy: dy / L * (38 + uCh * 10), vz: dz / L * (38 + uCh * 10), r: 2.3 + uCh * 1.4, life: 1.25, mesh: arr,
+            h: { dmg: Math.round(360 + ch * 32), kb: 16 + uCh * 6, up: 12 + uCh * 4, st: 1.6, unb: .9, heavy: 1, ult: 1, el: 'loi', yr: 12, stun: 1.4 + uCh * .6, snd: 'boom' },
             up(p, dt2) {
               const tx = o.x - p.x, ty = o.y + 1.1 - p.y, tz = o.z - p.z, LL = Math.hypot(tx, ty, tz) || 1;
-              p.vx = lerp(p.vx, tx / LL * 38, dt2 * 7); p.vy = lerp(p.vy, ty / LL * 38, dt2 * 7); p.vz = lerp(p.vz, tz / LL * 38, dt2 * 7);
+              const spd = 38 + uCh * 10;
+              p.vx = lerp(p.vx, tx / LL * spd, dt2 * 7); p.vy = lerp(p.vy, ty / LL * spd, dt2 * 7); p.vz = lerp(p.vz, tz / LL * spd, dt2 * 7);
               p.mesh.rotation.y = Math.atan2(p.vx, p.vz);
               const sp = Math.hypot(p.vx, p.vy, p.vz) || 1, bx = p.vx / sp, by = p.vy / sp, bz = p.vz / sp;
-              FX.light(p.x, p.y, p.z, 0x6fe3ff, 150, 18);
-              FX.bolt(v3(p.x, p.y, p.z), v3(p.x - bx * rand(3.5, 6.5) + rnds(.9), p.y - by * rand(3.5, 6.5) + rnds(.9), p.z - bz * rand(3.5, 6.5) + rnds(.9)), 0x6fe3ff, .16, .26, .22);
-              FX.bolt(v3(p.x, p.y, p.z), v3(p.x - bx * rand(2.5, 5.0) + rnds(.6), p.y - by * rand(2.5, 5.0) + rnds(.6), p.z - bz * rand(2.5, 5.0) + rnds(.6)), 0xe8f8ff, .09, .18, .28);
-              FX.p(p.x - bx * 1.5 + rnds(.4), p.y - by * 1.5 + rnds(.4), p.z - bz * 1.5 + rnds(.4), -bx * 4, -by * 4, -bz * 4, { c: [2.5, 4.6, 6.2], s: .48, s1: .05, l: .34 });
+              FX.light(p.x, p.y, p.z, 0x6fe3ff, 150 * sc, 20);
+              FX.bolt(v3(p.x, p.y, p.z), v3(p.x - bx * rand(3.5, 6.5) + rnds(.9), p.y - by * rand(3.5, 6.5) + rnds(.9), p.z - bz * rand(3.5, 6.5) + rnds(.9)), 0x6fe3ff, .16 * sc, .26, .22);
+              FX.bolt(v3(p.x, p.y, p.z), v3(p.x - bx * rand(2.5, 5.0) + rnds(.6), p.y - by * rand(2.5, 5.0) + rnds(.6), p.z - bz * rand(2.5, 5.0) + rnds(.6)), 0xe8f8ff, .09 * sc, .18, .28);
+              FX.p(p.x - bx * 1.5 + rnds(.4), p.y - by * 1.5 + rnds(.4), p.z - bz * 1.5 + rnds(.4), -bx * 4, -by * 4, -bz * 4, { c: [2.5, 4.6, 6.2], s: .48 * sc, s1: .05, l: .34 });
             },
             end(p) {
               const ex = p.x, ey = Math.max(.8, p.y), ez = p.z;
               SND.play('boom', 1.7, ex); SND.play('thunder', 1.6, ex);
-              G.shake(2.2); POST.flash(0x8fdcff, 1.5); POST.rb = 1.5; POST.ca = 1.0;
-              FX.sphere(ex, ey, ez, 0x38d4ff, 8.8, .72);
-              FX.pillar(ex, ez, 0x8fdcff, 4.2, 22, 1.4);
-              FX.ring(ex, .18, ez, 0xe8f8ff, 11.5, .85);
-              FX.ring(ex, .25, ez, 0x6fe3ff, 8.5, .65);
-              FX.explode(ex, ey, ez, 0x6fe3ff, 7.2, { sh: 2.6, vol: 1.6 });
+              G.shake(2.2 + uCh * .8); POST.flash(0x8fdcff, 1.5); POST.rb = 1.5; POST.ca = 1.0;
+              FX.sphere(ex, ey, ez, 0x38d4ff, 8.8 * sc, .75);
+              FX.pillar(ex, ez, 0x8fdcff, 4.2 * sc, 24, 1.4);
+              FX.ring(ex, .18, ez, 0xe8f8ff, 11.5 * sc, .85);
+              FX.ring(ex, .25, ez, 0x6fe3ff, 8.5 * sc, .65);
+              FX.explode(ex, ey, ez, 0x6fe3ff, 7.2 * sc, { sh: 2.6, vol: 1.6 });
               for (let i = 0; i < 12; i++) {
                 const a = i / 12 * TAU;
-                FX.bolt(v3(ex, ey + 1.5, ez), v3(ex + Math.cos(a) * 9.5, .4, ez + Math.sin(a) * 9.5), i % 2 ? 0x6fe3ff : 0xe8f8ff, .18, .4, .35);
+                FX.bolt(v3(ex, ey + 1.5, ez), v3(ex + Math.cos(a) * 9.5 * sc, .4, ez + Math.sin(a) * 9.5 * sc), i % 2 ? 0x6fe3ff : 0xe8f8ff, .18 * sc, .4, .35);
               }
             }
           });
         }
-      } else if (t >= 2.95) {
-        f.scr = null; f.inv = .6; G.ultCam = null; POST.des = 0;
+      } else {
+        animT += dt;
+        if (animT >= 1.5) { setSusanooGlow(1); f.scr = null; f.inv = .6; G.ultCam = null; POST.des = 0; }
       }
     };
   },
