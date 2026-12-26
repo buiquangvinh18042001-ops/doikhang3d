@@ -5456,6 +5456,7 @@ class Fighter {
     if (this.dom && this.dom.sk) {
       const sk = mode === 'full' ? ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'] : mode === 'rib' ? ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'] : this.H.sk.map(s => s[0]);
       for (let i = 0; i < 3; i++) if (this.dom.sk[i]) this.dom.sk[i].querySelector('span').textContent = sk[i];
+      if (this.dom.sk[3]) this.dom.sk[3].querySelector('span').textContent = mode === 'full' ? 'Mũi Tên Indra' : this.H.ult;
     }
   }
   awaken(force = false) { const isGoku = this.key === 'viem', isSasuke = this.key === 'uminh'; if (this.awkU || G.cine || (!force && ((!isGoku && !isSasuke && this.hp > this.max * .42) || (isGoku && this.hp > this.max * .42 && this.uiBar < 100) || (isSasuke && this.hp > this.max * .42 && this.rage < 50))) || !(this.canAct || this.state === 'hit' || this.state === 'charge')) return; this.awkU = true; if (isGoku) { G.startUICine(this); return; } this.awk = isSasuke ? 30 : 14; if (isSasuke) { this.setSusanoo('rib'); this.armT = 30; } this.en = 100; this.guard = 100; this.inv = 1.1; this.set_('cineA', .85); G.slow(.35, .5); const ac = isSasuke ? 0x8a38ff : this.c; FX.pillar(this.x, this.z, ac, 2.2, 13, 1.5); FX.explode(this.x, .9, this.z, ac, 3.8); FX.ring(this.x, .08, this.z, ac, 9, .9); SND.play('power', 1, this.x); SND.play('thunder', .6, this.x); G.banner(isSasuke ? 'SUSANOO · DẠNG CUNG' : 'THỨC TỈNH', isSasuke ? 'Sasuke · Cung Tiễn' : this.H.name, ac); POST.rb = 1; if (this.dist < 4.5) { const o = this.opp, a = this.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; } }
@@ -6355,7 +6356,7 @@ const ULTS = {
   han(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.2, hits: [], ev: [] }); SND.play('power', 1.1, f.x, 1.3); const x = o.x, z = o.z; FX.telegraph(x, z, 4.2, 0x56d848, 1.6); for (let i = 0; i < 12; i++) G.later(i * .06, () => { const a = i / 12 * TAU, ox = x + Math.cos(a) * 3.4, oz = z + Math.sin(a) * 3.4, m = FX.orbMesh(0xb8ff5c, .26); SND.play('zap', .4, ox, 1.5); FX.push(m, 1.4 - i * .06, (e, u) => { const k = u > .65 ? ((u - .65) / .35) ** 2 : 0; m.position.set(lerp(ox, o.x, k), lerp(2.2 + (i % 3) * .5, o.y + 1, k), lerp(oz, o.z, k)); }); }); G.later(1.45, () => { FX.explode(o.x, 1, o.z, 0x56d848, 4.5, { sh: 1.9, vol: 1.3 }); FX.pillar(o.x, o.z, 0xb8ff5c, 2.4, 12, 1.1); POST.flash(0xb8ff5c, 1); POST.rb = 1.1; SND.play('boom', 1.3, o.x); G.area(f, o.x, o.z, 4.5, { dmg: 330, kb: 9, up: 10, st: 2, unb: .5, heavy: 1, ult: 1, yr: 8, stun: 1 }); }); },
   // NARUTO: Phong Độn - Rasenshuriken
   thach(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.1, sp: .7, hits: [], ev: [] }); SND.play('wind', 1.3, f.x, .9); const x = o.x, z = o.z; const g = new THREE.Group(); g.add(FX.orbMesh(0x5ce1ff, .45)); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .08, 8, 24), MATS.glow(0x8fdcff, 3)); ring.rotation.x = PI / 2; g.add(ring); FX.telegraph(x, z, 4.4, 0x5ce1ff, 1.8); FX.push(g, 1.75, (e, u) => { g.rotation.y += .45; if (u < .45) g.position.set(f.x, 2.4, f.z); else { const k = (u - .45) / .55; g.position.set(lerp(f.x, x, k), lerp(2.4, 1.1, k), lerp(f.z, z, k)); } }).end = () => { FX.tornado(x, z, 4.2, 12, 1.5, 0x5ce1ff); FX.explode(x, 1, z, 0x5ce1ff, 4.8, { sh: 2, vol: 1.4 }); POST.flash(0x9fe4ff, 1); POST.rb = 1.2; SND.play('boom', 1.3, x); G.area(f, x, z, 4.8, { dmg: 345, kb: 9, up: 11, st: 1, unb: .5, heavy: 1, ult: 1, yr: 9, stun: 1 }); }; },
-  // SASUKE (Chiêu 4): Biến thành Susanoo Toàn Chân Thể khổng lồ như video (tồn tại 50 giây)
+  // SASUKE (Chiêu 4 lần 1): Biến thành Susanoo Toàn Chân Thể khổng lồ như video (tồn tại 50 giây)
   uminh(f, o) {
     f.inv = 4.2; POST.des = .68;
     f.setSusanoo('full'); f.awk = Math.max(f.awk, 50); f.armT = Math.max(f.armT, 50); f.awkU = true;
@@ -6409,6 +6410,104 @@ const ULTS = {
         G.area(f, ox, oz, 5.8, { dmg: 380, kb: 12, up: 10, st: 1.5, unb: .8, heavy: 1, ult: 1, yr: 12, stun: 1.1 });
       }
       if (t >= 3.0) { f.scr = null; f.y = 0; f.vy = 0; G.ultCam = null; POST.des = 0; }
+    };
+  },
+  // SASUKE (Chiêu 4 khi đã ở Susanoo Toàn Thể): Tích sét tạo Mũi Tên Indra bắn nổ lôi điện cực đại
+  uminhFull(f, o) {
+    f.inv = 4.0; POST.des = .45;
+    const a0 = f.to(); f.ang = a0;
+    f.start({ clip: 'castF', kind: 'ult', dur: 3.1, hits: [], ev: [] });
+    SND.play('power', 1.45, f.x, .85); SND.play('thunder', 1.3, f.x);
+    G.banner('MŨI TÊN INDRA', 'Susanoo · Tích Tụ Lôi Điện', 0x6fe3ff);
+    const bowG = new THREE.Group();
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(3.2, .16, 8, 28, PI * 1.15), MATS.glow(0x6fe3ff, 5.2));
+    bow.rotation.set(0, PI / 2, -PI * .58);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 5.2, 8), MATS.glow(0xe8f8ff, 6.5));
+    shaft.rotation.x = PI / 2; shaft.position.z = 1.2;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(.52, 1.75, 4), MATS.glow(0x38b6ff, 6.0));
+    head.rotation.x = PI / 2; head.position.z = 4.1;
+    bowG.add(bow, shaft, head);
+    let t = 0, fired = 0, projRef = null;
+    FX.push(bowG, 1.6, (e, u) => {
+      if (fired || f.hp <= 0) { e.dead = 1; return; }
+      const q = f.dir(), sc = .6 + Math.min(1, t / 1.15) * .75;
+      bowG.position.set(f.x + q.x * 2.8, f.y + 8.6, f.z + q.z * 2.8);
+      bowG.rotation.y = f.ang; bowG.scale.setScalar(sc);
+      FX.light(bowG.position.x, bowG.position.y, bowG.position.z, 0x6fe3ff, 130 * sc, 18);
+    });
+    G.ultCam = (P, L) => {
+      if (!fired) {
+        const q = f.ang + lerp(-.4, .35, Math.min(1, t / 1.3));
+        P.set(f.x + Math.sin(q) * 9.5, f.y + 10.8, f.z + Math.cos(q) * 9.5);
+        L.set(f.x + Math.sin(f.ang) * 2.2, f.y + 8.8, f.z + Math.cos(f.ang) * 2.2);
+        return { k: 14, fov: 48 };
+      }
+      if (projRef && projRef.life > 0) {
+        const q = f.ang + .72;
+        P.set(projRef.x + Math.sin(q) * 7.5, projRef.y + 2.6, projRef.z + Math.cos(q) * 7.5);
+        L.set(projRef.x, projRef.y, projRef.z);
+        return { k: 18, fov: 50 };
+      }
+      const q = f.ang + .65;
+      P.set(o.x + Math.sin(q) * 14.5, 7.2, o.z + Math.cos(q) * 14.5);
+      L.set(o.x, 2.5, o.z);
+      return { k: 12, fov: 48 };
+    };
+    f.scr = dt => {
+      t += dt;
+      if (f.hp <= 0) { f.scr = null; G.ultCam = null; POST.des = 0; return; }
+      if (!fired) {
+        f.at = Math.min(f.at, .15); f.ang = f.to();
+        const q = f.dir(), ax = f.x + q.x * 3.0, ay = f.y + 8.6, az = f.z + q.z * 3.0;
+        if (Math.random() < dt * 36) {
+          FX.bolt(v3(ax + rnds(5.5), ay + rand(-2, 7), az + rnds(5.5)), v3(ax, ay, az), Math.random() < .5 ? 0x6fe3ff : 0xe8f8ff, .12, .22, .25);
+          FX.p(ax + rnds(3.2), ay + rnds(2.5), az + rnds(3.2), 0, 1.5, 0, { c: [2.2, 4.4, 6.0], s: .38, l: .28 });
+        }
+        if (t >= 1.35) {
+          fired = 1; f.at = .26; f.A.dur = 1.65;
+          const arr = new THREE.Group();
+          const aS = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 6.2, 8), MATS.glow(0xe8f8ff, 7.0));
+          aS.rotation.x = PI / 2;
+          const aH = new THREE.Mesh(new THREE.ConeGeometry(.62, 2.1, 4), MATS.glow(0x6fe3ff, 6.5));
+          aH.rotation.x = PI / 2; aH.position.z = 3.4;
+          const aG = new THREE.Mesh(new THREE.ConeGeometry(.82, 2.4, 4), MATS.glow(0x8a38ff, 4.5));
+          aG.rotation.x = PI / 2; aG.position.z = 3.2;
+          arr.add(aS, aH, aG); arr.rotation.y = f.ang;
+          SND.play('boom', 1.45, f.x, .95); SND.play('thunder', 1.5, f.x); SND.play('whoosh', 1.4, f.x, 1.2);
+          G.shake(1.3); POST.flash(0x6fe3ff, .9);
+          FX.ring(ax, ay, az, 0x6fe3ff, 5.5, .45, [PI / 2, f.ang, 0]);
+          const dx = o.x - ax, dy = (o.y + 1.2) - ay, dz = o.z - az, L = Math.hypot(dx, dy, dz) || 1;
+          projRef = G.proj({ f, x: ax, y: ay, z: az, vx: dx / L * 38, vy: dy / L * 38, vz: dz / L * 38, r: 2.3, life: 1.25, mesh: arr,
+            h: { dmg: 440, kb: 16, up: 12, st: 1.6, unb: .9, heavy: 1, ult: 1, el: 'loi', yr: 12, stun: 1.4, snd: 'boom' },
+            up(p, dt2) {
+              const tx = o.x - p.x, ty = o.y + 1.1 - p.y, tz = o.z - p.z, LL = Math.hypot(tx, ty, tz) || 1;
+              p.vx = lerp(p.vx, tx / LL * 38, dt2 * 7); p.vy = lerp(p.vy, ty / LL * 38, dt2 * 7); p.vz = lerp(p.vz, tz / LL * 38, dt2 * 7);
+              p.mesh.rotation.y = Math.atan2(p.vx, p.vz);
+              const sp = Math.hypot(p.vx, p.vy, p.vz) || 1, bx = p.vx / sp, by = p.vy / sp, bz = p.vz / sp;
+              FX.light(p.x, p.y, p.z, 0x6fe3ff, 150, 18);
+              FX.bolt(v3(p.x, p.y, p.z), v3(p.x - bx * rand(3.5, 6.5) + rnds(.9), p.y - by * rand(3.5, 6.5) + rnds(.9), p.z - bz * rand(3.5, 6.5) + rnds(.9)), 0x6fe3ff, .16, .26, .22);
+              FX.bolt(v3(p.x, p.y, p.z), v3(p.x - bx * rand(2.5, 5.0) + rnds(.6), p.y - by * rand(2.5, 5.0) + rnds(.6), p.z - bz * rand(2.5, 5.0) + rnds(.6)), 0xe8f8ff, .09, .18, .28);
+              FX.p(p.x - bx * 1.5 + rnds(.4), p.y - by * 1.5 + rnds(.4), p.z - bz * 1.5 + rnds(.4), -bx * 4, -by * 4, -bz * 4, { c: [2.5, 4.6, 6.2], s: .48, s1: .05, l: .34 });
+            },
+            end(p) {
+              const ex = p.x, ey = Math.max(.8, p.y), ez = p.z;
+              SND.play('boom', 1.7, ex); SND.play('thunder', 1.6, ex);
+              G.shake(2.2); POST.flash(0x8fdcff, 1.5); POST.rb = 1.5; POST.ca = 1.0;
+              FX.sphere(ex, ey, ez, 0x38d4ff, 8.8, .72);
+              FX.pillar(ex, ez, 0x8fdcff, 4.2, 22, 1.4);
+              FX.ring(ex, .18, ez, 0xe8f8ff, 11.5, .85);
+              FX.ring(ex, .25, ez, 0x6fe3ff, 8.5, .65);
+              FX.explode(ex, ey, ez, 0x6fe3ff, 7.2, { sh: 2.6, vol: 1.6 });
+              for (let i = 0; i < 12; i++) {
+                const a = i / 12 * TAU;
+                FX.bolt(v3(ex, ey + 1.5, ez), v3(ex + Math.cos(a) * 9.5, .4, ez + Math.sin(a) * 9.5), i % 2 ? 0x6fe3ff : 0xe8f8ff, .18, .4, .35);
+              }
+            }
+          });
+        }
+      } else if (t >= 2.95) {
+        f.scr = null; f.inv = .6; G.ultCam = null; POST.des = 0;
+      }
     };
   },
   // OROCHIMARU: Bát Kỳ Đại Xà (Yamata no Orochi)
@@ -6565,7 +6664,7 @@ const G = {
       }
       return;
     }
-    C.f.pt = Math.min(.45, C.t * .42); FX.aura(C.f, C.f.c, dt, 1.4); if (Math.random() < dt * 12) FX.ring(C.f.x, .05, C.f.z, C.f.c, 2.6, .5); if (C.t > 1.25) { const f = C.f; this.cine = null; this.lock = false; UI.cine(null); f.end(); POST.flash(f.c, .6); this.shake(.6); this.ultT = 3; (f.key !== 'viem' ? ULTS[f.key] : f.awk > 0 ? ULTS.viemUI : f.uiSign ? ULTS.viemUISign : f.ssb ? ULTS.viemSSB : f.ssg ? ULTS.viemSSG : (f.ssj2 || f.ssj3) ? ULTS.viemSSJ2 : ULTS.viem)(f, f.opp); }
+    C.f.pt = Math.min(.45, C.t * .42); FX.aura(C.f, C.f.c, dt, 1.4); if (Math.random() < dt * 12) FX.ring(C.f.x, .05, C.f.z, C.f.c, 2.6, .5); if (C.t > 1.25) { const f = C.f; this.cine = null; this.lock = false; UI.cine(null); f.end(); POST.flash(f.c, .6); this.shake(.6); this.ultT = 3; (f.key !== 'viem' ? (f.key === 'uminh' && f.susanoo === 'full' ? ULTS.uminhFull : ULTS[f.key]) : f.awk > 0 ? ULTS.viemUI : f.uiSign ? ULTS.viemUISign : f.ssb ? ULTS.viemSSB : f.ssg ? ULTS.viemSSG : (f.ssj2 || f.ssj3) ? ULTS.viemSSJ2 : ULTS.viem)(f, f.opp); }
   },
   ko(o) { if (o.hp > 0 || this.train || this.state !== 'fight') { if (this.train && o.hp <= 0) o.hp = 1; return; } if (this.mode === 'demo') { this.later(1.6, () => { this.resetRound(); }); this.state = 'koD'; o.set_('air'); o.vy = 5; o.y = .02; return; } this.endRound(o.opp); o.scr = null; o.thaw && o.frz && o.thaw(); o.set_('air'); o.launchT = 9; const a = o.opp.to(); o.kx = Math.sin(a) * 8; o.kz = Math.cos(a) * 8; o.vy = 6.5; o.y = Math.max(.02, o.y); },
   endRound(w) { if (this.state !== 'fight') return; this.state = 'ko'; this.stT = 0; this.winner = w; if (w) { this.wins[w.side]++; this.slow(.16, 1.5); POST.flash(0xffffff, 1.2); POST.rb = 1.3; this.shake(1.2); SND.play('gong', 1); SND.play('boom', 1); UI.big('HẠ GỤC', w.c); } else UI.big('HẾT GIỜ', 0xffffff); SND.uiMusic(false); SND.music(null); UI.pips(); },
