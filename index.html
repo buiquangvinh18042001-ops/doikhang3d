@@ -5461,13 +5461,13 @@ class Fighter {
       if (this.rig.susanooRib) this.rig.susanooRib.visible = false;
     }
     if (this.dom && this.dom.sk) {
-      const sk = mode ? ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'] : this.H.sk.map(s => s[0]);
+      const sk = mode === 'full' ? ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'] : mode === 'rib' ? ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'] : this.H.sk.map(s => s[0]);
       for (let i = 0; i < 3; i++) if (this.dom.sk[i]) this.dom.sk[i].querySelector('span').textContent = sk[i];
     }
   }
-  awaken(force = false) { const isGoku = this.key === 'viem', isSasuke = this.key === 'uminh'; if (this.awkU || G.cine || (!force && ((!isGoku && !isSasuke && this.hp > this.max * .42) || (isGoku && this.hp > this.max * .42 && this.uiBar < 100) || (isSasuke && this.hp > this.max * .42 && this.rage < 50))) || !(this.canAct || this.state === 'hit' || this.state === 'charge')) return; this.awkU = true; if (isGoku) { G.startUICine(this); return; } this.awk = isSasuke ? 30 : 14; if (isSasuke) { this.setSusanoo('rib'); this.armT = 30; } this.en = 100; this.guard = 100; this.inv = 1.1; this.set_('cineA', .85); G.slow(.35, .5); const ac = isSasuke ? 0x8a38ff : this.c; FX.pillar(this.x, this.z, ac, 2.2, 13, 1.5); FX.explode(this.x, .9, this.z, ac, 3.8); FX.ring(this.x, .08, this.z, ac, 9, .9); SND.play('power', 1, this.x); SND.play('thunder', .6, this.x); G.banner(isSasuke ? 'SUSANOO · KHUNG XƯƠNG' : 'THỨC TỈNH', isSasuke ? 'Sasuke · Susanoo' : this.H.name, ac); POST.rb = 1; if (this.dist < 4.5) { const o = this.opp, a = this.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; } }
-  skill(i) { if (this.state === 'atk' ? !(this.A.kind !== 'skill' && this.A.kind !== 'ult' && this.at > (this.A.hits[0] || { t: .1 }).t + .02) : !this.canAct && this.state !== 'dash') return false; const S = this.H.sk[i]; if (this.cds[i] > 0 || this.en < S[1] || G.lock) { if (!this.isAI) SND.play('tick', .25, undefined, .6, 0); return false; } if (!this.grounded && this.y > 1.6) return false; this.en -= S[1]; this.cds[i] = S[2]; this.y = 0; this.vy = 0; const form = this.key === 'uminh' ? (this.susanoo ? 'uminhSusanoo' : 'uminh') : this.key !== 'viem' ? this.key : this.awk > 0 ? 'viemUI' : this.uiSign ? 'viemUISign' : this.ssb ? 'viemSSB' : this.ssg ? 'viemSSG' : this.ssj3 ? 'viemSSJ3' : this.ssj2 ? 'viemSSJ2' : 'viem'; const NM = { uminhSusanoo: ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'], viemUI: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'], viemUISign: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'], viemSSB: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'], viemSSG: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'], viemSSJ3: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'], viemSSJ2: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] }; G.skillName(NM[form] ? NM[form][i] : S[0], this); SKILLS[form][i](this, this.opp); return true; }
-  ult() { if (this.rage < 100 || !this.canAct || !this.grounded || G.cine || this.opp.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; if (this.key === 'uminh') { ULTS.uminh(this, this.opp); return true; } G.startCine(this); return true; }
+  awaken(force = false) { const isGoku = this.key === 'viem', isSasuke = this.key === 'uminh'; if (this.awkU || G.cine || (!force && ((!isGoku && !isSasuke && this.hp > this.max * .42) || (isGoku && this.hp > this.max * .42 && this.uiBar < 100) || (isSasuke && this.hp > this.max * .42 && this.rage < 50))) || !(this.canAct || this.state === 'hit' || this.state === 'charge')) return; this.awkU = true; if (isGoku) { G.startUICine(this); return; } this.awk = isSasuke ? 30 : 14; if (isSasuke) { this.setSusanoo('rib'); this.armT = 30; } this.en = 100; this.guard = 100; this.inv = 1.1; this.set_('cineA', .85); G.slow(.35, .5); const ac = isSasuke ? 0x8a38ff : this.c; FX.pillar(this.x, this.z, ac, 2.2, 13, 1.5); FX.explode(this.x, .9, this.z, ac, 3.8); FX.ring(this.x, .08, this.z, ac, 9, .9); SND.play('power', 1, this.x); SND.play('thunder', .6, this.x); G.banner(isSasuke ? 'SUSANOO · DẠNG CUNG' : 'THỨC TỈNH', isSasuke ? 'Sasuke · Cung Tiễn' : this.H.name, ac); POST.rb = 1; if (this.dist < 4.5) { const o = this.opp, a = this.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; } }
+  skill(i) { if (this.state === 'atk' ? !(this.A.kind !== 'skill' && this.A.kind !== 'ult' && this.at > (this.A.hits[0] || { t: .1 }).t + .02) : !this.canAct && this.state !== 'dash') return false; const S = this.H.sk[i]; if (this.cds[i] > 0 || this.en < S[1] || G.lock) { if (!this.isAI) SND.play('tick', .25, undefined, .6, 0); return false; } if (!this.grounded && this.y > 1.6) return false; this.en -= S[1]; this.cds[i] = S[2]; this.y = 0; this.vy = 0; const form = this.key === 'uminh' ? (this.susanoo === 'full' ? 'uminhSusanooFull' : this.susanoo === 'rib' ? 'uminhSusanooRib' : 'uminh') : this.key !== 'viem' ? this.key : this.awk > 0 ? 'viemUI' : this.uiSign ? 'viemUISign' : this.ssb ? 'viemSSB' : this.ssg ? 'viemSSG' : this.ssj3 ? 'viemSSJ3' : this.ssj2 ? 'viemSSJ2' : 'viem'; const NM = { uminhSusanooFull: ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'], uminhSusanooRib: ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'], viemUI: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'], viemUISign: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'], viemSSB: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'], viemSSG: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'], viemSSJ3: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'], viemSSJ2: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] }; G.skillName(NM[form] ? NM[form][i] : S[0], this); SKILLS[form][i](this, this.opp); return true; }
+  ult() { if (this.rage < 100 || !this.canAct || !this.grounded || G.cine || this.opp.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; G.startCine(this); return true; }
   // ---- cập nhật ----
   update(dt, I) {
     this.inp = I; const o = this.opp; this.t -= dt; for (let i = 0; i < 3; i++) this.cds[i] = Math.max(0, this.cds[i] - dt * (this.awk > 0 ? 1.6 : 1)); for (const k of ['cT', 'inv', 'armT', 'absShield', 'blackBurn', 'dcd', 'burst', 'slow', 'awk', 'bufT', 'counter', 'flash']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); this.launchT += dt; this.hitT += dt; if (this.hitT > 1.1 && !['hit', 'air', 'stun', 'frozen', 'down'].includes(this.state)) { this.hits = 0; this.hitDmg = 0; } this.en = Math.min(100, this.en + dt * (this.awk > 0 ? 13 : 5.5)); if (this.state !== 'block') this.guard = Math.min(100, this.guard + dt * 14); this.hpS = this.hitT > .5 ? damp(this.hpS, this.hp, 5, dt) : this.hpS; if (this.chill > 0) this.chill = Math.max(0, this.chill - dt * .28); if (this.shock > 0) this.shock = Math.max(0, this.shock - dt * .25); if (this.aura && (this.aura.t -= dt) <= 0) this.aura = null; if (this.inf && (this.inf.t -= dt) <= 0) this.inf = null; if ((this.key === 'viem' && this.awk > 0) || this.absShield > 0) { this.burn = 0; this.blackBurn = 0; this.slow = 0; } if (this.burn > 0) { this.burn -= dt; G.dot(this, 11 * dt); if (Math.random() < dt * 26) FX.flame(this.x + rnds(.25), this.y + rand(.3, 1.4), this.z + rnds(.25), 1, .1, [4, 1.2, .2], .5, 1.6); } if (this.blackBurn > 0) { G.dot(this, 26 * dt); if (Math.random() < dt * 36) FX.p(this.x + rnds(.35), this.y + rand(.2, 1.5), this.z + rnds(.35), rnds(.4), rand(1.4, 3.2), rnds(.4), { smoke: 1, k: 1, c: Math.random() < .7 ? [.03, .01, .05] : [2.4, .45, 4.2], s: .42, s1: .95, l: .55, a: .9 }); }
@@ -5711,8 +5711,8 @@ const SKILLS = {
     (f, o) => f.start({ clip: 'castF', kind: 'skill', dur: .55, hits: [], ev: [[.18, f => { SND.play('whoosh', .9, f.x); FX.smoke(f.x, 1, f.z, 7, 0xe8ecf2, 1.2, 1, .6); for (let k = 0; k < 2; k++) G.later(.16 + k * .26, () => { const a = o.ang + (k ? -1.4 : 1.4), x = o.x + Math.sin(a) * 1.4, z = o.z + Math.cos(a) * 1.4, R = f.rig, sv = R.root.position.clone(), sr = R.root.rotation.y, P = clonePose(f.cur); const ps = sampleClip(f.st0, k ? 'kick' : 'punchL', .16, f.st0, clonePose(f.st0), f.wt); R.root.position.set(x, o.y, z); R.root.rotation.y = Math.atan2(o.x - x, o.z - z); R.apply(ps, .1); R.ghost(0xff7a1a, .55); R.root.position.copy(sv); R.root.rotation.y = sr; R.apply(P, .1); FX.smoke(x, 1, z, 5, 0xe8ecf2, 1.1, .9, .5); SND.play('hit', .8, x); G.area(f, o.x, o.z, 2, { dmg: 46, kb: 4, up: k ? 6 : 2, st: 1, stun: .55, heavy: k, proj: 1, yr: 3, from: { x, z } }); }); }]] }),
     f => f.start({ clip: 'castUp', kind: 'skill', armor: 1, dur: .62, sp: 1.2, hits: [], ev: [[.32, f => { f.armT = 6.5; f.guard = 100; f.heal(55); SND.play('roar', .9, f.x, 1.2); FX.ring(f.x, .06, f.z, 0xff4510, 4.2, .55); FX.pillar(f.x, f.z, 0xff5a10, 1.3, 5, .9); G.area(f, f.x, f.z, 2.6, { dmg: 42, kb: 9, stun: .45 }); }]] })
   ],
-  // SASUKE SUSANOO: Chiêu 1 Cung Tiễn Susanoo (giữ tăng dame), Chiêu 2 Lá Chắn Tuyệt Đối 10s, Chiêu 3 Gầm Thét Choáng 3s
-  uminhSusanoo: [
+  // SASUKE SUSANOO DẠNG CUNG (Q): Cung Tiễn Susanoo (giữ tăng dame), Lá Chắn Tuyệt Đối 10s, Gầm Thét Choáng 3s
+  uminhSusanooRib: [
     f => {
       let ch = 0, fired = 0; const maxCh = 4.5, aiHold = f.isAI ? rand(.4, 1.1) : 0;
       const bowG = new THREE.Group(), sm = MATS.glow(0x8a38ff, 3.6), gm = MATS.glow(0xebd4ff, 5.2);
@@ -5785,6 +5785,122 @@ const SKILLS = {
         G.word('CHOÁNG 3s!', o, 2);
       }
     }]] })
+  ],
+  // SASUKE SUSANOO TOÀN THÂN TO (Chiêu 4): Kiếm Khí Dọc, Phi Thiên Chọc Kiếm, Thiên Lôi Giáng Thế
+  uminhSusanooFull: [
+    f => f.start({ clip: 'slashA', kind: 'skill', heavy: 1, dur: .72, hits: [], ev: [[.06, f => SND.play('bigwhoosh', 1.1, f.x, .85)], [.22, f => {
+      const q = f.dir(), g = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.BoxGeometry(.34, 7.8, 2.5), MATS.glow(0xf4e4ff, 6.5));
+      const aura = new THREE.Mesh(new THREE.BoxGeometry(.85, 8.8, 3.2), MATS.glow(0x8a38ff, 3.2));
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(.22, 8.2, 1.4), MATS.glow(0x38b6ff, 4.5));
+      edge.position.z = .85; g.add(core, aura, edge); g.rotation.y = f.ang;
+      SND.play('boom', 1.15, f.x, .95); SND.play('thunder', .95, f.x); G.shake(.85); POST.ca = .45;
+      FX.ring(f.x + q.x * 1.6, 3.2, f.z + q.z * 1.6, 0xb84dff, 4.2, .4, [0, f.ang, 0]);
+      G.proj({ f, x: f.x + q.x * 2.2, y: 3.8, z: f.z + q.z * 2.2, vx: q.x * 27, vz: q.z * 27, r: 2.2, life: 1.05, mesh: g,
+        h: { dmg: 148, kb: 12, up: 6, st: 1.35, heavy: 1, gb: 2.5, stun: .8, el: 'loi', yr: 7.5, snd: 'boom' },
+        up(p) {
+          p.mesh.rotation.y = Math.atan2(p.vx, p.vz);
+          FX.light(p.x, p.y, p.z, 0x8a38ff, 110, 14);
+          if (Math.random() < .65) FX.bolt(v3(p.x, .2, p.z), v3(p.x + rnds(.9), 6.8, p.z + rnds(.9)), 0xd8a8ff, .1, .2, .25);
+          FX.p(p.x, .35, p.z, rnds(1.2), rand(1.5, 4), rnds(1.2), { c: [3.2, 1.2, 5.2], s: .45, l: .3 });
+        },
+        end(p) {
+          FX.pillar(p.x, p.z, 0x8a38ff, 2.2, 12, .7);
+          FX.explode(p.x, 2.4, p.z, 0x8a38ff, 4.6, { sh: 1.35, vol: 1.0 });
+        }
+      });
+    }]] }),
+    (f, o) => {
+      f.start({ clip: 'castUp', kind: 'skill', heavy: 1, pass: 1, armor: 1, dur: .86, hits: [], ev: [] });
+      f.inv = .85;
+      let t = 0, dived = 0, hit = 0, tx = o.x, tz = o.z;
+      SND.play('power', 1.0, f.x, 1.2); FX.ring(f.x, .15, f.z, 0x8a38ff, 4.8, .5);
+      f.scr = dt => {
+        t += dt;
+        if (f.hp <= 0 || !['atk'].includes(f.state)) { f.scr = null; return; }
+        if (t < .36) {
+          const u = smooth(0, .36, t);
+          f.y = lerp(0, 11.5, u);
+          f.ang = f.to();
+          if (Math.random() < dt * 28) FX.p(f.x + rnds(1.4), f.y + 2, f.z + rnds(1.4), 0, -3, 0, { c: [2.8, 1.2, 5.0], s: .38, l: .32 });
+        } else {
+          if (!dived) {
+            dived = 1; tx = o.x; tz = o.z;
+            f.ang = Math.atan2(tx - f.x, tz - f.z);
+            f.A = { ...f.A, clip: 'thrust' }; f.at = .12;
+            SND.play('whoosh', 1.25, f.x, .8); SND.play('thunder', .85, f.x);
+            FX.ring(f.x, f.y + 2, f.z, 0x38b6ff, 4.5, .4, [PI / 2, f.ang, 0]);
+          }
+          const k = Math.min(1, dt * 11);
+          f.x = lerp(f.x, tx, k); f.z = lerp(f.z, tz, k);
+          f.y = Math.max(0, f.y - dt * 31);
+          const rr = Math.hypot(f.x, f.z); if (rr > AR - 1) { f.x *= (AR - 1) / rr; f.z *= (AR - 1) / rr; }
+          FX.bolt(v3(f.x, f.y + 3.5, f.z), v3(f.x + rnds(1.2), f.y + .4, f.z + rnds(1.2)), 0xd8a8ff, .12, .22, .2);
+          if ((f.y <= 0 || t >= .82) && !hit) {
+            hit = 1; f.y = 0; f.vy = 0;
+            SND.play('boom', 1.3, f.x); SND.play('thunder', 1.0, f.x);
+            G.shake(1.25); POST.ca = .65; POST.shock(f.x, .8, f.z, 1.1);
+            FX.pillar(f.x, f.z, 0x8a38ff, 2.5, 13, .85);
+            FX.explode(f.x, .8, f.z, 0x8a38ff, 4.6, { sh: 1.4, vol: 1.1 });
+            FX.ring(f.x, .12, f.z, 0x38b6ff, 6.2, .55);
+            FX.decal(f.x, f.z, 0x8a38ff, 2.8, 5);
+            G.area(f, f.x, f.z, 4.4, { dmg: 155, kb: 10, up: 8, st: 1.4, heavy: 1, gb: 2.5, stun: .85, el: 'loi', yr: 6 });
+            f.scr = null;
+          }
+        }
+      };
+    },
+    (f, o) => {
+      f.start({ clip: 'castUp', kind: 'skill', heavy: 1, pass: 1, armor: 1, dur: 1.28, hits: [], ev: [] });
+      f.inv = 1.25;
+      let t = 0, ringT = 0, slammed = 0, boomed = 0;
+      SND.play('power', 1.05, f.x, 1.1); FX.ring(f.x, .12, f.z, 0x8a38ff, 5.0, .5);
+      f.scr = dt => {
+        t += dt; ringT -= dt;
+        if (f.hp <= 0 || !['atk'].includes(f.state)) { f.scr = null; return; }
+        if (t < .95) {
+          if (t < .32) f.y = lerp(0, 13.0, smooth(0, .32, t));
+          else f.y = lerp(13.0, 10.5, (t - .32) / .63);
+          let mx = f.inp ? f.inp.x : 0, mz = f.inp ? f.inp.z : 0;
+          if (f.isAI) { const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz) || 1; mx = dx / d; mz = dz / d; }
+          const ml = Math.hypot(mx, mz);
+          if (ml > .08) {
+            const sp = 18.5;
+            f.x += (mx / Math.max(1, ml)) * sp * dt;
+            f.z += (mz / Math.max(1, ml)) * sp * dt;
+            const rr = Math.hypot(f.x, f.z); if (rr > AR - 1.4) { f.x *= (AR - 1.4) / rr; f.z *= (AR - 1.4) / rr; }
+            f.ang += angDiff(f.ang, Math.atan2(mx, mz)) * Math.min(1, dt * 14);
+          } else {
+            f.ang += angDiff(f.ang, f.to()) * Math.min(1, dt * 10);
+          }
+          if (ringT <= 0) {
+            ringT = .14;
+            FX.ring(f.x, .08, f.z, 0xb84dff, 6.2, .18);
+            FX.p(f.x + rnds(1.8), .25, f.z + rnds(1.8), 0, 2.5, 0, { c: [3.0, 1.0, 5.2], s: .35, l: .25 });
+          }
+        } else {
+          if (!slammed) {
+            slammed = 1; f.A = { ...f.A, clip: 'slam' }; f.at = .12;
+            SND.play('bigwhoosh', 1.25, f.x, .75);
+          }
+          f.y = Math.max(0, f.y - dt * 44);
+          if ((f.y <= 0 || t >= 1.24) && !boomed) {
+            boomed = 1; f.y = 0; f.vy = 0;
+            SND.play('boom', 1.45, f.x); SND.play('thunder', 1.15, f.x);
+            G.shake(1.65); POST.flash(0xb84dff, .95); POST.rb = 1.1; POST.ca = .75;
+            FX.sphere(f.x, .9, f.z, 0x8a38ff, 7.2, .55);
+            FX.pillar(f.x, f.z, 0xb84dff, 3.4, 16, 1.0);
+            FX.ring(f.x, .12, f.z, 0xd8a8ff, 8.2, .65);
+            FX.ring(f.x, .15, f.z, 0x38b6ff, 6.4, .5);
+            FX.explode(f.x, 1.1, f.z, 0x8a38ff, 5.8, { sh: 1.8, vol: 1.35 });
+            FX.debris(f.x, .3, f.z, 18, 7, 0x5c4a72, .18);
+            FX.decal(f.x, f.z, 0x8a38ff, 4.5, 6);
+            G.area(f, f.x, f.z, 6.8, { dmg: 165, kb: 14, up: 10, st: 1.5, heavy: 1, gb: 3.0, stun: .9, el: 'loi', yr: 7 });
+            f.scr = null;
+          }
+        }
+      };
+    }
   ],
   // SASUKE (uminh): Chidori, Hào Hỏa Cầu, Amaterasu
   uminh: [
@@ -6139,100 +6255,60 @@ const ULTS = {
   han(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.2, hits: [], ev: [] }); SND.play('power', 1.1, f.x, 1.3); const x = o.x, z = o.z; FX.telegraph(x, z, 4.2, 0x56d848, 1.6); for (let i = 0; i < 12; i++) G.later(i * .06, () => { const a = i / 12 * TAU, ox = x + Math.cos(a) * 3.4, oz = z + Math.sin(a) * 3.4, m = FX.orbMesh(0xb8ff5c, .26); SND.play('zap', .4, ox, 1.5); FX.push(m, 1.4 - i * .06, (e, u) => { const k = u > .65 ? ((u - .65) / .35) ** 2 : 0; m.position.set(lerp(ox, o.x, k), lerp(2.2 + (i % 3) * .5, o.y + 1, k), lerp(oz, o.z, k)); }); }); G.later(1.45, () => { FX.explode(o.x, 1, o.z, 0x56d848, 4.5, { sh: 1.9, vol: 1.3 }); FX.pillar(o.x, o.z, 0xb8ff5c, 2.4, 12, 1.1); POST.flash(0xb8ff5c, 1); POST.rb = 1.1; SND.play('boom', 1.3, o.x); G.area(f, o.x, o.z, 4.5, { dmg: 330, kb: 9, up: 10, st: 2, unb: .5, heavy: 1, ult: 1, yr: 8, stun: 1 }); }); },
   // NARUTO: Phong Độn - Rasenshuriken
   thach(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.1, sp: .7, hits: [], ev: [] }); SND.play('wind', 1.3, f.x, .9); const x = o.x, z = o.z; const g = new THREE.Group(); g.add(FX.orbMesh(0x5ce1ff, .45)); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .08, 8, 24), MATS.glow(0x8fdcff, 3)); ring.rotation.x = PI / 2; g.add(ring); FX.telegraph(x, z, 4.4, 0x5ce1ff, 1.8); FX.push(g, 1.75, (e, u) => { g.rotation.y += .45; if (u < .45) g.position.set(f.x, 2.4, f.z); else { const k = (u - .45) / .55; g.position.set(lerp(f.x, x, k), lerp(2.4, 1.1, k), lerp(f.z, z, k)); } }).end = () => { FX.tornado(x, z, 4.2, 12, 1.5, 0x5ce1ff); FX.explode(x, 1, z, 0x5ce1ff, 4.8, { sh: 2, vol: 1.4 }); POST.flash(0x9fe4ff, 1); POST.rb = 1.2; SND.play('boom', 1.3, x); G.area(f, x, z, 4.8, { dmg: 345, kb: 9, up: 11, st: 1, unb: .5, heavy: 1, ult: 1, yr: 9, stun: 1 }); }; },
-  // SASUKE: Viêm Độn · Mũi Tên Amaterasu (có thể giữ để thổi lửa đen, thả ra bắn & thiêu cháy 2 giây)
+  // SASUKE (Chiêu 4): Biến thành Susanoo Toàn Chân Thể khổng lồ như video (tồn tại 50 giây)
   uminh(f, o) {
-    let ch = 0, fired = 0, animT = 0; const maxCh = 4.0, aiHold = f.isAI ? rand(.6, 1.4) : 0;
-    f.inv = 5.5; POST.des = .52;
+    f.inv = 4.2; POST.des = .68;
+    f.setSusanoo('full'); f.awk = Math.max(f.awk, 50); f.armT = Math.max(f.armT, 50); f.awkU = true;
     const a0 = f.to(); f.ang = a0;
-    f.start({ clip: 'castF', kind: 'ult', dur: 12, hits: [], ev: [] });
-    SND.play('power', 1.2, f.x, .9); SND.play('dark', 1.1, f.x, .85);
-    G.banner('VIÊM ĐỘN · HỎA TIỄN', 'Giữ để thổi lửa đen Amaterasu', 0x8a38ff);
-    const bowG = new THREE.Group();
-    const bow = new THREE.Mesh(new THREE.TorusGeometry(1.5, .075, 8, 24, PI * 1.12), MATS.glow(0x8a38ff, 4.2));
-    bow.rotation.set(0, PI / 2, -PI * .56);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.065, .065, 2.3, 8), MATS.glow(0xe8ccff, 5.5));
-    shaft.rotation.x = PI / 2; shaft.position.z = .55;
-    const head = new THREE.Mesh(new THREE.ConeGeometry(.24, .75, 4), MATS.glow(0x160424, 2.2));
-    head.rotation.x = PI / 2; head.position.z = 1.85;
-    const edge = new THREE.Mesh(new THREE.ConeGeometry(.28, .82, 4), MATS.glow(0x9b38ff, 4.0));
-    edge.rotation.x = PI / 2; edge.position.z = 1.82;
-    bowG.add(bow, shaft, head, edge);
-    FX.push(bowG, maxCh + 2, (e, u, dt) => {
-      if (fired || f.state !== 'atk') { e.dead = 1; return; }
-      const q = f.dir(), sc = .95 + Math.min(1, ch / 3.2) * .9;
-      bowG.position.set(f.x + q.x * 1.15, f.y + 1.35, f.z + q.z * 1.15);
-      bowG.rotation.y = f.ang; bowG.scale.setScalar(sc);
-      FX.light(bowG.position.x, bowG.position.y, bowG.position.z, 0x8a38ff, 75 * sc, 12);
-    });
-    let projRef = null;
+    f.start({ clip: 'castUp', kind: 'ult', dur: 3.1, hits: [], ev: [] });
+    SND.play('power', 1.4, f.x, .85); SND.play('thunder', 1.15, f.x); SND.play('roar', 1.2, f.x, .85);
+    FX.pillar(f.x, f.z, 0x8a38ff, 3.0, 18, 1.8); FX.ring(f.x, .1, f.z, 0xb84dff, 10, 1.0);
+    G.banner('SUSANOO TOÀN CHÂN THỂ', 'Sasuke · Vĩnh Hằng 50s', 0x8a38ff);
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * TAU, orb = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), MATS.stone(0x3a2e42));
+      FX.push(orb, 2.2, (e, u) => {
+        const ang = a + u * 2.2, rr = 9.5 + (i % 2) * 3.5;
+        orb.position.set(f.x + Math.cos(ang) * rr, 11.5 + Math.sin(u * PI) * 4 + (i % 3) * 1.4, f.z + Math.sin(ang) * rr);
+        orb.rotation.y += .04;
+      });
+    }
+    let t = 0, ph = 0;
     G.ultCam = (P, L) => {
-      if (!fired) {
-        const q = f.ang + .48;
-        P.set(f.x + Math.sin(q) * 4.2, f.y + 1.9, f.z + Math.cos(q) * 4.2);
-        L.set(f.x + Math.sin(f.ang) * .8, f.y + 1.3, f.z + Math.cos(f.ang) * .8);
-        return { k: 14, fov: 46 };
+      if (t < 1.35) {
+        const q = f.ang + lerp(-.45, .3, t / 1.35);
+        P.set(f.x + Math.sin(q) * 5.6, f.y + 10.6, f.z + Math.cos(q) * 5.6);
+        L.set(f.x, f.y + 10.1, f.z);
+      } else {
+        const q = f.ang + .65;
+        P.set(o.x + Math.sin(q) * 14.5, 7.5, o.z + Math.cos(q) * 14.5);
+        L.set(lerp(f.x, o.x, .5), 5.0, lerp(f.z, o.z, .5));
       }
-      if (projRef && projRef.life > 0) {
-        const q = f.ang + .75;
-        P.set(projRef.x + Math.sin(q) * 4.6, projRef.y + 1.8, projRef.z + Math.cos(q) * 4.6);
-        L.set(projRef.x, projRef.y, projRef.z);
-        return { k: 18, fov: 48 };
-      }
-      const q = f.ang + .65;
-      P.set(o.x + Math.sin(q) * 7.5, 3.2, o.z + Math.cos(q) * 7.5);
-      L.set(o.x, 1.3, o.z);
-      return { k: 12, fov: 48 };
+      return { k: 16, fov: 46 };
     };
     f.scr = dt => {
-      if (f.hp <= 0) { f.scr = null; G.ultCam = null; POST.des = 0; return; }
-      if (!fired) {
-        ch += dt; f.at = Math.min(f.at, .14); f.ang = f.to();
-        FX.aura(f, 0x8a38ff, dt, 1.4);
-        const q = f.dir(), tipX = f.x + q.x * 2.5, tipZ = f.z + q.z * 2.5;
-        if (Math.random() < dt * 42) {
-          FX.p(f.x + q.x * .6 + rnds(.3), 1.38 + rnds(.2), f.z + q.z * .6 + rnds(.3), q.x * 7 + rnds(.8), rnds(.8), q.z * 7 + rnds(.8), { smoke: 1, k: 1, c: Math.random() < .65 ? [.03, .01, .05] : [2.4, .5, 4.4], s: .36, s1: .82, l: .36, a: .9 });
-          FX.p(tipX + rnds(.6), 1.35 + rnds(.5), tipZ + rnds(.6), rnds(1.2), rand(1.0, 2.5), rnds(1.2), { smoke: 1, k: 1, c: [.02, .01, .04], s: .44, s1: .9, l: .42, a: .92 });
-        }
-        const held = f.isAI ? ch < aiHold : (f.inp && f.inp.ultH);
-        if ((!held && ch >= .16) || ch >= maxCh) {
-          fired = 1; f.A = { ...f.A, clip: 'throwC', dur: 1.3 }; f.at = .08;
-          const c = Math.min(maxCh, ch), sc = 1.15 + c * .28;
-          const arr = new THREE.Group();
-          const aS = new THREE.Mesh(new THREE.CylinderGeometry(.075 * sc, .075 * sc, 2.6 * sc, 8), MATS.glow(0xebd4ff, 6.0));
-          aS.rotation.x = PI / 2;
-          const aH = new THREE.Mesh(new THREE.ConeGeometry(.28 * sc, .9 * sc, 4), MATS.glow(0x140420, 2.5));
-          aH.rotation.x = PI / 2; aH.position.z = 1.45 * sc;
-          const aG = new THREE.Mesh(new THREE.ConeGeometry(.33 * sc, .98 * sc, 4), MATS.glow(0x8a38ff, 4.8));
-          aG.rotation.x = PI / 2; aG.position.z = 1.4 * sc;
-          arr.add(aS, aH, aG); arr.rotation.y = f.ang;
-          SND.play('boom', 1.35, f.x, .95); SND.play('dark', 1.3, f.x); SND.play('whoosh', 1.3, f.x, 1.2);
-          G.shake(1.1); POST.flash(0x8a38ff, .75);
-          FX.ring(f.x + q.x * 1.2, 1.35, f.z + q.z * 1.2, 0x8a38ff, 3.8, .4, [PI / 2, f.ang, 0]);
-          const dx = o.x - f.x, dy = (o.y + 1.15) - 1.35, dz = o.z - f.z, L = Math.hypot(dx, dy, dz) || 1;
-          projRef = G.proj({ f, x: f.x + q.x * 1.5, y: 1.35, z: f.z + q.z * 1.5, vx: dx / L * 34, vy: dy / L * 34, vz: dz / L * 34, r: 1.65, life: 1.1, mesh: arr,
-            h: { dmg: Math.round(285 + c * 42), kb: 11, up: 7, st: 1.4, unb: .8, heavy: 1, ult: 1, yr: 5, stun: .9, snd: 'boom' },
-            up(p, dt2) {
-              const tx = o.x - p.x, ty = o.y + 1.1 - p.y, tz = o.z - p.z, LL = Math.hypot(tx, ty, tz) || 1;
-              p.vx = lerp(p.vx, tx / LL * 34, dt2 * 7); p.vy = lerp(p.vy, ty / LL * 34, dt2 * 7); p.vz = lerp(p.vz, tz / LL * 34, dt2 * 7);
-              p.mesh.rotation.y = Math.atan2(p.vx, p.vz);
-              FX.light(p.x, p.y, p.z, 0x8a38ff, 120, 14);
-              FX.p(p.x + rnds(.3), p.y + rnds(.3), p.z + rnds(.3), rnds(1.2), rand(.8, 2.4), rnds(1.2), { smoke: 1, k: 1, c: Math.random() < .65 ? [.02, .01, .04] : [2.6, .45, 4.6], s: .48, s1: 1.0, l: .42, a: .92 });
-            },
-            end(p) {
-              FX.explode(p.x, Math.max(.6, p.y), p.z, 0x8a38ff, 4.8, { sh: 2.0, vol: 1.4 });
-              FX.pillar(p.x, p.z, 0x2a0818, 2.6, 13, 1.3);
-              POST.flash(0xb84dff, 1.0); POST.ca = .7;
-              if (Math.hypot(o.x - p.x, o.z - p.z) < 3.4 && o.absShield <= 0 && !(o.key === 'viem' && o.awk > 0)) {
-                o.blackBurn = 2.0;
-                G.word('LỬA ĐEN (2s)!', o, 2);
-              }
-            }
-          });
-        }
-      } else {
-        animT += dt;
-        if (animT >= 1.15) { f.scr = null; f.inv = .6; G.ultCam = null; POST.des = 0; }
+      t += dt;
+      if (t < 1.2) {
+        f.y = lerp(0, 6.2, smooth(0, 1.1, t));
+        if (Math.random() < dt * 24) FX.bolt(v3(f.x + rnds(3.5), f.y + rand(2, 12), f.z + rnds(3.5)), v3(f.x + rnds(3.5), f.y + rand(2, 12), f.z + rnds(3.5)), 0x38b6ff, .12, .24, .3);
+      } else if (t < 2.2) {
+        const u = (t - 1.2) / 1.0;
+        f.y = lerp(6.2, 0, u * u);
+        f.x = lerp(f.x, o.x - Math.sin(a0) * 2.6, dt * 3.5);
+        f.z = lerp(f.z, o.z - Math.cos(a0) * 2.6, dt * 3.5);
+        f.ang = f.to();
       }
+      if (t >= 2.05 && ph === 0) {
+        ph = 1; f.y = 0; f.vy = 0;
+        const ox = o.x, oy = o.y + 1.4, oz = o.z;
+        const r = 6.5, s = Math.cos(f.ang), c = Math.sin(f.ang);
+        FX.bolt(v3(ox - s * r, oy + r * .75, oz + c * r), v3(ox + s * r, oy - r * .75, oz - c * r), 0xe8ccff, .24, .55, .05);
+        FX.bolt(v3(ox + s * r, oy + r * .75, oz - c * r), v3(ox - s * r, oy - r * .75, oz + c * r), 0x38b6ff, .24, .55, .05);
+        FX.explode(ox, oy, oz, 0x8a38ff, 5.4, { sh: 2.5, vol: 1.5 });
+        POST.flash(0xd8a8ff, 1.3); POST.rb = 1.4; POST.ca = .85;
+        SND.play('boom', 1.5, ox); SND.play('thunder', 1.2, ox);
+        G.area(f, ox, oz, 5.8, { dmg: 380, kb: 12, up: 10, st: 1.5, unb: .8, heavy: 1, ult: 1, yr: 12, stun: 1.1 });
+      }
+      if (t >= 3.0) { f.scr = null; f.y = 0; f.vy = 0; G.ultCam = null; POST.des = 0; }
     };
   },
   // OROCHIMARU: Bát Kỳ Đại Xà (Yamata no Orochi)
