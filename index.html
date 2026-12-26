@@ -5507,6 +5507,39 @@ class Fighter {
     }
     const R = this.rig, hoverY = (this.key === 'viem' && this.awk > 0 && !['down', 'air', 'frozen'].includes(S)) ? (.36 + Math.sin(R.time * 3.4) * .07) : (this.key === 'uminh' && this.susanoo === 'full' && !['down', 'frozen'].includes(S)) ? 9.15 : 0; R.root.position.set(this.x, this.y + hoverY, this.z); R.root.rotation.y = this.ang; R.apply(this.cur, dt);
     if (this.key === 'uminh' && this.susanoo === 'rib' && R.susanooRib && R.susanooRib.userData.baseRing) { R.susanooRib.userData.baseRing.rotation.z += dt * 1.4; }
+    if (this.key === 'uminh' && this.susanoo === 'rib') {
+      if (!R.susanooPunch) {
+        const pg = new THREE.Group();
+        const pm = new THREE.MeshPhysicalMaterial({ color: 0x8a38ff, emissive: 0x6218e8, emissiveIntensity: 1.9, transparent: true, opacity: .56, roughness: .1, clearcoat: .9, depthWrite: false, side: THREE.DoubleSide });
+        const gm = MATS.glow(0xebd4ff, 4.8);
+        const mkArm = s => {
+          const sh = new THREE.Group(); sh.position.set(s * .68, 1.38, .12);
+          const up = new THREE.Mesh(new THREE.CylinderGeometry(.16, .13, .72, 8), pm); up.position.set(0, -.32, 0); sh.add(up);
+          const el = new THREE.Group(); el.position.set(0, -.68, .04); sh.add(el);
+          const fo = new THREE.Mesh(new THREE.CylinderGeometry(.14, .18, .78, 8), pm); fo.position.set(0, -.36, .12); fo.rotation.x = -.32; el.add(fo);
+          const fst = new THREE.Mesh(new THREE.DodecahedronGeometry(.28, 0), pm); fst.position.set(0, -.76, .24); el.add(fst);
+          const knc = new THREE.Mesh(new THREE.BoxGeometry(.34, .16, .34), gm); knc.position.set(0, -.8, .28); el.add(knc);
+          pg.add(sh); return { sh, el };
+        };
+        const L = mkArm(-1), Rr = mkArm(1);
+        pg.userData = { shL: L.sh, elL: L.el, shR: Rr.sh, elR: Rr.el };
+        pg.visible = false; R.susanooPunch = pg; R.root.add(pg);
+      }
+      const punching = S === 'atk' && this.A && (this.A.kind === 'light' || this.A.kind === 'heavy');
+      R.susanooPunch.visible = !!punching;
+      if (punching) {
+        const { shL, elL, shR, elR } = R.susanooPunch.userData;
+        const u = clamp(this.at / (this.A.dur || .4), 0, 1), cl = this.A.clip;
+        const dual = ['crossL', 'crossX', 'overhead', 'slam', 'spin'].includes(cl), leftOnly = cl === 'slashB' || cl === 'punchL';
+        const fwdP = u < .24 ? lerp(.35, -.45, smooth(0, .24, u)) : u < .56 ? lerp(-.45, 1.55, smooth(.24, .56, u)) : lerp(1.55, .2, smooth(.56, 1, u));
+        const rotX = u < .24 ? lerp(0, .55, smooth(0, .24, u)) : u < .56 ? lerp(.55, -1.52, smooth(.24, .56, u)) : lerp(-1.52, -.2, smooth(.56, 1, u));
+        const elbX = u < .24 ? -1.15 : u < .56 ? lerp(-1.15, -.08, smooth(.24, .56, u)) : lerp(-.08, -.75, smooth(.56, 1, u));
+        const useR = dual || !leftOnly, useL = dual || leftOnly;
+        shR.visible = useR; shL.visible = useL;
+        if (useR) { shR.position.z = .12 + fwdP * .55; shR.rotation.x = rotX; elR.rotation.x = elbX; }
+        if (useL) { shL.position.z = .12 + fwdP * .55; shL.rotation.x = rotX; elL.rotation.x = elbX; }
+      }
+    } else if (R.susanooPunch) { R.susanooPunch.visible = false; }
     if (this.absShield > 0) {
       if (!R.absShieldM) {
         const sh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.52, 1), new THREE.MeshPhysicalMaterial({ color: 0x9b4dff, emissive: 0x7a24ff, emissiveIntensity: 1.8, transparent: true, opacity: .28, wireframe: false, roughness: .1, depthWrite: false }));
@@ -6432,7 +6465,7 @@ const G = {
   zone(z) { z.t = 0; this.zones.push(z); },
   word(t, f, k) { UI.word(t, f, k); }, banner(a, b, c) { UI.banner(a, b, c); }, skillName(n, f) { UI.skill(n, f); },
   // --- va chạm ---
-  melee(f, h) { const o = f.opp, d = f.dist, a = Math.abs(angDiff(f.ang, f.to())), yr = (h.yr || 1.7) + (f.susanoo === 'full' ? 11.0 : 0), hr = h.r + (f.susanoo === 'full' ? 5.2 : 0); if (d < hr + .35 && (a < h.arc || d < .8) && Math.abs(o.y - f.y) < yr) { const r = this.dmg(f, o, h); if (r === 1 && !f.A) return r; return r; } return 0; },
+  melee(f, h) { const o = f.opp, d = f.dist, a = Math.abs(angDiff(f.ang, f.to())), yr = (h.yr || 1.7) + (f.susanoo === 'full' ? 11.0 : f.susanoo === 'rib' ? .8 : 0), hr = h.r + (f.susanoo === 'full' ? 5.2 : f.susanoo === 'rib' ? .95 : 0); if (d < hr + .35 && (a < h.arc || d < .8) && Math.abs(o.y - f.y) < yr) { const r = this.dmg(f, o, h); if (r === 1 && !f.A) return r; return r; } return 0; },
   area(f, x, z, r, h) { const o = f.opp; if (Math.hypot(o.x - x, o.z - z) < r + .3 && o.y < (h.yr ?? 2)) return this.dmg(f, o, { ...h, ox: x, oz: z, proj: h.proj ?? 1 }); return 0; },
   raw(o, d, f, sil) { if (o.hp <= 0 && !this.train) return; o.hp = Math.max(0, o.hp - d); o.hitT = Math.min(o.hitT, .1); if (f) f.stat.dmg += d; if (sil) UI.num(o, d, f ? f.c : 0xffffff); this.ko(o); }, dot(o, d) { if (o.hp > 1) o.hp = Math.max(1, o.hp - d); },
   dmg(f, o, h) { // 1 trúng, 2 đỡ, 0 trượt
