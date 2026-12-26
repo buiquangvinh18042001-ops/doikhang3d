@@ -4843,7 +4843,8 @@ const ARENAS = {
   temple: { name: 'Cổ Tự Huyết Nguyệt', desc: 'Sấm sét giáng xuống giữa đêm trăng máu', r: 14, top: 0x07060d, mid: 0x2a1019, hor: 0x7a2a1c, disc: 0xff5a35, discDir: [-.35, .34, -1], discR: .085, star: 1, cloud: .8, sun: 0xff9a78, sunI: 5.2, sunDir: [-6, 9, -9], fill: 0x6b86c8, fillI: 3, fog: 0x2a1218, fogD: .017, env: 1.9, ground: 'stone', wet: .85, glow: 0xff3a18, hero: 2.4, terr: 0x1c1618, terr2: 0x33272a, weather: 'ember', haz: 'loi', mist: 0x6b3a3c, wind: [1.6, .4], bloom: .4, amb: 'wind' },
   snow: { name: 'Tuyết Đỉnh Thiên Sơn', desc: 'Gió tuyết đóng băng mọi thứ trên đường đi', r: 14, top: 0x1d3a66, mid: 0x6f8fb8, hor: 0xf0c8a4, disc: 0xfff0d0, discDir: [.8, .16, -1], discR: .035, star: 0, cloud: .7, sun: 0xffd9b0, sunI: 3, sunDir: [9, 6, -9], fill: 0x8fb4e8, fillI: 1.5, fog: 0x93a9c4, fogD: .015, env: .62, ground: 'snow', wet: .25, glow: 0x5fc8ff, hero: 1.25, terr: 0x59626f, terr2: 0xdfe8f2, weather: 'snow', haz: 'bang', mist: 0xc6d6e8, wind: [4, 1.5], bloom: .32, amb: 'wind' },
   volcano: { name: 'Hỏa Ngục Dung Nham', desc: 'Thiên thạch lửa và dung nham sôi sục', r: 14, top: 0x0b0607, mid: 0x3a120a, hor: 0xd0440f, disc: 0xffa040, discDir: [.2, .1, -1], discR: .02, star: 0, cloud: 1, sun: 0xffb27a, sunI: 4.6, sunDir: [5, 9, -7], fill: 0xa8b4d8, fillI: 2.6, fog: 0x3a1509, fogD: .019, env: 1.9, ground: 'basalt', wet: 0, glow: 0xff5a10, hero: 2.2, terr: 0x14100f, terr2: 0x2a201c, weather: 'ash', haz: 'hoa', mist: 0x7a3014, wind: [1, 2], bloom: .42, amb: 'fire' },
-  vothan: { name: 'Võ Đài Vô Cực', desc: 'Sân thi đấu khổng lồ siêu rộng giữa vũ trụ', r: 36, top: 0x040718, mid: 0x0c1b42, hor: 0x1e407a, disc: 0xd8f0ff, discDir: [-.25, .45, -1], discR: .05, star: 1, cloud: .55, sun: 0xb8dcff, sunI: 4.8, sunDir: [-8, 14, -10], fill: 0x7aa8ff, fillI: 3.2, fog: 0x09132e, fogD: .0065, env: 1.8, ground: 'stone', wet: .2, glow: 0x4fc8ff, hero: 2.2, terr: 0x0b1022, terr2: 0x1a284e, weather: 'ember', haz: 'loi', mist: 0x26447a, wind: [.8, .2], bloom: .42, amb: 'wind' }
+  vothan: { name: 'Võ Đài Vô Cực', desc: 'Sân thi đấu khổng lồ siêu rộng giữa vũ trụ', r: 36, top: 0x040718, mid: 0x0c1b42, hor: 0x1e407a, disc: 0xd8f0ff, discDir: [-.25, .45, -1], discR: .05, star: 1, cloud: .55, sun: 0xb8dcff, sunI: 4.8, sunDir: [-8, 14, -10], fill: 0x7aa8ff, fillI: 3.2, fog: 0x09132e, fogD: .0065, env: 1.8, ground: 'stone', wet: .2, glow: 0x4fc8ff, hero: 2.2, terr: 0x0b1022, terr2: 0x1a284e, weather: 'ember', haz: 'loi', mist: 0x26447a, wind: [.8, .2], bloom: .42, amb: 'wind' },
+  top: { name: 'Giải Đấu Sức Mạnh', desc: 'Đấu trường con quay giữa Thế Giới Hư Vô', r: 22, top: 0x090714, mid: 0x241d3c, hor: 0x483f6a, disc: 0xfff2b2, discDir: [-.36, .46, -1], discR: .08, star: 1, cloud: .15, sun: 0xffefc2, sunI: 5.0, sunDir: [-6, 12, -10], fill: 0x8ea4d8, fillI: 3.2, fog: 0x1b1530, fogD: .0045, env: 1.8, ground: 'top', wet: .05, glow: 0x58d4d6, hero: 2.2, terr: 0x120e24, terr2: 0x2c244a, weather: 'ember', haz: 'loi', mist: 0x3b315e, wind: [.4, .15], bloom: .42, amb: 'wind' }
 };
 const SKY_GLSL = `uniform vec3 top,mid,hor,disc,dd;uniform float dr,star,cl,tm;varying vec3 vD;
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=mix(c,top,smoothstep(.12,.75,y));vec3 s=normalize(dd);float a=acos(clamp(dot(d,s),-1.,1.));
@@ -4866,7 +4867,54 @@ class Arena {
     this.ground(); this.terrain(); this.pillars(); this.props(); this.weather(); this.mist(); this.wind = v3(T.wind[0], 0, T.wind[1]); this.windNow = this.wind.clone();
   }
   ground() {
-    const T = this.T, K = { stone: 0, snow: 1, basalt: 2 }[T.ground];
+    const T = this.T;
+    if (T.ground === 'top') {
+      this.gU = { gP: { value: .25 }, gT: { value: 0 } };
+      const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const c = cv.getContext('2d'), cx = 512, cy = 512;
+      c.fillStyle = '#dedad0'; c.fillRect(0, 0, 1024, 1024);
+      const ring = (r, col, lw = 3) => { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); };
+      const fillRing = (r0, r1, col) => { c.beginPath(); c.arc(cx, cy, r1, 0, TAU); c.arc(cx, cy, r0, 0, TAU, true); c.fillStyle = col; c.fill(); };
+      const zig = (r0, r1, n, c1, c2) => {
+        for (let i = 0; i < n; i++) {
+          const a0 = i / n * TAU, a1 = (i + .5) / n * TAU, a2 = (i + 1) / n * TAU;
+          c.beginPath(); c.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0); c.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1); c.lineTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0); c.closePath();
+          c.fillStyle = i % 2 ? c1 : c2; c.fill(); c.strokeStyle = '#252d30'; c.lineWidth = 2; c.stroke();
+        }
+      };
+      const segs = (r0, r1, n, cols) => {
+        for (let i = 0; i < n; i++) {
+          const a0 = i / n * TAU, a1 = (i + 1) / n * TAU;
+          c.beginPath(); c.arc(cx, cy, r1, a0, a1); c.arc(cx, cy, r0, a1, a0, true); c.closePath();
+          c.fillStyle = cols[i % cols.length]; c.fill(); c.strokeStyle = '#252d30'; c.lineWidth = 2; c.stroke();
+        }
+      };
+      fillRing(0, 58, '#b8a58d');
+      segs(58, 122, 32, ['#427c7e', '#589492', '#b8a58d']);
+      fillRing(122, 195, '#3b6d6f'); zig(122, 195, 24, '#e2ded4', '#b8a58d');
+      segs(195, 258, 48, ['#dedad0', '#488284', '#b8a58d', '#488284']);
+      fillRing(258, 365, '#467e80'); zig(258, 365, 32, '#e4e0d6', '#b8a58d');
+      segs(365, 442, 60, ['#b8a58d', '#427c7e', '#dedad0', '#5a8e8d']);
+      segs(442, 512, 64, ['#427c7e', '#5d8a8c', '#b8a58d', '#427c7e']);
+      for (const r of [58, 122, 195, 258, 365, 442, 508]) ring(r, '#222a2c', 3.5);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(AR, 96).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: .78, metalness: .05 }));
+      disc.receiveShadow = true; this.g.add(disc); this.discMesh = disc;
+      const cv2 = document.createElement('canvas'); cv2.width = 1024; cv2.height = 512; const c2 = cv2.getContext('2d');
+      c2.fillStyle = '#d8d3c8'; c2.fillRect(0, 0, 1024, 512);
+      const band = (y0, y1, n, cols) => { for (let i = 0; i < n; i++) { c2.fillStyle = cols[i % cols.length]; c2.fillRect(i * (1024 / n), y0, 1024 / n + 1, y1 - y0); c2.strokeStyle = '#252d30'; c2.lineWidth = 2; c2.strokeRect(i * (1024 / n), y0, 1024 / n, y1 - y0); } };
+      const tri = (y0, y1, n, bg, cA, cB) => { c2.fillStyle = bg; c2.fillRect(0, y0, 1024, y1 - y0); const w = 1024 / n; for (let i = 0; i < n; i++) { c2.beginPath(); c2.moveTo(i * w, y1); c2.lineTo((i + .5) * w, y0); c2.lineTo((i + 1) * w, y1); c2.closePath(); c2.fillStyle = i % 2 ? cA : cB; c2.fill(); c2.strokeStyle = '#252d30'; c2.lineWidth = 2; c2.stroke(); } };
+      band(0, 48, 48, ['#427c7e', '#b8a58d', '#5c8c8e']);
+      c2.fillStyle = '#e2ded4'; c2.fillRect(0, 48, 1024, 34);
+      tri(82, 200, 28, '#3f7375', '#e2ded4', '#b8a58d');
+      band(200, 285, 44, ['#468284', '#b8a58d', '#759ea0']);
+      tri(285, 395, 24, '#b8a58d', '#e4e0d6', '#468284');
+      band(395, 512, 1, ['#3b6b6d']);
+      const tex2 = new THREE.CanvasTexture(cv2); tex2.colorSpace = THREE.SRGBColorSpace; tex2.wrapS = THREE.RepeatWrapping;
+      const cone = new THREE.Mesh(new THREE.LatheGeometry([[AR, 0], [AR + .28, -.6], [AR - .8, -2.2], [1.2, -16.5], [1.1, -18.8], [0, -19.5]].map(p => new THREE.Vector2(p[0], p[1])).reverse(), 72), new THREE.MeshStandardMaterial({ map: tex2, roughness: .82, side: THREE.DoubleSide }));
+      cone.receiveShadow = true; this.g.add(cone);
+      return;
+    }
+    const K = { stone: 0, snow: 1, basalt: 2 }[T.ground];
     const hgt = `float H(vec2 u){vec2 p=u*vec2(6.,8.);float row=floor(p.y);p.x+=mod(row,2.)*.5;vec2 i=floor(p),f=fract(p);vec2 im=vec2(mod(i.x,6.),mod(row,8.));vec2 r=h22(im+3.);vec2 e=min(f,1.-f)*vec2(1.33,1.);
       float wob=(vn(u*60.)-.5)*.035;float d=min(e.x,e.y)+wob;float b=smoothstep(.0,.07,d);float ch=smoothstep(.62,.8,vn(u*22.+r*7.));b*=1.-ch*smoothstep(.2,.0,d)*.8;
       float n=TF(u,24.);float cr=smoothstep(.035,.0,abs(TF(u+.3,6.)-.5))*step(.55,r.x);return b*(.62+r.y*.2+n*.2)-cr*.22;}`;
@@ -4903,6 +4951,7 @@ class Arena {
     this.discMesh = disc;
   }
   terrain() {
+    if (this.key === 'top') { this.hAt = () => -20; return; }
     const T = this.T, nr = 70, na = 160, pos = [], col = [], ix = [], n = (x, z) => { const s = Math.sin, a = Math.atan2(z, x); return (s(x * .11 + s(z * .07) * 2) + s(z * .13 + 1.3 + s(x * .05) * 2) + s((x + z) * .21) * .5) * .5 + (s(x * .53 + z * .31) + s(z * .61 - x * .4)) * .14; }; const c1 = new COL(T.terr), c2 = new COL(T.terr2), c = new COL(); const vol = this.key === 'volcano', sn = this.key === 'snow'; const HS = [];
     for (let i = 0; i <= nr; i++) for (let j = 0; j <= na; j++) { const u = i / nr, r = AR + 1.2 + Math.pow(u, 2) * 130, a = j / na * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r; const N = n(x, z), rid = 1 - Math.abs(n(x * .6 + 40, z * .6)); let h = -2.2 + smooth(AR + 3, AR + 16, r) * (2.2 + N * 1.2) + smooth(AR + 16, AR + 96, r) * (rid * rid * (sn ? 46 : vol ? 34 : 26) + N * 5 + 3); if (vol) h -= smooth(26, 18, r) * 1.2; const v = r < AR + 12 ? 0 : (Math.sin(x * 1.7 + z) * Math.sin(z * 1.9)) * .4; h += v; HS.push(h); pos.push(x, h, z); c.copy(c1).lerp(c2, sn ? clamp(.75 + N * .5 - rid * .2) : clamp(.4 + N * .5)); col.push(c.r, c.g, c.b); }
     for (let i = 0; i < nr; i++) for (let j = 0; j < na; j++) { const a = i * (na + 1) + j, b = a + na + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -4911,13 +4960,46 @@ class Arena {
     if (vol) { const lm = new THREE.ShaderMaterial({ uniforms: { n: { value: noiseTex }, t: this.gU.gT, fc: { value: new COL(T.fog) } }, vertexShader: 'varying vec3 w;varying float d;void main(){w=position;vec4 m=modelViewMatrix*vec4(position,1.);d=-m.z;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform sampler2D n;uniform float t;uniform vec3 fc;varying vec3 w;varying float d;void main(){vec2 u=w.xz*.045;float a=texture2D(n,u+t*.006).r,b=texture2D(n,u*2.3-t*.01+a*.2).g;float c=texture2D(n,u*1.2+a*.12+t*.004).b;float h=smoothstep(.35,.75,a*.6+b*.5);vec3 k=mix(vec3(.05,.012,.006),vec3(1.6,.26,.02),h);k+=vec3(4.,1.5,.25)*smoothstep(.35,.9,c);gl_FragColor=vec4(mix(fc,k,exp(-d*.016)),1.);}' }); const l = new THREE.Mesh(new THREE.RingGeometry(AR, 70, 90, 6).rotateX(-PI / 2), lm); l.position.y = -1.9; this.g.add(l); const li = new THREE.PointLight(0xff5a18, 60, 40, 1.6); li.position.set(0, -.5, -19); this.g.add(li); }
   }
   pillars() {
-    this.pil = []; const T = this.T, pr = []; for (let i = 0; i <= 26; i++) { const u = i / 26; pr.push(new THREE.Vector2(u < .07 ? .62 : u < .11 ? .56 : u > .94 ? .62 : u > .9 ? .54 : .43 - .03 * u + .015 * Math.sin(u * 60), u * 4.6)); } const g = new THREE.LatheGeometry(pr, 22), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .03 * Math.sin(x * 9 + y * 5) * Math.sin(z * 8 - y * 3); p.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); const m = MATS.stone(this.key === 'snow' ? 0x8c96a4 : this.key === 'volcano' ? 0x3a302c : 0x6b5a55); m.side = THREE.DoubleSide;
+    this.pil = [];
+    if (this.key === 'top') {
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 512; const c = cv.getContext('2d');
+      const cols = ['#488284', '#b8a58d', '#e4e0d6', '#3c6b6d', '#d6cdb8', '#4d8a8b', '#b8a58d', '#e4e0d6', '#3a686a', '#c9b89f'];
+      const h = 512 / cols.length;
+      cols.forEach((cl, i) => { c.fillStyle = cl; c.fillRect(0, i * h, 64, h); c.fillStyle = '#222a2c'; c.fillRect(0, i * h, 64, 3); });
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const cp = new THREE.Mesh(new THREE.CylinderGeometry(.82, .88, 13.5, 24), new THREE.MeshStandardMaterial({ map: tex, roughness: .65, metalness: .1 }));
+      cp.position.set(0, 6.75, 0); cp.castShadow = cp.receiveShadow = true; this.g.add(cp);
+      this.pil.push({ o: cp, x: 0, z: 0, hp: 1, a: 0, indes: 1 });
+      return;
+    }
+    const T = this.T, pr = []; for (let i = 0; i <= 26; i++) { const u = i / 26; pr.push(new THREE.Vector2(u < .07 ? .62 : u < .11 ? .56 : u > .94 ? .62 : u > .9 ? .54 : .43 - .03 * u + .015 * Math.sin(u * 60), u * 4.6)); } const g = new THREE.LatheGeometry(pr, 22), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .03 * Math.sin(x * 9 + y * 5) * Math.sin(z * 8 - y * 3); p.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); const m = MATS.stone(this.key === 'snow' ? 0x8c96a4 : this.key === 'volcano' ? 0x3a302c : 0x6b5a55); m.side = THREE.DoubleSide;
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + PI / 8, r = AR - (this.key === 'vothan' ? 3.5 : 1.1), o = new THREE.Mesh(g, m); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.castShadow = o.receiveShadow = true; this.g.add(o); const bowl = new THREE.Mesh(new THREE.SphereGeometry(.42, 18, 9, 0, TAU, PI / 2, PI / 2), MATS.metal(0x4a3a2a, .5)); bowl.material.side = THREE.DoubleSide; bowl.position.y = 5; o.add(bowl); const P = { o, x: o.position.x, z: o.position.z, hp: 1, a }; if (i % 2 === 0) { P.fire = true; const l = new THREE.PointLight(this.key === 'snow' ? 0x66c8ff : 0xff8a3a, 22, 14, 1.7); l.position.y = 5.5; o.add(l); P.l = l; } this.pil.push(P); }
   }
-  breakPillar(P) { if (P.hp <= 0) return; P.hp = 0; P.o.scale.y = .16; P.o.children.forEach(c => c.visible = false); FX.debris(P.x, 1.6, P.z, 34, 6, this.key === 'snow' ? 0x9aa4b0 : 0x6b5a55, .34); FX.smoke(P.x, 1, P.z, 22, 0x8a7a70, 2.4); SND.play('rock', 1.2, P.x); SND.play('boom', .7, P.x); G.shake(.8); }
+  breakPillar(P) { if (P.hp <= 0 || P.indes) return; P.hp = 0; P.o.scale.y = .16; P.o.children.forEach(c => c.visible = false); FX.debris(P.x, 1.6, P.z, 34, 6, this.key === 'snow' ? 0x9aa4b0 : 0x6b5a55, .34); FX.smoke(P.x, 1, P.z, 22, 0x8a7a70, 2.4); SND.play('rock', 1.2, P.x); SND.play('boom', .7, P.x); G.shake(.8); }
   resetPillars() { this.pil.forEach(P => { P.hp = 1; P.o.scale.y = 1; P.o.children.forEach(c => c.visible = true); }); }
   props() {
     const k = this.key, add = (geo, mat, x, y, z, ry = 0, s = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = true; m.receiveShadow = true; this.g.add(m); return m; };
+    if (k === 'top') {
+      // Vòng khán đài cong lơ lửng bao quanh một phần đấu trường
+      const stand = new THREE.Mesh(new THREE.RingGeometry(AR + 4.4, AR + 7.2, 64, 1, -PI * .2, PI * 1.22).rotateX(-PI / 2), MATS.stone(0x526470));
+      stand.position.y = 3.1; stand.receiveShadow = true; this.g.add(stand);
+      const bandM = new THREE.Mesh(new THREE.TorusGeometry(AR + 5.8, 1.25, 10, 64, PI * 1.22).rotateX(PI / 2), MATS.stone(0x2f445e));
+      bandM.position.y = 1.9; bandM.rotation.z = PI * .15; stand.rotation.y = -PI * .15; this.g.add(bandM);
+      // Khán đài con quay nhỏ lơ lửng bên trái
+      const mini = new THREE.Group();
+      const mc = new THREE.Mesh(new THREE.ConeGeometry(3.4, 4.2, 24).rotateX(PI), MATS.stone(0x5a6868)); mc.position.y = -2.1; mini.add(mc);
+      const md = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, .5, 24), MATS.stone(0xb8a58d)); md.position.y = .25; mini.add(md);
+      mini.position.set(-AR - 10, 4.5, -6); this.g.add(mini);
+      // Mặt trời Thế Giới Hư Vô
+      const sun = new THREE.Mesh(new THREE.SphereGeometry(6.2, 28, 20), MATS.glow(0xffeeb0, 2.2));
+      sun.position.set(-18, 22, -46); this.g.add(sun);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(6.35, 28, 16, 0, TAU, 0, PI * .45), MATS.stone(0x3a3f4a));
+      cap.position.copy(sun.position); this.g.add(cap);
+      // Trụ ánh sáng xa trên nền hư vô
+      for (const x of [-28, 28]) { const m = add(new THREE.BoxGeometry(5.5, 24, 1.5), MATS.glow(0xdde6ff, 1.15), x, 16, -48); m.castShadow = false; }
+      this.up.push(() => { mini.position.y = 4.5 + Math.sin(this.t * .7) * .45; });
+      return;
+    }
     const inst = (geo, mat, list) => { const I = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), q = new QT(), e = new THREE.Euler(); list.forEach((l, i) => { q.setFromEuler(e.set(l[5] || 0, l[3], l[6] || 0)); m.compose(v3(l[0], l[1], l[2]), q, Array.isArray(l[4]) ? v3(...l[4]) : v3(l[4], l[4], l[4])); I.setMatrixAt(i, m); }); I.castShadow = false; I.receiveShadow = true; I.frustumCulled = false; this.g.add(I); return I; }; const R = seeded(k.length * 91);
     const rock = new THREE.IcosahedronGeometry(1, 3), rp = rock.attributes.position; for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), s = 1 + .28 * Math.sin(x * 3.1 + y * 2) * Math.cos(z * 2.7 + x) + .1 * Math.sin(x * 9) * Math.sin(y * 8 + z * 7); rp.setXYZ(i, x * s, y * s * .8, z * s); } rock.computeVertexNormals(); const rl = []; for (let i = 0; i < 110; i++) { const a = R() * TAU, r = AR + 4 + R() * R() * 48, x = Math.cos(a) * r, z = Math.sin(a) * r; rl.push([x, this.hAt(x, z), z, R() * 6, .4 + R() * R() * 2.6, R() * .5]); } inst(rock, MATS.stone(k === 'snow' ? 0x7a8492 : k === 'volcano' ? 0x1c1715 : 0x3a3032), rl);
     // mái cong đình chùa
@@ -4954,7 +5036,7 @@ class Arena {
     const m = new THREE.ShaderMaterial({ uniforms: this.wU, transparent: true, depthWrite: false, blending: W === 'snow' ? THREE.NormalBlending : THREE.AdditiveBlending, vertexShader: `attribute float s;uniform float t,ps;uniform vec3 c,w;varying float a;void main(){vec3 p=position;p+=w*t*(.5+s*.7);p.y+=t*${fall.toFixed(2)}*(.6+s*.8);p.x+=sin(t*(1.+s)+s*40.)*.5;p.z+=cos(t*(1.2+s)+s*70.)*.5;vec3 b=vec3(36.,14.,36.);p=mod(p-c+vec3(18.,0.,18.),b)-vec3(18.,0.,18.);p.y=mod(p.y+c.y,14.);p.xz+=c.xz;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(26.,ps*(.012+.022*s*s)/max(.6,-m.z));a=smoothstep(.5,2.,-m.z)*${W === 'snow' ? '.85' : '(.35+.65*sin(t*5.*s+s*60.))'};}`, fragmentShader: `varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(${c.map(x => x.toFixed(2)).join()},a*smoothstep(.5,.1,d));}` });
     const o = new THREE.Points(g, m); o.frustumCulled = false; this.g.add(o);
   }
-  mist() { const m = new THREE.ShaderMaterial({ uniforms: { n: { value: noiseTex }, t: this.gU.gT, c: { value: new COL(this.T.mist) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 u;varying vec3 w;varying float d;void main(){u=uv;w=(modelMatrix*vec4(position,1.)).xyz;vec4 m=viewMatrix*vec4(w,1.);d=-m.z;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform sampler2D n;uniform float t;uniform vec3 c;varying vec2 u;varying vec3 w;varying float d;void main(){float r=length(w.xz);float a=texture2D(n,w.xz*.028+vec2(t*.011,t*.006)).r;float b=texture2D(n,w.xz*.07-vec2(t*.016,-t*.01)).g;float k=smoothstep(.42,.85,a*.65+b*.5)*smoothstep(5.,17.,r)*smoothstep(60.,30.,r)*smoothstep(1.,7.,d);gl_FragColor=vec4(c,k*.34);}' }); for (const y of [.18, .5, .95]) { const o = new THREE.Mesh(new THREE.RingGeometry(2, 60, 48).rotateX(-PI / 2), m); o.position.y = y; o.renderOrder = 3; this.g.add(o); } }
+  mist() { const m = new THREE.ShaderMaterial({ uniforms: { n: { value: noiseTex }, t: this.gU.gT, c: { value: new COL(this.T.mist) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 u;varying vec3 w;varying float d;void main(){u=uv;w=(modelMatrix*vec4(position,1.)).xyz;vec4 m=viewMatrix*vec4(w,1.);d=-m.z;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform sampler2D n;uniform float t;uniform vec3 c;varying vec2 u;varying vec3 w;varying float d;void main(){float r=length(w.xz);float a=texture2D(n,w.xz*.028+vec2(t*.011,t*.006)).r;float b=texture2D(n,w.xz*.07-vec2(t*.016,-t*.01)).g;float k=smoothstep(.42,.85,a*.65+b*.5)*smoothstep(5.,17.,r)*smoothstep(60.,30.,r)*smoothstep(1.,7.,d);gl_FragColor=vec4(c,k*.34);}' }); for (const y of (this.key === 'top' ? [-10, -14, -18] : [.18, .5, .95])) { const o = new THREE.Mesh(new THREE.RingGeometry(2, 60, 48).rotateX(-PI / 2), m); o.position.y = y; o.renderOrder = 3; this.g.add(o); } }
   update(dt, focus, cam) { this.t += dt; this.skyU.tm.value = this.gU.gT.value = this.wU.t.value = this.t; this.wU.c.value.set(cam.position.x, 0, cam.position.z); this.sun.target.position.copy(focus); this.sun.position.copy(focus).add(this.sunOff); this.sky.position.copy(cam.position); this.fill.target.position.copy(focus); this.fill.position.copy(cam.position); this.fill.position.x += (cam.position.z - focus.z) * .55; this.fill.position.z -= (cam.position.x - focus.x) * .55; this.fill.position.y += 3.2; this.fill.intensity = this.T.fillI * (G.cine && this.key !== 'snow' ? 2 : 1); this.windNow.set(this.wind.x + Math.sin(this.t * .7) * 1.5, 0, this.wind.z + Math.cos(this.t * .5) * 1.2); this.up.forEach(f => f()); for (const P of this.pil) if (P.fire && P.hp > 0) { P.l.intensity = 20 + Math.sin(this.t * 13 + P.a * 5) * 3 + Math.random() * 4; if (Math.random() < dt * 26) FX.p(P.x + rnds(.2), 5.05, P.z + rnds(.2), rnds(.2), rand(1, 2.2), rnds(.2), { c: this.key === 'snow' ? [.6, 2.2, 4] : [4, 1.4, .3], s: rand(.35, .6), l: rand(.3, .6), k: 3, s1: .05 }); } }
   dispose() { this.g.removeFromParent(); this.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); this.env.dispose(); }
 }
