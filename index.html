@@ -4423,7 +4423,7 @@ const HEROES = {
   thach: { name: 'Naruto', title: 'Nhẫn Giả Làng Lá', el: 'tho', color: 0xff7a1a, hp: 1200, spd: 4.9, pow: 1.12, reach: 1.9, asp: .88, desc: 'Nhẫn giả Làng Lá với Rasengan, Ảnh Phân Thân và Chakra Cửu Vĩ.', st: [5, 2, 5],
     sk: [['Rasengan', 20, 5, 1, 5], ['Ảnh Phân Thân', 25, 7, 2, 9], ['Chakra Cửu Vĩ', 30, 13, 0, 9]], ult: 'Phong Độn: Rasenshuriken' },
   uminh: { name: 'Sasuke', title: 'Thiên Tài Uchiha', el: 'am', color: 0xff2444, hp: 980, spd: 5.7, pow: 1.03, reach: 2.45, asp: .95, desc: 'Thiên tài Uchiha với Chidori, Hào Hỏa Cầu, Amaterasu và tuyệt kỹ hóa Susanoo Toàn Chân Thể.', st: [4, 3, 3],
-    sk: [['Chidori', 20, 5, 2, 9], ['Hào Hỏa Cầu', 25, 7, 4, 13], ['Amaterasu', 30, 10, 2, 11]], ult: 'Susanoo Toàn Chân Thể' },
+    sk: [['Chidori', 20, 5, 2, 9], ['Hào Hỏa Cầu', 25, 7, 4, 13], ['Hỏa Độn · Thổi Lửa', 30, 9, 3, 13]], ult: 'Susanoo Toàn Chân Thể' },
   phong: { name: 'Orochimaru', title: 'Tam Nhẫn Huyền Thoại', el: 'phong', color: 0xb84dff, hp: 930, spd: 6.9, pow: .97, reach: 1.7, asp: 1.18, desc: 'Tam Nhẫn huyền thoại với Tiềm Ảnh Xà Thủ, Vạn Xà Trận và Bát Kỳ Đại Xà.', st: [3, 5, 2],
     sk: [['Tiềm Ảnh Xà Thủ', 20, 5, 3, 11], ['Vạn Xà Trận', 25, 8, 0, 4], ['Thế Thân Bạch Xà', 20, 7, 1, 7]], ult: 'Bát Kỳ Đại Xà' },
   beerus: { name: 'Beerus', title: 'Thần Hủy Diệt', el: 'am', color: 0xa442ff, hp: 1120, spd: 6.4, pow: 1.15, reach: 2.35, asp: 1.1, desc: 'Thần Hủy Diệt Vũ Trụ 7 với Cầu Hủy Diệt, Búng Ngón Tay, Bùng Nổ Thần Khí và Hakai khiến đối thủ tan biến.', st: [5, 4, 4],
@@ -5902,11 +5902,44 @@ const SKILLS = {
       };
     }
   ],
-  // SASUKE (uminh): Chidori, Hào Hỏa Cầu, Amaterasu
+  // SASUKE (uminh): Chidori, Hào Hỏa Cầu, Hỏa Độn · Thổi Lửa Dài
   uminh: [
     (f, o) => f.start({ clip: 'thrust', kind: 'skill', heavy: 1, pass: 1, dur: .5, tr: [.08, .36], hits: [], ev: [[.04, f => { f.inv = .35; SND.play('zap', 1, f.x, 1.3); FX.bolt(f.rig.handW.R, f.rig.handW.R.clone().add(v3(0, .5, 0)), 0x6fe3ff, .07, .25); }], [.16, f => { const a = f.to(), d = Math.min(f.dist + 1.6, 8.5), p0 = v3(f.x, 1.1, f.z); for (let i = 0; i < 4; i++) { f.rig.root.position.set(f.x + Math.sin(a) * d * i / 4, f.y, f.z + Math.cos(a) * d * i / 4); f.rig.root.updateMatrixWorld(true); f.rig.ghost(0x4fc8ff, .25 + i * .08); } G.melee(f, { r: d, arc: .6, dmg: 96, kb: 5, up: 4, st: 1, heavy: 1, stun: .75, yr: 2.5 }); f.x += Math.sin(a) * d; f.z += Math.cos(a) * d; const r = Math.hypot(f.x, f.z); if (r > AR - 1) { f.x *= (AR - 1) / r; f.z *= (AR - 1) / r; } const p1 = v3(f.x, 1.1, f.z); FX.bolt(p0, p1, 0x4fc8ff, .13, .3, .35); FX.bolt(p0, p1, 0xffffff, .05, .22, .6); POST.ca = 1; SND.play('thunder', .8, f.x); }]] }),
     f => f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: .64, hits: [], ev: [[.1, f => SND.play('fire', .7, f.x)], [.28, f => { const q = f.dir(), m = FX.orbMesh(0xff5a10, .48); SND.play('fire', 1, f.x); G.shake(.4); G.proj({ f, x: f.x + q.x * 1.1, y: 1.25, z: f.z + q.z * 1.1, vx: q.x * 15, vz: q.z * 15, r: 1.15, life: .95, mesh: m, h: { dmg: 100, kb: 7, up: 5, st: 1.4, heavy: 1, stun: .6, snd: 'fire' }, up(p) { FX.flame(p.x, p.y - .3, p.z, 3, .35, [4.6, 1.2, .2], 1.2, 2); FX.light(p.x, p.y, p.z, 0xff5a10, 60, 9); }, end(p) { FX.explode(p.x, Math.max(.4, p.y), p.z, 0xff5a10, 2.5, { sh: .7 }); } }); }]] }),
-    (f, o) => f.start({ clip: 'castUp', kind: 'skill', dur: .58, hits: [], ev: [[.24, f => { const x = o.x, z = o.z; SND.play('dark', 1, x, .8); FX.pillar(x, z, 0x2a0818, 1.5, 4.5, 1.2); let tk = .25; G.zone({ f, x, z, r: 2.3, dur: 4.5, up(Z, dt) { tk -= dt; if (Math.random() < dt * 32) { const a = rand(TAU), r = rand(2.1); FX.p(x + Math.cos(a) * r, .15, z + Math.sin(a) * r, 0, rand(1.2, 3), 0, { smoke: 1, k: 1, c: [.04, .01, .03], s: .35, s1: .9, l: .8, a: .85 }); } if (tk <= 0) { tk = .38; if (Math.hypot(o.x - x, o.z - z) < 2.3 && o.y < 1.8 && o.inv <= 0) { if (o.tryUIDodge(x, z)) return; if (o.key === 'viem' && o.awk > 0) return; G.raw(o, 21, f, 1); o.burn = Math.max(o.burn, 2); o.slow = .4; } } } }); }]] })
+    (f, o) => f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: 1.22, track: .9, hits: [], ev: [[.06, f => { SND.play('fire', .8, f.x, 1.3); FX.flame(f.x, 1.35, f.z, 3, .2, [4.8, 1.5, .3], .8, 1.6); }], [.22, f => {
+      SND.play('fire', 1.35, f.x, .95); SND.play('roar', .9, f.x, 1.15); G.shake(.55);
+      const len = 13.5, dur = 1.0, q = f.dir(), ox = f.x + q.x * .65, oy = 1.42, oz = f.z + q.z * .65;
+      const g = new THREE.Group(); g.position.set(ox, oy, oz); g.rotation.y = f.ang;
+      const cGeo = new THREE.CylinderGeometry(.14, .65, 1, 12, 1, true); cGeo.rotateX(PI / 2); cGeo.translate(0, 0, .5);
+      const oGeo = new THREE.CylinderGeometry(.26, 1.05, 1, 12, 1, true); oGeo.rotateX(PI / 2); oGeo.translate(0, 0, .5);
+      const coreM = new THREE.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: .94, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const outM = new THREE.MeshBasicMaterial({ color: 0xff5a10, transparent: true, opacity: .72, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const bCore = new THREE.Mesh(cGeo, coreM), bOut = new THREE.Mesh(oGeo, outM);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 10), MATS.glow(0xff6a18, 4.2));
+      const ballOut = new THREE.Mesh(new THREE.SphereGeometry(1.55, 12, 10), outM);
+      g.add(bCore, bOut, ball, ballOut);
+      let tk = 0;
+      FX.push(g, dur, (e, u, dt) => {
+        const q2 = f.dir(); g.position.set(f.x + q2.x * .65, f.y + 1.42, f.z + q2.z * .65); g.rotation.y = f.ang;
+        const ext = Math.min(1, u * 3.6), fade = Math.min(1, (1 - u) * 4.5), L = len * ext, p = 1 + Math.sin(e.t * 36) * .08;
+        bCore.scale.set(fade * p, fade * p, L); bOut.scale.set(fade * p, fade * p, L);
+        ball.position.z = L; ballOut.position.z = L;
+        ball.scale.setScalar(fade * (.75 + ext * .55) * p); ballOut.scale.setScalar(fade * (.85 + ext * .6) * p);
+        coreM.opacity = .94 * fade; outM.opacity = .72 * fade;
+        const tx = g.position.x + q2.x * L, tz = g.position.z + q2.z * L;
+        FX.light(g.position.x + q2.x * L * .55, oy, g.position.z + q2.z * L * .55, 0xff5a10, 95 * fade, 14);
+        if (Math.random() < dt * 48 && u < .88) {
+          const d = rand(.3, L);
+          FX.flame(g.position.x + q2.x * d + rnds(.45), oy + rnds(.45), g.position.z + q2.z * d + rnds(.45), 1, .28, [4.8, 1.2, .2], 1.1, 2.0);
+        }
+        tk -= dt;
+        if (tk <= 0 && u < .88) {
+          tk = .15;
+          G.melee(f, { r: L + 1.4, arc: .54, dmg: 23, kb: 2.8, up: 1.5, st: .6, heavy: 1, el: 'hoa', stun: .38, yr: 2.6, snd: 'fire' });
+        }
+        if (u > .86 && !e._end) { e._end = 1; FX.explode(tx, 1.3, tz, 0xff5a10, 3.2, { sh: .8, vol: .8 }); }
+      });
+    }]] })
   ],
   // OROCHIMARU (phong): Tiềm Ảnh Xà Thủ, Vạn Xà Trận, Thế Thân Bạch Xà
   phong: [
