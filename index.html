@@ -5933,40 +5933,80 @@ const SKILLS = {
   uminh: [
     (f, o) => f.start({ clip: 'thrust', kind: 'skill', heavy: 1, pass: 1, dur: .5, tr: [.08, .36], hits: [], ev: [[.04, f => { f.inv = .35; SND.play('zap', 1, f.x, 1.3); FX.bolt(f.rig.handW.R, f.rig.handW.R.clone().add(v3(0, .5, 0)), 0x6fe3ff, .07, .25); }], [.16, f => { const a = f.to(), d = Math.min(f.dist + 1.6, 8.5), p0 = v3(f.x, 1.1, f.z); for (let i = 0; i < 4; i++) { f.rig.root.position.set(f.x + Math.sin(a) * d * i / 4, f.y, f.z + Math.cos(a) * d * i / 4); f.rig.root.updateMatrixWorld(true); f.rig.ghost(0x4fc8ff, .25 + i * .08); } G.melee(f, { r: d, arc: .6, dmg: 96, kb: 5, up: 4, st: 1, heavy: 1, stun: .75, yr: 2.5 }); f.x += Math.sin(a) * d; f.z += Math.cos(a) * d; const r = Math.hypot(f.x, f.z); if (r > AR - 1) { f.x *= (AR - 1) / r; f.z *= (AR - 1) / r; } const p1 = v3(f.x, 1.1, f.z); FX.bolt(p0, p1, 0x4fc8ff, .13, .3, .35); FX.bolt(p0, p1, 0xffffff, .05, .22, .6); POST.ca = 1; SND.play('thunder', .8, f.x); }]] }),
     f => f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: .64, hits: [], ev: [[.1, f => SND.play('fire', .7, f.x)], [.28, f => { const q = f.dir(), m = FX.orbMesh(0xff5a10, .48); SND.play('fire', 1, f.x); G.shake(.4); G.proj({ f, x: f.x + q.x * 1.1, y: 1.25, z: f.z + q.z * 1.1, vx: q.x * 15, vz: q.z * 15, r: 1.15, life: .95, mesh: m, h: { dmg: 100, kb: 7, up: 5, st: 1.4, heavy: 1, stun: .6, snd: 'fire' }, up(p) { FX.flame(p.x, p.y - .3, p.z, 3, .35, [4.6, 1.2, .2], 1.2, 2); FX.light(p.x, p.y, p.z, 0xff5a10, 60, 9); }, end(p) { FX.explode(p.x, Math.max(.4, p.y), p.z, 0xff5a10, 2.5, { sh: .7 }); } }); }]] }),
-    (f, o) => f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: 1.22, track: .9, hits: [], ev: [[.06, f => { SND.play('fire', .8, f.x, 1.3); FX.flame(f.x, 1.35, f.z, 3, .2, [4.8, 1.5, .3], .8, 1.6); }], [.22, f => {
-      SND.play('fire', 1.35, f.x, .95); SND.play('roar', .9, f.x, 1.15); G.shake(.55);
-      const len = 13.5, dur = 1.0, q = f.dir(), ox = f.x + q.x * .65, oy = 1.42, oz = f.z + q.z * .65;
-      const g = new THREE.Group(); g.position.set(ox, oy, oz); g.rotation.y = f.ang;
-      const cGeo = new THREE.CylinderGeometry(.14, .65, 1, 12, 1, true); cGeo.rotateX(PI / 2); cGeo.translate(0, 0, .5);
-      const oGeo = new THREE.CylinderGeometry(.26, 1.05, 1, 12, 1, true); oGeo.rotateX(PI / 2); oGeo.translate(0, 0, .5);
-      const coreM = new THREE.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: .94, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-      const outM = new THREE.MeshBasicMaterial({ color: 0xff5a10, transparent: true, opacity: .72, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-      const bCore = new THREE.Mesh(cGeo, coreM), bOut = new THREE.Mesh(oGeo, outM);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 10), MATS.glow(0xff6a18, 4.2));
-      const ballOut = new THREE.Mesh(new THREE.SphereGeometry(1.55, 12, 10), outM);
-      g.add(bCore, bOut, ball, ballOut);
-      let tk = 0;
-      FX.push(g, dur, (e, u, dt) => {
-        const q2 = f.dir(); g.position.set(f.x + q2.x * .65, f.y + 1.42, f.z + q2.z * .65); g.rotation.y = f.ang;
-        const ext = Math.min(1, u * 3.6), fade = Math.min(1, (1 - u) * 4.5), L = len * ext, p = 1 + Math.sin(e.t * 36) * .08;
-        bCore.scale.set(fade * p, fade * p, L); bOut.scale.set(fade * p, fade * p, L);
-        ball.position.z = L; ballOut.position.z = L;
-        ball.scale.setScalar(fade * (.75 + ext * .55) * p); ballOut.scale.setScalar(fade * (.85 + ext * .6) * p);
-        coreM.opacity = .94 * fade; outM.opacity = .72 * fade;
-        const tx = g.position.x + q2.x * L, tz = g.position.z + q2.z * L;
-        FX.light(g.position.x + q2.x * L * .55, oy, g.position.z + q2.z * L * .55, 0xff5a10, 95 * fade, 14);
-        if (Math.random() < dt * 48 && u < .88) {
-          const d = rand(.3, L);
-          FX.flame(g.position.x + q2.x * d + rnds(.45), oy + rnds(.45), g.position.z + q2.z * d + rnds(.45), 1, .28, [4.8, 1.2, .2], 1.1, 2.0);
+    (f, o) => {
+      f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: 1.55, track: 1.3, hits: [], ev: [] });
+      let t = 0, started = 0, tk = 0, ended = 0;
+      SND.play('fire', .85, f.x, 1.3);
+      f.scr = dt => {
+        t += dt;
+        if (f.hp <= 0 || f.state !== 'atk') { f.scr = null; return; }
+        f.ang += angDiff(f.ang, f.to()) * Math.min(1, dt * 10);
+        if (t < .18) {
+          const hd = f.rig.headW, q = f.dir();
+          FX.flame(hd.x + q.x * .16, hd.y - .08, hd.z + q.z * .16, 2, .12, [5.0, 1.8, .3], .6, 1.2);
+          return;
         }
-        tk -= dt;
-        if (tk <= 0 && u < .88) {
-          tk = .15;
-          G.melee(f, { r: L + 1.4, arc: .54, dmg: 23, kb: 2.8, up: 1.5, st: .6, heavy: 1, el: 'hoa', stun: .38, yr: 2.6, snd: 'fire' });
+        if (t < 1.35) f.at = Math.min(f.at, .26);
+        if (!started) {
+          started = 1;
+          SND.play('fire', 1.45, f.x, .92); SND.play('roar', .95, f.x, 1.12); G.shake(.6);
+          const len = 14.0, dur = 1.25;
+          const g = new THREE.Group();
+          const cGeo = new THREE.CylinderGeometry(.07, .48, 1, 12, 1, true); cGeo.rotateX(PI / 2); cGeo.translate(0, 0, .5);
+          const oGeo = new THREE.CylinderGeometry(.14, .95, 1, 12, 1, true); oGeo.rotateX(PI / 2); oGeo.translate(0, 0, .5);
+          const coreM = new THREE.MeshBasicMaterial({ color: 0xfff5b8, transparent: true, opacity: .88, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+          const outM = new THREE.MeshBasicMaterial({ color: 0xff520e, transparent: true, opacity: .58, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+          const bCore = new THREE.Mesh(cGeo, coreM), bOut = new THREE.Mesh(oGeo, outM);
+          const rings = [0, 1, 2, 3].map(() => {
+            const rg = new THREE.Mesh(new THREE.TorusGeometry(.42, .08, 6, 16), outM);
+            g.add(rg); return rg;
+          });
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(.95, 12, 10), MATS.glow(0xff6a18, 4.4));
+          const ballOut = new THREE.Mesh(new THREE.SphereGeometry(1.45, 12, 10), outM);
+          g.add(bCore, bOut, ball, ballOut);
+          FX.push(g, dur, (e, u, dt2) => {
+            const hd = f.rig.headW, q2 = f.dir();
+            const mx = hd.x + q2.x * .16, my = hd.y - .08, mz = hd.z + q2.z * .16;
+            g.position.set(mx, my, mz); g.rotation.y = f.ang;
+            const ext = Math.min(1, u * 3.8), fade = Math.min(1, (1 - u) * 5.0), L = len * ext, p = 1 + Math.sin(e.t * 42) * .1;
+            bCore.scale.set(fade * p, fade * p, L); bOut.scale.set(fade * p, fade * p, L);
+            rings.forEach((rg, i) => {
+              const w = (u * 3.2 + i * .25) % 1;
+              rg.position.z = .35 + w * L * .85;
+              rg.scale.setScalar(fade * (.45 + w * 1.45) * p);
+              rg.rotation.z += dt2 * 9;
+            });
+            ball.position.z = L; ballOut.position.z = L;
+            ball.scale.setScalar(fade * (.65 + ext * .75) * p); ballOut.scale.setScalar(fade * (.8 + ext * .85) * p);
+            coreM.opacity = .88 * fade; outM.opacity = .58 * fade;
+            FX.light(mx + q2.x * L * .5, my, mz + q2.z * L * .5, 0xff5a10, 105 * fade, 15);
+            if (u < .9) {
+              for (let k = 0; k < 2; k++) {
+                FX.p(mx + rnds(.08), my + rnds(.08), mz + rnds(.08), q2.x * rand(18, 25) + rnds(1.6), rnds(1.3) + .35, q2.z * rand(18, 25) + rnds(1.6), {
+                  c: Math.random() < .45 ? [5.2, 2.6, .45] : [4.8, .9, .15], s: rand(.26, .4), s1: rand(1.4, 2.2), l: rand(.38, .56), a: .88
+                });
+              }
+              if (Math.random() < dt2 * 38) {
+                const d = rand(.8, L);
+                FX.p(mx + q2.x * d + rnds(.5), my + rnds(.5), mz + q2.z * d + rnds(.5), rnds(2.4), rand(1.2, 3.4), rnds(2.4), {
+                  c: [5.5, 2.2, .35], s: .16, s1: .04, l: .42
+                });
+              }
+            }
+            tk -= dt2;
+            if (tk <= 0 && u < .9) {
+              tk = .15;
+              G.melee(f, { r: L + 1.5, arc: .56, dmg: 22, kb: 2.6, up: 1.4, st: .6, heavy: 1, el: 'hoa', stun: .38, yr: 2.6, snd: 'fire' });
+            }
+            if (u > .88 && !ended) {
+              ended = 1;
+              FX.explode(mx + q2.x * L, Math.max(.8, my), mz + q2.z * L, 0xff5a10, 3.6, { sh: .9, vol: .85 });
+            }
+          });
         }
-        if (u > .86 && !e._end) { e._end = 1; FX.explode(tx, 1.3, tz, 0xff5a10, 3.2, { sh: .8, vol: .8 }); }
-      });
-    }]] })
+        if (t >= 1.45) f.scr = null;
+      };
+    }
   ],
   // OROCHIMARU (phong): Tiềm Ảnh Xà Thủ, Vạn Xà Trận, Thế Thân Bạch Xà
   phong: [
