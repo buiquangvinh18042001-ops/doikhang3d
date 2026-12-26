@@ -5348,13 +5348,6 @@ class Fighter {
             tip.position.set(s * .32, y - .04, .46); tip.rotation.set(PI / 2, 0, s * .5); g.add(tip);
           }
         }
-        // Cánh tay xương Susanoo bên trái + Cung tím Susanoo
-        const arm = new THREE.Group(); arm.position.set(-.82, 1.35, .15); g.add(arm);
-        add(new THREE.OctahedronGeometry(.22, 0), sm, 0, 0, 0, 0, 0, 0, arm);
-        add(new THREE.CylinderGeometry(.1, .08, .75, 8), sm, -.12, -.25, .28, 1.05, 0, .2, arm);
-        add(new THREE.CylinderGeometry(.09, .07, .7, 8), gm, -.18, -.32, .72, 1.45, 0, 0, arm);
-        const bow = new THREE.Mesh(new THREE.TorusGeometry(.95, .055, 8, 22, PI * 1.15), gm);
-        bow.position.set(-.22, -.25, .98); bow.rotation.set(0, PI / 2, -PI * .58); arm.add(bow);
         // Vòng hào quang tím dưới chân
         const baseRing = new THREE.Mesh(new THREE.TorusGeometry(.98, .04, 6, 28), cm);
         baseRing.rotation.x = PI / 2; baseRing.position.y = .08; g.add(baseRing);
