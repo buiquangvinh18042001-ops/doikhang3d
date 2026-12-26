@@ -1,0 +1,3069 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Naruto x Dragon Ball 3D Arena</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            background: #090d16;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            width: 960px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 8px 14px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 10px;
+        }
+
+        .title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fb923c;
+            letter-spacing: 0.5px;
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        button {
+            background: #1e293b;
+            color: #f1f5f9;
+            border: 1px solid #475569;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover,
+        select:hover {
+            background: #334155;
+        }
+
+        button.active {
+            background: #ea580c;
+            border-color: #fb923c;
+            color: #fff;
+        }
+
+        .game-wrapper {
+            position: relative;
+            width: 960px;
+            height: 500px;
+            border: 3px solid #f97316;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 32px rgba(249, 115, 22, 0.35);
+            background: #0f172a;
+        }
+
+        #hud {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .fighter-hud {
+            width: 310px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 8px;
+            padding: 8px 10px;
+            backdrop-filter: blur(4px);
+        }
+
+        .fighter-hud.right {
+            text-align: right;
+        }
+
+        .fighter-name {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 13px;
+            background: #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .bar-bg.ck {
+            height: 8px;
+            margin-bottom: 0;
+        }
+
+        .hp-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+            transition: width 0.08s linear;
+        }
+
+        .ck-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            transition: width 0.08s linear;
+        }
+
+        .fighter-hud.right .hp-fill,
+        .fighter-hud.right .ck-fill {
+            margin-left: auto;
+        }
+
+        .status-text {
+            font-size: 11px;
+            color: #d8b4fe;
+            font-weight: 700;
+            margin-top: 4px;
+            min-height: 14px;
+        }
+
+        #skillBar,
+        #skillBarP2 {
+            position: absolute;
+            bottom: 10px;
+            display: flex;
+            gap: 5px;
+            padding: 5px 8px;
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            border-radius: 10px;
+            backdrop-filter: blur(4px);
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        #skillBar {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        #skillBar.pvp-left {
+            left: 12px;
+            transform: none;
+        }
+
+        #skillBarP2 {
+            right: 12px;
+            display: none;
+        }
+
+        .skill-slot {
+            position: relative;
+            min-width: 72px;
+            padding: 4px 7px;
+            background: #1e293b;
+            border: 1.5px solid #38bdf8;
+            border-radius: 7px;
+            text-align: center;
+            transition: opacity 0.1s ease, border-color 0.1s ease;
+        }
+
+        .pvp-compact .skill-slot {
+            min-width: 62px;
+            padding: 3px 5px;
+        }
+
+        .skill-slot.on-cd {
+            border-color: #475569;
+            opacity: 0.72;
+        }
+
+        .skill-slot.no-ck {
+            border-color: #ef4444;
+            opacity: 0.65;
+        }
+
+        .skill-key {
+            font-size: 11px;
+            font-weight: 800;
+            color: #facc15;
+        }
+
+        .skill-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #f1f5f9;
+            white-space: nowrap;
+        }
+
+        .skill-cd {
+            font-size: 11px;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-top: 1px;
+        }
+
+        .skill-slot.on-cd .skill-cd {
+            color: #fb923c;
+        }
+
+        .vs-badge {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #facc15;
+            color: #facc15;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        #overlay,
+        #charSelectScreen {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 13, 22, 0.86);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 12;
+            backdrop-filter: blur(6px);
+        }
+
+        #overlay {
+            display: none;
+            z-index: 15;
+        }
+
+        #charSelectScreen h1 {
+            margin: 0 0 6px;
+            font-size: 28px;
+            color: #fb923c;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 12px rgba(251, 146, 60, 0.45);
+        }
+
+        .select-subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 14px;
+        }
+
+        .select-mode-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .select-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            width: 860px;
+            margin-bottom: 16px;
+        }
+
+        .select-panel {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .select-panel h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .char-card {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+
+        .char-card:hover {
+            background: #273549;
+            transform: translateY(-1px);
+        }
+
+        .char-card.selected {
+            border-color: #f97316;
+            background: rgba(234, 88, 12, 0.18);
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+        }
+
+        .char-card.selected-p2 {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.18);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+        }
+
+        .char-card-name {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .char-card-ult {
+            font-size: 11.5px;
+            color: #cbd5e1;
+        }
+
+        .start-btn {
+            padding: 11px 34px;
+            font-size: 16px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ea580c, #f97316);
+            border: 2px solid #fdba74;
+            border-radius: 8px;
+            color: #fff;
+            letter-spacing: 0.8px;
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
+        }
+
+        .start-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        #overlay h1 {
+            margin: 0 0 10px;
+            font-size: 40px;
+            color: #facc15;
+            text-shadow: 0 2px 12px rgba(250, 204, 21, 0.5);
+        }
+
+        #overlay p {
+            margin: 0 0 16px;
+            font-size: 16px;
+            color: #e2e8f0;
+        }
+
+        .controls {
+            width: 960px;
+            margin-top: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 12.5px;
+            color: #cbd5e1;
+        }
+
+        .control-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 7px 12px;
+            line-height: 1.55;
+        }
+
+        .key {
+            background: #1e293b;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid #475569;
+            color: #facc15;
+            font-weight: 700;
+            font-size: 11.5px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
+</head>
+
+<body>
+    <audio id="chidoriAudio" src="chidori.mp4" preload="auto"></audio>
+    <div class="top-bar">
+        <div class="title">KONOHA x DBS — 3D ANIME ARENA</div>
+        <div class="toolbar">
+            <label>P1:
+                <select id="p1Select" onchange="changeRoster()">
+                    <option value="naruto" selected>Naruto</option>
+                    <option value="sasuke">Sasuke</option>
+                    <option value="goku">Goku</option>
+                    <option value="beerus">Beerus</option>
+                </select>
+            </label>
+            <label>P2:
+                <select id="p2Select" onchange="changeRoster()">
+                    <option value="beerus" selected>Beerus</option>
+                    <option value="goku">Goku</option>
+                    <option value="sasuke">Sasuke</option>
+                    <option value="naruto">Naruto</option>
+                </select>
+            </label>
+            <button id="btn1P" class="active" onclick="setMode('1P')">1P vs AI</button>
+            <button id="btn2P" onclick="setMode('2P')">2P PvP</button>
+            <button onclick="openCharSelect()">Đổi nhân vật</button>
+            <button onclick="resetGame()">Chơi lại (R)</button>
+        </div>
+    </div>
+
+    <div class="game-wrapper" id="viewport">
+        <div id="hud">
+            <div class="fighter-hud">
+                <div class="fighter-name" id="p1Name" style="color:#fb923c;">NARUTO</div>
+                <div class="bar-bg">
+                    <div class="hp-fill" id="p1Hp"></div>
+                </div>
+                <div class="bar-bg ck">
+                    <div class="ck-fill" id="p1Ck"></div>
+                </div>
+                <div class="status-text" id="p1Status"></div>
+            </div>
+            <div class="vs-badge" id="modeBadge">1P vs AI</div>
+            <div class="fighter-hud right">
+                <div class="fighter-name" id="p2Name" style="color:#c084fc;">BEERUS</div>
+                <div class="bar-bg">
+                    <div class="hp-fill" id="p2Hp"></div>
+                </div>
+                <div class="bar-bg ck">
+                    <div class="ck-fill" id="p2Ck"></div>
+                </div>
+                <div class="status-text" id="p2Status"></div>
+            </div>
+        </div>
+        <div id="skillBar"></div>
+        <div id="skillBarP2"></div>
+        <div id="charSelectScreen">
+            <h1>CHỌN NHÂN VẬT 3D</h1>
+            <div class="select-subtitle">Chọn chế độ đấu và võ sĩ cho cả hai bên trước khi vào trận</div>
+            <div class="select-mode-row">
+                <button id="selBtn1P" class="active" onclick="setMode('1P')">1 Người (vs AI)</button>
+                <button id="selBtn2P" onclick="setMode('2P')">2 Người (PvP)</button>
+            </div>
+            <div class="select-panels">
+                <div class="select-panel">
+                    <h3 style="color:#fb923c;">NGƯỜI CHƠI 1 (P1)</h3>
+                    <div class="char-grid" id="p1Grid"></div>
+                </div>
+                <div class="select-panel">
+                    <h3 id="p2PanelTitle" style="color:#c084fc;">ĐỐI THỦ (AI)</h3>
+                    <div class="char-grid" id="p2Grid"></div>
+                </div>
+            </div>
+            <button class="start-btn" onclick="startMatch()">BẮT ĐẦU TRẬN ĐẤU</button>
+        </div>
+        <div id="overlay">
+            <h1 id="winTitle">NARUTO CHIẾN THẮNG!</h1>
+            <p>Nhấn R hoặc nút Chơi lại để đấu tiếp</p>
+            <div style="display:flex;gap:10px;">
+                <button onclick="resetGame()"
+                    style="padding:10px 22px;font-size:15px;background:#ea580c;border-color:#fb923c;">Đấu lại
+                    ngay</button>
+                <button onclick="openCharSelect()" style="padding:10px 22px;font-size:15px;">Chọn nhân vật</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="control-card">
+            <strong style="color:#fb923c;">P1:</strong>
+            Di chuyển 3D <span class="key">W</span><span class="key">A</span><span class="key">S</span><span
+                class="key">D</span> |
+            Nhảy <span class="key">Space</span> |
+            Lướt né <span class="key">Q</span> / <span class="key">L-Shift</span> (25 CK)<br>
+            Đòn thường <span class="key">J</span> (5 CK) |
+            Chiêu cuối <span class="key">K</span> (35 CK) |
+            Amaterasu <span class="key">T</span> |
+            Chiêu 4 <span class="key">L</span> |
+            Susano'o (Sasuke) <span class="key">F</span>
+            Biến hình (Sasuke/Goku) <span class="key">F</span>
+        </div>
+        <div class="control-card">
+            <strong style="color:#c084fc;">P2:</strong>
+            Di chuyển 3D <span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span
+                class="key">→</span> |
+            Nhảy <span class="key">I</span> / <span class="key">Enter</span> |
+            Lướt né <span class="key">P</span> / <span class="key">R-Shift</span> (25 CK)<br>
+            Đòn thường <span class="key">;</span> / <span class="key">Num1</span> |
+            Chiêu cuối <span class="key">O</span> / <span class="key">Num2</span> |
+            Amaterasu <span class="key">U</span> / <span class="key">Num3</span> |
+            Chiêu 4 <span class="key">M</span> / <span class="key">Num4</span> |
+            Susano'o <span class="key">N</span> / <span class="key">Num5</span>
+            Biến hình <span class="key">N</span> / <span class="key">Num5</span>
+        </div>
+    </div>
+
+    <script>
+        const ARENA_X = 28;
+        const ARENA_Z = 16;
+        const GRAVITY = 0.028;
+        const CHAKRA_REGEN = 0.14;
+        const DASH_COST = 25;
+        const BASIC_COST = 5;
+        const SPECIAL_COST = 35;
+        const AMATERASU_COST = 30;
+        const CHIDORI_COST = 30;
+        const SPIRIT_BOMB_COST = 15;
+        const SSJ2_COST = 45;
+
+        const ROSTER = {
+            naruto: {
+                label: 'NARUTO',
+                accent: '#fb923c',
+                basicName: 'kunai',
+                specialName: 'rasengan',
+                ultTitle: 'PHONG ĐỘN: RASENSHURIKEN!',
+                ultDesc: 'Kunai | Rasenshuriken',
+                specialColor: 0x38bdf8,
+                basicColor: 0x94a3b8
+            },
+            sasuke: {
+                label: 'SASUKE',
+                accent: '#a855f7',
+                basicName: 'shuriken',
+                specialName: 'susanoo_arrow',
+                ultTitle: "SUSANO'O: MŨI TÊN TÍM!",
+                ultDesc: "Shuriken | Susano'o & Tên Tím",
+                specialColor: 0xa855f7,
+                basicColor: 0xcbd5e1
+            },
+            goku: {
+                label: 'GOKU',
+                accent: '#facc15',
+                basicName: 'kiblast',
+                specialName: 'kamehameha',
+                ultTitle: 'KAMEHAMEHA!',
+                ultDesc: 'Ki Blast | Kamehameha',
+                specialColor: 0x38bdf8,
+                basicColor: 0xfef08a
+            },
+            beerus: {
+                label: 'BEERUS',
+                accent: '#c084fc',
+                basicName: 'orb',
+                specialName: 'hakai',
+                ultTitle: 'THẦN HỦY DIỆT: HAKAI!',
+                ultDesc: 'Energy Orb | Cầu Hủy Diệt Hakai',
+                specialColor: 0xa855f7,
+                basicColor: 0xd946ef
+            }
+        };
+
+        let gameMode = '1P';
+        let gameStarted = false;
+        let gameOver = false;
+        let frameCount = 0;
+        let cameraShake = 0;
+
+        const keys = {};
+        let audioCtx = null;
+        let sbAudioNodes = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function startSpiritBombSound() {
+            stopSpiritBombSound();
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            const master = ctx.createGain();
+            master.gain.setValueAtTime(0.01, now);
+            master.gain.exponentialRampToValueAtTime(0.28, now + 0.35);
+            master.connect(ctx.destination);
+
+            const osc1 = ctx.createOscillator();
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(85, now);
+
+            const osc2 = ctx.createOscillator();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(170, now);
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(420, now);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(master);
+
+            osc1.start(now);
+            osc2.start(now);
+            sbAudioNodes = { osc1, osc2, filter, master };
+        }
+
+        function updateSpiritBombSound(ratio) {
+            if (!sbAudioNodes || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            sbAudioNodes.osc1.frequency.setTargetAtTime(85 + ratio * 180, now, 0.05);
+            sbAudioNodes.osc2.frequency.setTargetAtTime(170 + ratio * 420, now, 0.05);
+            sbAudioNodes.filter.frequency.setTargetAtTime(420 + ratio * 1600, now, 0.05);
+        }
+
+        function stopSpiritBombSound() {
+            if (!sbAudioNodes) return;
+            try {
+                sbAudioNodes.osc1.stop();
+                sbAudioNodes.osc2.stop();
+                sbAudioNodes.master.disconnect();
+            } catch (e) {}
+            sbAudioNodes = null;
+        }
+
+        function playSpiritBombThrowSound() {
+            stopSpiritBombSound();
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.45);
+
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.5);
+        }
+
+        function playSpiritBombExplosionSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            // Bộ nén & khuếch đại để tiếng nổ cực to và dày nhưng không bị vỡ tiếng
+            const compressor = ctx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-12, now);
+            compressor.knee.setValueAtTime(10, now);
+            compressor.ratio.setValueAtTime(8, now);
+            compressor.attack.setValueAtTime(0.002, now);
+            compressor.release.setValueAtTime(0.25, now);
+
+            const master = ctx.createGain();
+            master.gain.setValueAtTime(1.85, now);
+            compressor.connect(master);
+            master.connect(ctx.destination);
+
+            // Lớp 1: Sóng xung kích Sub-bass kép cực sâu
+            [155, 98].forEach((startFreq, idx) => {
+                const sub = ctx.createOscillator();
+                const subGain = ctx.createGain();
+                sub.type = idx === 0 ? 'sawtooth' : 'sine';
+                sub.frequency.setValueAtTime(startFreq, now);
+                sub.frequency.exponentialRampToValueAtTime(22, now + 1.15);
+
+                subGain.gain.setValueAtTime(0.95, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+                sub.connect(subGain);
+                subGain.connect(compressor);
+                sub.start(now);
+                sub.stop(now + 1.3);
+            });
+
+            // Lớp 2: Tiếng va chạm xé gió & nổ lớn kéo dài 1.4 giây
+            const dur = 1.4;
+            const bufSize = Math.floor(ctx.sampleRate * dur);
+            const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) {
+                const env = i < ctx.sampleRate * 0.08 ? 1.0 : Math.exp(-(i - ctx.sampleRate * 0.08) / (ctx.sampleRate * 0.42));
+                data[i] = (Math.random() * 2 - 1) * env;
+            }
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2400, now);
+            filter.frequency.exponentialRampToValueAtTime(95, now + 1.25);
+
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(1.15, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(compressor);
+            noise.start(now);
+
+            // Lớp 3: Dư chấn nổ vang lại sau 0.18s
+            const echo = ctx.createOscillator();
+            const echoGain = ctx.createGain();
+            echo.type = 'triangle';
+            echo.frequency.setValueAtTime(110, now + 0.18);
+            echo.frequency.exponentialRampToValueAtTime(26, now + 1.1);
+            echoGain.gain.setValueAtTime(0.001, now);
+            echoGain.gain.setValueAtTime(0.7, now + 0.18);
+            echoGain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+            echo.connect(echoGain);
+            echoGain.connect(compressor);
+            echo.start(now + 0.18);
+            echo.stop(now + 1.2);
+        }
+
+        let audioUnlocked = false;
+        function unlockChidoriAudio() {
+            getAudioCtx();
+            if (audioUnlocked) return;
+            const sfx = document.getElementById('chidoriAudio');
+            if (!sfx) return;
+            sfx.muted = true;
+            sfx.play().then(() => {
+                sfx.pause();
+                sfx.currentTime = 0;
+                sfx.muted = false;
+                audioUnlocked = true;
+            }).catch(() => {
+                sfx.muted = false;
+            });
+        }
+
+        function playChidoriSound() {
+            const sfx = document.getElementById('chidoriAudio');
+            if (!sfx) return;
+            sfx.muted = false;
+            sfx.volume = 1.0;
+            sfx.pause();
+            sfx.currentTime = 0;
+            sfx.play().catch(() => {});
+        }
+
+        function stopChidoriSound() {
+            const sfx = document.getElementById('chidoriAudio');
+            if (!sfx) return;
+            sfx.pause();
+            sfx.currentTime = 0;
+        }
+
+        window.addEventListener('pointerdown', unlockChidoriAudio, { once: true });
+        window.addEventListener('keydown', e => {
+            unlockChidoriAudio();
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            keys[e.code] = true;
+            if (e.code === 'KeyR') resetGame();
+            if (gameStarted && !gameOver) {
+                if (e.code === 'KeyT') p1.castAmaterasu(p2);
+                if (e.code === 'KeyF' && p1.type === 'sasuke') p1.castSusanoo(p2);
+                if (e.code === 'KeyF') {
+                    if (p1.type === 'sasuke') p1.castSusanoo(p2);
+                    else if (p1.type === 'goku') p1.castSSJ2();
+                }
+                if (e.code === 'KeyL') {
+                    if (p1.type === 'sasuke') p1.castChidori(p2);
+                    else if (p1.type === 'goku' && !p1.isChargingSpiritBomb) p1.castSpiritBomb(p2);
+                }
+                if (gameMode === '2P') {
+                    if (e.code === 'KeyU' || e.code === 'Numpad3') p2.castAmaterasu(p1);
+                    if (e.code === 'KeyN' || e.code === 'Numpad5') {
+                        if (p2.type === 'sasuke') p2.castSusanoo(p1);
+                        else if (p2.type === 'goku') p2.castSSJ2();
+                    }
+                    if (e.code === 'KeyM' || e.code === 'Numpad4') {
+                        if (p2.type === 'sasuke') p2.castChidori(p1);
+                        else if (p2.type === 'goku' && !p2.isChargingSpiritBomb) p2.castSpiritBomb(p1);
+                    }
+                }
+            }
+        });
+        window.addEventListener('keyup', e => {
+            keys[e.code] = false;
+            if (gameStarted && !gameOver) {
+                if (e.code === 'KeyL' && p1.type === 'goku' && p1.isChargingSpiritBomb) {
+                    p1.releaseSpiritBomb();
+                }
+                if (gameMode === '2P' && (e.code === 'KeyM' || e.code === 'Numpad4') && p2.type === 'goku' && p2.isChargingSpiritBomb) {
+                    p2.releaseSpiritBomb();
+                }
+            }
+        });
+
+        // Khởi tạo Three.js Scene
+        const viewport = document.getElementById('viewport');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.Fog(0x0f172a, 42, 105);
+
+        const camera = new THREE.PerspectiveCamera(45, 960 / 500, 0.1, 160);
+        camera.position.set(0, 7.5, 19);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(960, 500);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        viewport.appendChild(renderer.domElement);
+
+        // Ánh sáng
+        const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.75);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.15);
+        dirLight.position.set(16, 28, 18);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 2;
+        dirLight.shadow.camera.far = 75;
+        dirLight.shadow.camera.left = -34;
+        dirLight.shadow.camera.right = 34;
+        dirLight.shadow.camera.top = 24;
+        dirLight.shadow.camera.bottom = -24;
+        scene.add(dirLight);
+
+        // Sân đấu 3D mở rộng
+        function buildArena() {
+            const floorGeo = new THREE.BoxGeometry(ARENA_X * 2 + 4, 1.4, ARENA_Z * 2 + 4);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.position.y = -0.7;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // Viền sáng bao quanh rìa map
+            const borderGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(ARENA_X * 2 + 1.2, 0.15, ARENA_Z * 2 + 1.2));
+            const border = new THREE.LineSegments(borderGeo, new THREE.LineBasicMaterial({ color: 0xf97316 }));
+            border.position.y = 0.05;
+            scene.add(border);
+
+            // Vòng tròn đấu trường ở giữa
+            const ringGeo = new THREE.RingGeometry(6.8, 7.25, 64);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.02;
+            scene.add(ring);
+
+            // Lưới sân lớn
+            const grid = new THREE.GridHelper(ARENA_X * 2 + 4, 32, 0x475569, 0x1e293b);
+            grid.position.y = 0.01;
+            scene.add(grid);
+
+            // Các trụ cột quanh chu vi đấu trường
+            const pillarGeo = new THREE.CylinderGeometry(0.6, 0.75, 8.5, 12);
+            const pillarMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+            const pillars = [
+                [-ARENA_X - 1, -ARENA_Z - 1],
+                [0, -ARENA_Z - 1.2],
+                [ARENA_X + 1, -ARENA_Z - 1],
+                [-ARENA_X - 1, ARENA_Z + 1],
+                [0, ARENA_Z + 1.2],
+                [ARENA_X + 1, ARENA_Z + 1],
+                [-ARENA_X - 1.2, 0],
+                [ARENA_X + 1.2, 0]
+            ];
+            pillars.forEach(([px, pz]) => {
+                const pillar = new THREE.Mesh(pillarGeo, pillarMat);
+                pillar.position.set(px, 4.25, pz);
+                pillar.castShadow = true;
+                pillar.receiveShadow = true;
+                scene.add(pillar);
+
+                const orb = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.45, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xf97316 })
+                );
+                orb.position.set(px, 8.9, pz);
+                scene.add(orb);
+            });
+        }
+        buildArena();
+
+        // Tạo Texture Mangekyo Sharingan của Sasuke giống hình mẫu
+        function createSharinganTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const g = c.getContext('2d');
+            g.translate(128, 128);
+
+            g.beginPath();
+            g.arc(0, 0, 120, 0, Math.PI * 2);
+            g.fillStyle = '#09090b';
+            g.fill();
+            g.lineWidth = 5;
+            g.strokeStyle = '#dc2626';
+            g.stroke();
+
+            g.fillStyle = '#b91c1c';
+            for (let i = 0; i < 6; i++) {
+                g.save();
+                g.rotate((i * Math.PI) / 3);
+                g.beginPath();
+                g.moveTo(0, -108);
+                g.quadraticCurveTo(32, -55, 16, -15);
+                g.quadraticCurveTo(0, -28, -16, -15);
+                g.quadraticCurveTo(-32, -55, 0, -108);
+                g.fill();
+                g.restore();
+            }
+
+            g.strokeStyle = '#09090b';
+            g.lineWidth = 4;
+            for (let i = 0; i < 3; i++) {
+                g.save();
+                g.rotate((i * Math.PI) / 3);
+                g.beginPath();
+                g.ellipse(0, 0, 26, 98, 0, 0, Math.PI * 2);
+                g.stroke();
+                g.restore();
+            }
+
+            g.beginPath();
+            g.arc(0, 0, 16, 0, Math.PI * 2);
+            g.fillStyle = '#ef4444';
+            g.fill();
+
+            return new THREE.CanvasTexture(c);
+        }
+        const sharinganTex = createSharinganTexture();
+
+        // Tạo mô hình nhân vật 3D chi tiết
+        function createCharacterMesh(type) {
+            const root = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({
+                color: type === 'beerus' ? 0xc4b5fd : 0xfde68a,
+                roughness: 0.6
+            });
+
+            let shirtColor = 0xf97316;
+            let pantsColor = 0xea580c;
+            if (type === 'sasuke') { shirtColor = 0x334155; pantsColor = 0x1e293b; }
+            if (type === 'goku') { shirtColor = 0xf97316; pantsColor = 0xea580c; }
+            if (type === 'beerus') { shirtColor = 0xc4b5fd; pantsColor = 0x1e1b4b; }
+
+            const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.7 });
+
+            // Thân (torso)
+            const torso = new THREE.Group();
+            torso.position.y = 1.25;
+            const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.92, 0.45), shirtMat);
+            bodyMesh.castShadow = true;
+            torso.add(bodyMesh);
+
+            // Chi tiết trang phục theo nhân vật
+            if (type === 'naruto') {
+                const chest = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.8, 0.35, 0.47),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b })
+                );
+                chest.position.y = 0.25;
+                torso.add(chest);
+            } else if (type === 'sasuke') {
+                const rope = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.42, 0.08, 8, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x7e22ce })
+                );
+                rope.rotation.x = Math.PI / 2;
+                rope.position.y = -0.35;
+                torso.add(rope);
+            } else if (type === 'goku') {
+                const belt = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.82, 0.14, 0.48),
+                    new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
+                );
+                belt.position.y = -0.32;
+                torso.add(belt);
+                const undershirt = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.4, 0.2, 0.47),
+                    new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
+                );
+                undershirt.position.y = 0.38;
+                torso.add(undershirt);
+            } else if (type === 'beerus') {
+                // Vòng cổ Thần Hủy Diệt
+                const collar = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.36, 0.09, 8, 18),
+                    new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+                );
+                collar.rotation.x = Math.PI / 2;
+                collar.position.y = 0.42;
+                torso.add(collar);
+
+                const goldTrim = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.37, 0.03, 6, 18),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6 })
+                );
+                goldTrim.rotation.x = Math.PI / 2;
+                goldTrim.position.y = 0.35;
+                torso.add(goldTrim);
+
+                const sash = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.82, 0.16, 0.49),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+                );
+                sash.position.y = -0.35;
+                torso.add(sash);
+            }
+
+            // Đầu
+            const head = new THREE.Group();
+            head.position.y = 0.78;
+            const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), skinMat);
+            headMesh.castShadow = true;
+            head.add(headMesh);
+
+            // Mắt
+            const eyeColor = type === 'sasuke' ? 0xdc2626 : (type === 'beerus' ? 0xfacc15 : 0x0f172a);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: eyeColor });
+            const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.06), eyeMat);
+            eyeL.position.set(0.12, 0.03, 0.31);
+            const eyeR = eyeL.clone();
+            eyeR.position.x = -0.12;
+            head.add(eyeL, eyeR);
+
+            // Tóc / Tai đặc trưng 3D
+            const gokuHairMeshes = [];
+            if (type === 'naruto') {
+                // Băng trán Konoha
+                const band = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.355, 0.355, 0.12, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x1e3a8a })
+                );
+                band.position.y = 0.14;
+                head.add(band);
+
+                const plate = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.24, 0.1, 0.06),
+                    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7 })
+                );
+                plate.position.set(0, 0.14, 0.34);
+                head.add(plate);
+
+                // Tóc vàng gai 3D
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+                const spikeOffsets = [
+                    [0, 0.45, 0, 0, 0],
+                    [0.24, 0.38, 0.1, 0, -0.45],
+                    [-0.24, 0.38, 0.1, 0, 0.45],
+                    [0.18, 0.36, -0.2, -0.4, -0.3],
+                    [-0.18, 0.36, -0.2, -0.4, 0.3],
+                    [0, 0.36, -0.28, -0.55, 0],
+                    [0, 0.34, 0.24, 0.45, 0]
+                ];
+                spikeOffsets.forEach(([sx, sy, sz, rx, rz]) => {
+                    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 6), hairMat);
+                    spike.position.set(sx, sy, sz);
+                    spike.rotation.set(rx, 0, rz);
+                    spike.castShadow = true;
+                    head.add(spike);
+                });
+            } else if (type === 'sasuke') {
+                const band = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.355, 0.355, 0.11, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b })
+                );
+                band.position.y = 0.14;
+                head.add(band);
+
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+                const cap = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), hairMat);
+                cap.position.set(0, 0.08, -0.04);
+                head.add(cap);
+
+                const backSpikes = [
+                    [0, 0.32, -0.32, -0.9, 0],
+                    [0.2, 0.25, -0.28, -0.8, -0.4],
+                    [-0.2, 0.25, -0.28, -0.8, 0.4]
+                ];
+                backSpikes.forEach(([sx, sy, sz, rx, rz]) => {
+                    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.44, 6), hairMat);
+                    sp.position.set(sx, sy, sz);
+                    sp.rotation.set(rx, 0, rz);
+                    head.add(sp);
+                });
+            } else if (type === 'goku') {
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+                const gokuSpikes = [
+                    [0, 0.48, 0, 0, 0, 0.46],
+                    [0.28, 0.4, 0.05, 0, -0.65, 0.44],
+                    [-0.28, 0.4, 0.05, 0, 0.65, 0.44],
+                    [0.34, 0.22, -0.1, -0.2, -1.0, 0.4],
+                    [-0.34, 0.22, -0.1, -0.2, 1.0, 0.4],
+                    [0, 0.35, -0.3, -0.75, 0, 0.45],
+                    [0.12, 0.32, 0.24, 0.55, -0.2, 0.34],
+                    [-0.12, 0.32, 0.24, 0.55, 0.2, 0.34]
+                ];
+                gokuSpikes.forEach(([sx, sy, sz, rx, rz, len]) => {
+                    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.15, len, 6), hairMat);
+                    sp.position.set(sx, sy, sz);
+                    sp.rotation.set(rx, 0, rz);
+                    sp.castShadow = true;
+                    head.add(sp);
+                    gokuHairMeshes.push(sp);
+                });
+            } else if (type === 'beerus') {
+                // Tai mèo dài dựng đứng của Beerus
+                const earGeo = new THREE.ConeGeometry(0.11, 0.58, 8);
+                const earL = new THREE.Mesh(earGeo, skinMat);
+                earL.position.set(-0.2, 0.48, 0);
+                earL.rotation.z = 0.28;
+                const earR = new THREE.Mesh(earGeo, skinMat);
+                earR.position.set(0.2, 0.48, 0);
+                earR.rotation.z = -0.28;
+                head.add(earL, earR);
+
+                // Mõm nhẹ
+                const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.2), skinMat);
+                snout.position.set(0, -0.06, 0.32);
+                head.add(snout);
+            }
+
+            torso.add(head);
+
+            // Tay trái / phải
+            const armGeo = new THREE.BoxGeometry(0.22, 0.72, 0.22);
+            const armMat = type === 'beerus' ? skinMat : shirtMat;
+
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.52, 0.34, 0);
+            const leftArmMesh = new THREE.Mesh(armGeo, armMat);
+            leftArmMesh.position.y = -0.28;
+            leftArmMesh.castShadow = true;
+            leftArm.add(leftArmMesh);
+            torso.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.52, 0.34, 0);
+            const rightArmMesh = new THREE.Mesh(armGeo, armMat);
+            rightArmMesh.position.y = -0.28;
+            rightArmMesh.castShadow = true;
+            rightArm.add(rightArmMesh);
+            torso.add(rightArm);
+
+            // Đuôi Beerus
+            let tail = null;
+            if (type === 'beerus') {
+                tail = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05, 0.04, 1.1, 8),
+                    skinMat
+                );
+                tail.position.set(0, -0.25, -0.45);
+                tail.rotation.x = -1.1;
+                torso.add(tail);
+            }
+
+            root.add(torso);
+
+            // Chân trái / phải
+            const legGeo = new THREE.BoxGeometry(0.26, 0.78, 0.28);
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.2, 0.8, 0);
+            const leftLegMesh = new THREE.Mesh(legGeo, pantsMat);
+            leftLegMesh.position.y = -0.38;
+            leftLegMesh.castShadow = true;
+            leftLeg.add(leftLegMesh);
+            root.add(leftLeg);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(0.2, 0.8, 0);
+            const rightLegMesh = new THREE.Mesh(legGeo, pantsMat);
+            rightLegMesh.position.y = -0.38;
+            rightLegMesh.castShadow = true;
+            rightLeg.add(rightLegMesh);
+            root.add(rightLeg);
+
+            // Vòng aura dưới chân khi lướt/tụ
+            const auraMesh = new THREE.Mesh(
+                new THREE.RingGeometry(0.55, 0.85, 24),
+                new THREE.MeshBasicMaterial({ color: ROSTER[type].specialColor, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+            );
+            auraMesh.rotation.x = -Math.PI / 2;
+            auraMesh.position.y = 0.05;
+            root.add(auraMesh);
+
+            // Susanoo 3D bao quanh Sasuke (giáp chữ V, xương sườn, đầu Tengu, cung tên tím)
+            let susanooGroup = null;
+            let susanooLoadedArrow = null;
+            if (type === 'sasuke') {
+                susanooGroup = new THREE.Group();
+                susanooGroup.visible = false;
+
+                const susBodyMat = new THREE.MeshBasicMaterial({
+                    color: 0x7e22ce,
+                    transparent: true,
+                    opacity: 0.36,
+                    side: THREE.DoubleSide
+                });
+                const susArmorMat = new THREE.MeshBasicMaterial({
+                    color: 0xa855f7,
+                    transparent: true,
+                    opacity: 0.55,
+                    side: THREE.DoubleSide
+                });
+                const susGlowMat = new THREE.MeshBasicMaterial({
+                    color: 0xe9d5ff,
+                    transparent: true,
+                    opacity: 0.85
+                });
+
+                // Thân trên hình chữ V uy nghi bao quanh Sasuke
+                const chest = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 1.15, 3.1, 8, 1, true), susBodyMat);
+                chest.position.set(0, 1.85, -0.15);
+                susanooGroup.add(chest);
+
+                // Các đường sọc giáp dọc giống trong ảnh
+                for (let s = -3; s <= 3; s++) {
+                    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.8, 0.06), susGlowMat);
+                    stripe.position.set(s * 0.42, 1.9, 1.05 - Math.abs(s) * 0.14);
+                    stripe.rotation.z = s * -0.11;
+                    susanooGroup.add(stripe);
+                }
+
+                // Khung xương sườn ngang phát sáng
+                for (let r = 0; r < 4; r++) {
+                    const rib = new THREE.Mesh(new THREE.TorusGeometry(1.35 + r * 0.16, 0.055, 6, 16, Math.PI * 1.45), susGlowMat);
+                    rib.rotation.x = Math.PI / 2;
+                    rib.rotation.z = -Math.PI * 0.22;
+                    rib.position.set(0, 0.95 + r * 0.58, -0.1);
+                    susanooGroup.add(rib);
+                }
+
+                // Đôi cầu vai nhọn khổng lồ xòe rộng 2 bên
+                const pauldronGeo = new THREE.ConeGeometry(0.88, 2.35, 4);
+                const shL = new THREE.Mesh(pauldronGeo, susArmorMat);
+                shL.position.set(-2.15, 3.25, -0.15);
+                shL.rotation.z = 0.72;
+                const shR = new THREE.Mesh(pauldronGeo, susArmorMat);
+                shR.position.set(2.15, 3.25, -0.15);
+                shR.rotation.z = -0.72;
+                susanooGroup.add(shL, shR);
+
+                // Ngọn lửa chakra tím trên 2 vai
+                const flameGeo = new THREE.ConeGeometry(0.32, 1.1, 5);
+                for (let f = -1; f <= 1; f += 2) {
+                    const fl = new THREE.Mesh(flameGeo, susGlowMat);
+                    fl.position.set(f * 1.9, 3.9, -0.1);
+                    fl.rotation.z = f * -0.35;
+                    susanooGroup.add(fl);
+                }
+
+                // Đầu Susanoo Tengu thon dài + mặt nạ + mắt vàng rực
+                const susHead = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.55, 6), susArmorMat);
+                susHead.position.set(0, 3.75, 0.15);
+                susHead.rotation.x = Math.PI;
+                susanooGroup.add(susHead);
+
+                const nose = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 4), susGlowMat);
+                nose.position.set(0, 3.78, 0.72);
+                nose.rotation.x = Math.PI / 2.2;
+                susanooGroup.add(nose);
+
+                // Vương miện lửa 5 chóp trên trán
+                for (let c = -2; c <= 2; c++) {
+                    const horn = new THREE.Mesh(
+                        new THREE.ConeGeometry(0.18, 1.05 - Math.abs(c) * 0.15, 5),
+                        susGlowMat
+                    );
+                    horn.position.set(c * 0.34, 4.55 - Math.abs(c) * 0.08, 0.12);
+                    horn.rotation.z = -c * 0.24;
+                    susanooGroup.add(horn);
+                }
+
+                const susEyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+                const sEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.14), susEyeMat);
+                sEyeL.position.set(-0.22, 3.95, 0.62);
+                sEyeL.rotation.z = -0.15;
+                const sEyeR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.14), susEyeMat);
+                sEyeR.position.set(0.22, 3.95, 0.62);
+                sEyeR.rotation.z = 0.15;
+                susanooGroup.add(sEyeL, sEyeR);
+
+                // Hai cánh tay khổng lồ vươn ra trước
+                const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.85, 0.46), susArmorMat);
+                rArm.position.set(1.55, 2.1, 0.7);
+                rArm.rotation.x = -0.95;
+                rArm.rotation.z = 0.25;
+                susanooGroup.add(rArm);
+
+                const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.85, 0.46), susArmorMat);
+                lArm.position.set(-1.35, 2.15, 0.95);
+                lArm.rotation.x = -1.25;
+                lArm.rotation.z = -0.2;
+                susanooGroup.add(lArm);
+
+                // Cung Năng Lượng Tím khổng lồ + dây cung
+                const bow = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.45, 0.09, 8, 24, Math.PI * 1.18),
+                    susGlowMat
+                );
+                bow.position.set(0, 2.1, 1.55);
+                bow.rotation.y = Math.PI / 2;
+                bow.rotation.z = -Math.PI * 0.59;
+                susanooGroup.add(bow);
+
+                const bowString = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.025, 0.025, 2.75, 6),
+                    susGlowMat
+                );
+                bowString.position.set(0, 2.1, 1.15);
+                susanooGroup.add(bowString);
+
+                // Mũi tên nạp sẵn trên cung (ẩn khi đang hồi chiêu 3s)
+                susanooLoadedArrow = new THREE.Group();
+                const lShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.8, 6), susGlowMat);
+                lShaft.rotation.x = Math.PI / 2;
+                const lTip = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.48, 5), susGlowMat);
+                lTip.rotation.x = Math.PI / 2;
+                lTip.position.z = 1.0;
+                susanooLoadedArrow.add(lShaft, lTip);
+                susanooLoadedArrow.position.set(0, 2.1, 1.5);
+                susanooGroup.add(susanooLoadedArrow);
+
+                root.add(susanooGroup);
+            }
+
+            // Quả cầu tia sét Chidori 3D sắc nét trên tay phải của Sasuke
+            let chidoriHandMesh = null;
+            if (type === 'sasuke') {
+                chidoriHandMesh = new THREE.Group();
+                chidoriHandMesh.visible = false;
+                chidoriHandMesh.position.set(0, -0.78, 0.08);
+
+                // Lõi trắng chói + 2 lớp hào quang điện xanh
+                const cCore = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.26, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff })
+                );
+                const cInner = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.42, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 })
+                );
+                const cOuter = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.64, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.32 })
+                );
+                chidoriHandMesh.add(cCore, cInner, cOuter);
+
+                // 2 vòng cung điện cao áp xoay chéo quanh quả cầu
+                const arcMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.9 });
+                const arc1 = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.024, 6, 28), arcMat);
+                arc1.rotation.x = Math.PI / 3;
+                const arc2 = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.022, 6, 28), arcMat);
+                arc2.rotation.y = Math.PI / 3;
+                chidoriHandMesh.add(arc1, arc2);
+
+                // 10 nhánh tia sét zíc-zắc sắc nét tỏa ra xung quanh quả cầu
+                const boltGroup = new THREE.Group();
+                const boltLineMat1 = new THREE.LineBasicMaterial({ color: 0xffffff });
+                const boltLineMat2 = new THREE.LineBasicMaterial({ color: 0x7dd3fc });
+                for (let b = 0; b < 10; b++) {
+                    const pts = [];
+                    const theta = (b / 10) * Math.PI * 2;
+                    const phi = ((b % 3) - 1) * 0.7;
+                    let rx = Math.cos(theta) * Math.cos(phi);
+                    let ry = Math.sin(phi);
+                    let rz = Math.sin(theta) * Math.cos(phi);
+
+                    pts.push(new THREE.Vector3(rx * 0.2, ry * 0.2, rz * 0.2));
+                    for (let seg = 1; seg <= 4; seg++) {
+                        const dist = 0.2 + seg * 0.22;
+                        const jitter = 0.16;
+                        pts.push(new THREE.Vector3(
+                            rx * dist + (Math.random() - 0.5) * jitter,
+                            ry * dist + (Math.random() - 0.5) * jitter,
+                            rz * dist + (Math.random() - 0.5) * jitter
+                        ));
+                    }
+                    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+                    boltGroup.add(new THREE.Line(geo, b % 2 === 0 ? boltLineMat1 : boltLineMat2));
+                }
+                chidoriHandMesh.add(boltGroup);
+                chidoriHandMesh.userData.boltGroup = boltGroup;
+                chidoriHandMesh.userData.arc1 = arc1;
+                chidoriHandMesh.userData.arc2 = arc2;
+
+                rightArm.add(chidoriHandMesh);
+            }
+
+            return { root, torso, head, leftArm, rightArm, leftLeg, rightLeg, tail, auraMesh, susanooGroup, susanooLoadedArrow, chidoriHandMesh };
+            // Hào quang vàng & Tia sét quanh người Super Saiyan 2 cho Goku
+            let ssj2Group = null;
+            if (type === 'goku') {
+                ssj2Group = new THREE.Group();
+                ssj2Group.visible = false;
+
+                const auraShell = new THREE.Mesh(
+                    new THREE.ConeGeometry(1.15, 2.8, 12, 1, true),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
+                );
+                auraShell.position.y = 1.45;
+                auraShell.rotation.x = Math.PI;
+                ssj2Group.add(auraShell);
+
+                const boltGroup = new THREE.Group();
+                const boltMat1 = new THREE.LineBasicMaterial({ color: 0xe0f2fe });
+                const boltMat2 = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+                for (let b = 0; b < 12; b++) {
+                    const pts = [];
+                    const ang = (b / 12) * Math.PI * 2;
+                    const baseR = 0.65 + (b % 3) * 0.22;
+                    let curY = 0.2 + (b % 4) * 0.45;
+                    for (let seg = 0; seg < 5; seg++) {
+                        pts.push(new THREE.Vector3(
+                            Math.cos(ang + seg * 0.25) * baseR + (Math.random() - 0.5) * 0.35,
+                            curY + seg * 0.38,
+                            Math.sin(ang + seg * 0.25) * baseR + (Math.random() - 0.5) * 0.35
+                        ));
+                    }
+                    boltGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), b % 2 === 0 ? boltMat1 : boltMat2));
+                }
+                ssj2Group.add(boltGroup);
+                ssj2Group.userData.auraShell = auraShell;
+                ssj2Group.userData.boltGroup = boltGroup;
+                root.add(ssj2Group);
+            }
+
+            return { root, torso, head, leftArm, rightArm, leftLeg, rightLeg, tail, auraMesh, susanooGroup, susanooLoadedArrow, chidoriHandMesh, ssj2Group, gokuHairMeshes, eyeMat };
+        }
+
+        class Fighter {
+            constructor(spawnX, isP1, type) {
+                this.spawnX = spawnX;
+                this.isP1 = isP1;
+                this.type = type;
+                this.parts = null;
+                this.setCharacter(type);
+                this.reset();
+            }
+
+            setCharacter(type) {
+                this.type = type;
+                if (this.parts) scene.remove(this.parts.root);
+                this.parts = createCharacterMesh(type);
+                scene.add(this.parts.root);
+            }
+
+            reset() {
+                this.x = this.spawnX;
+                this.y = 0;
+                this.z = 0;
+                this.vx = 0;
+                this.vy = 0;
+                this.vz = 0;
+                this.facingAngle = this.isP1 ? Math.PI / 2 : -Math.PI / 2;
+                this.hp = 100;
+                this.chakra = 100;
+                this.isGrounded = true;
+                this.cooldownBasic = 0;
+                this.cooldownSpecial = 0;
+                this.cooldownDash = 0;
+                this.cooldownArrow = 0;
+                this.cooldownAmaterasu = 0;
+                this.cooldownChidori = 0;
+                this.cooldownSpiritBomb = 0;
+                this.cooldownSSJ2 = 0;
+                this.invulnTimer = 0;
+                this.attackTimer = 0;
+                this.dashTimer = 0;
+                this.susanooTimer = 0;
+                this.ssj2Timer = 0;
+                this.chidoriTimer = 0;
+                this.chidoriHit = false;
+                this.isChargingSpiritBomb = false;
+                this.spiritBombHoldFrames = 0;
+                this.spiritBombMaxHold = 220;
+                this.aiReleaseAt = 90;
+                this.chargingBombMesh = null;
+                this.spiritBombTarget = null;
+                this.amaterasuBurnTimer = 0;
+                this.animTime = 0;
+                if (this.parts && this.parts.susanooGroup) {
+                    this.parts.susanooGroup.visible = false;
+                }
+                if (this.parts && this.parts.chidoriHandMesh) {
+                    this.parts.chidoriHandMesh.visible = false;
+                }
+                if (this.parts && this.parts.ssj2Group) {
+                    this.parts.ssj2Group.visible = false;
+                }
+                if (this.type === 'goku' && this.parts && this.parts.gokuHairMeshes) {
+                    this.parts.gokuHairMeshes.forEach(m => m.material.color.setHex(0x0f172a));
+                    this.parts.eyeMat.color.setHex(0x0f172a);
+                }
+            }
+
+            getForwardDir() {
+                return {
+                    dx: Math.sin(this.facingAngle),
+                    dz: Math.cos(this.facingAngle)
+                };
+            }
+
+            performDash() {
+                if (this.cooldownDash > 0 || this.chakra < DASH_COST) return;
+                this.chakra -= DASH_COST;
+                this.cooldownDash = 35;
+                this.invulnTimer = 18;
+                this.dashTimer = 12;
+
+                if (this.type === 'goku' || this.type === 'beerus') {
+                    // Dịch Chuyển Tức Thời / Ảnh Ảo kiểu Dragon Ball (không dùng khúc gỗ ninja)
+                    const color = this.type === 'goku' ? 0x38bdf8 : 0xc084fc;
+                    spawnAfterimage(this.x, this.y, this.z, this.facingAngle, color);
+                    spawnTeleportRing(this.x, this.y + 1.1, this.z, color);
+                    spawnBurst(this.x, this.y + 1.0, this.z, 0xfef08a, 10);
+
+                    const dir = this.getForwardDir();
+                    this.x += dir.dx * 5.6;
+                    this.z += dir.dz * 5.6;
+                    this.x = Math.max(-ARENA_X, Math.min(ARENA_X, this.x));
+                    this.z = Math.max(-ARENA_Z, Math.min(ARENA_Z, this.z));
+
+                    spawnTeleportRing(this.x, this.y + 1.1, this.z, 0xffffff);
+                    spawnBurst(this.x, this.y + 1.0, this.z, color, 12);
+                } else {
+                    // Khúc gỗ thế thân 3D tại vị trí cũ (Naruto / Sasuke)
+                    spawnLog(this.x, this.y + 0.7, this.z);
+                    spawnBurst(this.x, this.y + 1.0, this.z, 0xe2e8f0, 12);
+
+                    const dir = this.getForwardDir();
+                    this.x += dir.dx * 5.0;
+                    this.z += dir.dz * 5.0;
+                    this.x = Math.max(-ARENA_X, Math.min(ARENA_X, this.x));
+                    this.z = Math.max(-ARENA_Z, Math.min(ARENA_Z, this.z));
+
+                    spawnBurst(this.x, this.y + 1.0, this.z, ROSTER[this.type].specialColor, 10);
+                }
+            }
+
+            castSSJ2() {
+                if (this.type !== 'goku') return;
+                if (this.ssj2Timer > 0 || this.cooldownSSJ2 > 0 || this.chakra < SSJ2_COST) return;
+
+                this.chakra -= SSJ2_COST;
+                this.ssj2Timer = 600; // Biến Super Saiyan 2 trong 10 giây
+                this.cooldownSSJ2 = 720; // Hồi chiêu 12 giây
+                cameraShake = 0.4;
+                spawnBurst(this.x, this.y + 1.2, this.z, 0xfacc15, 24);
+                spawnBurst(this.x, this.y + 1.4, this.z, 0x38bdf8, 16);
+
+                // Đổi tóc vàng rực & mắt xanh ngọc Super Saiyan 2
+                if (this.parts.gokuHairMeshes) {
+                    this.parts.gokuHairMeshes.forEach(m => m.material.color.setHex(0xfacc15));
+                    this.parts.eyeMat.color.setHex(0x22d3ee);
+                }
+            }
+
+            castSpiritBomb(opponent) {
+                if (this.type !== 'goku') return;
+                if (this.cooldownSpiritBomb > 0 || this.isChargingSpiritBomb || this.chakra < SPIRIT_BOMB_COST) return;
+
+                this.chakra -= SPIRIT_BOMB_COST;
+                this.cooldownSpiritBomb = 360; // Hồi chiêu 6 giây
+                this.isChargingSpiritBomb = true;
+                this.spiritBombHoldFrames = 0;
+                this.aiReleaseAt = 75 + Math.floor(Math.random() * 55);
+                this.spiritBombTarget = opponent;
+                this.vy = 0;
+
+                if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+
+                showUltBanner('QUẢ CẦU KINH KHÍ — GIỮ L ĐỂ TÍCH!', '#38bdf8');
+                startSpiritBombSound();
+
+                const bomb = createSpiritBombMesh();
+                bomb.position.set(this.x, this.y + 4.8, this.z);
+                bomb.scale.setScalar(0.5);
+                scene.add(bomb);
+                this.chargingBombMesh = bomb;
+            }
+
+            releaseSpiritBomb() {
+                if (!this.isChargingSpiritBomb || !this.chargingBombMesh) return;
+                this.isChargingSpiritBomb = false;
+                playSpiritBombThrowSound();
+
+                const ratio = Math.min(1, this.spiritBombHoldFrames / this.spiritBombMaxHold);
+                const damage = Math.round(25 + ratio * 65); // Từ 25 lên tới 90 sát thương
+                const ssjMult = this.ssj2Timer > 0 ? 1.35 : 1.0;
+                const damage = Math.round((25 + ratio * 65) * ssjMult); // Tăng mạnh hơn khi ở dạng SSJ2
+                const blastRadius = 7.5 + ratio * 7.5; // Phạm vi nổ lan rộng từ 7.5 đến 15.0 đơn vị
+
+                const target = this.spiritBombTarget;
+                const bx = this.chargingBombMesh.position.x;
+                const by = this.chargingBombMesh.position.y;
+                const bz = this.chargingBombMesh.position.z;
+                const tx = target ? target.x : bx + Math.sin(this.facingAngle) * 10;
+                const ty = 0.8;
+                const tz = target ? target.z : bz + Math.cos(this.facingAngle) * 10;
+                const dx = tx - bx;
+                const dy = ty - by;
+                const dz = tz - bz;
+                const len = Math.hypot(dx, dy, dz) || 1;
+                const spd = 0.22;
+
+                spiritBombs.push({
+                    mesh: this.chargingBombMesh,
+                    x: bx, y: by, z: bz,
+                    vx: (dx / len) * spd,
+                    vy: (dy / len) * spd,
+                    vz: (dz / len) * spd,
+                    owner: this.isP1 ? 'p1' : 'p2',
+                    damage,
+                    blastRadius
+                });
+                this.chargingBombMesh = null;
+                this.attackTimer = 20;
+            }
+
+            castChidori(opponent) {
+                if (this.type !== 'sasuke') return;
+                if (this.cooldownChidori > 0 || this.chidoriTimer > 0 || this.chakra < CHIDORI_COST) return;
+
+                this.chakra -= CHIDORI_COST;
+                this.cooldownChidori = 210; // Hồi chiêu 3.5 giây
+                this.chidoriTimer = 34;
+                this.chidoriHit = false;
+
+                if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+
+                showUltBanner('LÔI ĐỘN: CHIDORI!', '#38bdf8');
+                playChidoriSound();
+                spawnBurst(this.x, this.y + 1.2, this.z, 0x38bdf8, 12);
+            }
+
+            castAmaterasu(opponent) {
+                if (this.type !== 'sasuke') return;
+                if (this.cooldownAmaterasu > 0 || this.chakra < AMATERASU_COST) return;
+
+                this.chakra -= AMATERASU_COST;
+                this.cooldownAmaterasu = 240; // Hồi chiêu 4 giây
+                this.attackTimer = 28;
+
+                if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+
+                setTimeout(() => {
+                    if (!gameStarted || gameOver) return;
+
+                    if (opponent) {
+                        this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                    }
+
+                    showUltBanner('MANGEKYO SHARINGAN: AMATERASU!', '#ef4444');
+                    spawnSharinganEye(this.x, this.y + 2.4, this.z, this.facingAngle);
+
+                    const dir = this.getForwardDir();
+                    let targetX = this.x + dir.dx * 8;
+                    let targetZ = this.z + dir.dz * 8;
+
+                    // Nếu nhìn trúng đối thủ trong tầm mắt (không đang lướt né bất tử) thì lửa đen bùng ngay trên người đối thủ
+                    if (opponent) {
+                        const dist = Math.hypot(opponent.x - this.x, opponent.z - this.z);
+                        if (dist < 26 && opponent.invulnTimer === 0) {
+                            targetX = opponent.x;
+                            targetZ = opponent.z;
+                            opponent.amaterasuBurnTimer = 240; // Cháy 4 giây
+                            opponent.hp = Math.max(0, opponent.hp - 12);
+                            cameraShake = 0.35;
+                        }
+                    }
+
+                    spawnBlackFlames(targetX, targetZ, this.isP1 ? 'p1' : 'p2');
+                }, 420);
+            }
+
+            shootSusanooArrow(opponent) {
+                if (this.cooldownArrow > 0) return false;
+                this.cooldownArrow = 180; // 3 giây hồi chiêu (60fps)
+                this.attackTimer = 16;
+
+                if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+                const dir = this.getForwardDir();
+                spawnBurst(this.x + dir.dx * 1.5, this.y + 2.0, this.z + dir.dz * 1.5, 0xd8b4fe, 10);
+
+                spawnProjectile(
+                    this.x + dir.dx * 1.6,
+                    this.y + 2.0,
+                    this.z + dir.dz * 1.6,
+                    dir.dx * 0.68,
+                    dir.dz * 0.68,
+                    'susanoo_arrow',
+                    0xa855f7,
+                    this.isP1 ? 'p1' : 'p2',
+                    true,
+                    42
+                );
+                return true;
+            }
+
+            shootBasic(opponent) {
+                // Nếu Sasuke đang bật Susanoo thì bắn Mũi Tên Tím (hồi chiêu 3 giây, sát thương cao)
+                if (this.type === 'sasuke' && this.susanooTimer > 0) {
+                    this.shootSusanooArrow(opponent);
+                    return;
+                }
+
+                if (this.cooldownBasic > 0 || this.chakra < BASIC_COST) return;
+                this.chakra -= BASIC_COST;
+                this.cooldownBasic = 18;
+                this.attackTimer = 12;
+
+                if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+                const dir = this.getForwardDir();
+
+                const dmgMult = this.ssj2Timer > 0 ? 1.4 : 1.0;
+                spawnProjectile(
+                    this.x + dir.dx * 0.9,
+                    this.y + 1.25,
+                    this.z + dir.dz * 0.9,
+                    dir.dx * 0.42,
+                    dir.dz * 0.42,
+                    ROSTER[this.type].basicName,
+                    ROSTER[this.type].basicColor,
+                    this.ssj2Timer > 0 ? 0xfacc15 : ROSTER[this.type].basicColor,
+                    this.isP1 ? 'p1' : 'p2',
+                    false
+                    false,
+                    Math.round(8 * dmgMult)
+                );
+            }
+
+            castSusanoo(opponent) {
+                if (this.type !== 'sasuke') return;
+                if (this.susanooTimer > 0) {
+                    this.shootSusanooArrow(opponent);
+                    return;
+                }
+                if (this.cooldownSpecial > 0 || this.chakra < SPECIAL_COST) return;
+
+                this.chakra = 0; // Biến Susano'o tiêu hao toàn bộ năng lượng (Chakra)
+                this.cooldownSpecial = 55;
+                this.attackTimer = 22;
+                this.susanooTimer = 300; // Tồn tại 5 giây
+                this.cooldownArrow = 0;
+                cameraShake = 0.3;
+
+                showUltBanner("SUSANO'O: MŨI TÊN TÍM!", '#a855f7');
+                spawnBurst(this.x, this.y + 1.1, this.z, 0xa855f7, 18);
+                this.shootSusanooArrow(opponent);
+            }
+
+            shootSpecial(opponent) {
+                if (this.type === 'sasuke') return;
+                if (this.cooldownSpecial > 0 || this.chakra < SPECIAL_COST) return;
+                this.chakra -= SPECIAL_COST;
+                this.cooldownSpecial = 55;
+                this.attackTimer = 22;
+
+                const title = this.type === 'sasuke' ? 'LÔI ĐỘN: CHIDORI CẦU!' : ROSTER[this.type].ultTitle;
+                showUltBanner(title, ROSTER[this.type].accent);
+                spawnBurst(this.x, this.y + 1.1, this.z, ROSTER[this.type].specialColor, 14);
+
+                if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+                const dir = this.getForwardDir();
+
+                if (this.type === 'goku') {
+                    spawnKamehamehaBeam(
+                        this.x + dir.dx * 0.9,
+                        this.y + 1.25,
+                        this.z + dir.dz * 0.9,
+                        this.facingAngle,
+                        this.isP1 ? 'p1' : 'p2'
+                    );
+                    return;
+                }
+
+                const specName = this.type === 'sasuke' ? 'chidori' : ROSTER[this.type].specialName;
+                spawnProjectile(
+                    this.x + dir.dx * 1.1,
+                    this.y + 1.25,
+                    this.z + dir.dz * 1.1,
+                    dir.dx * 0.36,
+                    dir.dz * 0.36,
+                    specName,
+                    ROSTER[this.type].specialColor,
+                    this.isP1 ? 'p1' : 'p2',
+                    true
+                );
+            }
+
+            update(opponent) {
+                if (this.isChargingSpiritBomb) {
+                    // Goku bay từ từ lên trời và lơ lửng khi đang giữ chiêu 4
+                    this.vx = 0;
+                    this.vz = 0;
+                    this.vy = 0;
+                    this.y += (6.2 - this.y) * 0.035;
+                    this.isGrounded = false;
+                } else {
+                    this.vy -= GRAVITY;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.z += this.vz;
+
+                    if (this.y <= 0) {
+                        this.y = 0;
+                        this.vy = 0;
+                        this.isGrounded = true;
+                    } else {
+                        this.isGrounded = false;
+                    }
+                }
+
+                this.x = Math.max(-ARENA_X, Math.min(ARENA_X, this.x));
+                this.z = Math.max(-ARENA_Z, Math.min(ARENA_Z, this.z));
+
+                // Tự hướng về đối thủ khi đứng yên hoặc bắn
+                if (Math.hypot(this.vx, this.vz) > 0.02) {
+                    this.facingAngle = Math.atan2(this.vx, this.vz);
+                } else if (opponent) {
+                    this.facingAngle = Math.atan2(opponent.x - this.x, opponent.z - this.z);
+                }
+
+                if (this.cooldownBasic > 0) this.cooldownBasic--;
+                if (this.cooldownSpecial > 0) this.cooldownSpecial--;
+                if (this.cooldownDash > 0) this.cooldownDash--;
+                if (this.cooldownArrow > 0) this.cooldownArrow--;
+                if (this.cooldownAmaterasu > 0) this.cooldownAmaterasu--;
+                if (this.cooldownChidori > 0) this.cooldownChidori--;
+                if (this.cooldownSpiritBomb > 0) this.cooldownSpiritBomb--;
+                if (this.cooldownSSJ2 > 0) this.cooldownSSJ2--;
+                if (this.invulnTimer > 0) this.invulnTimer--;
+                if (this.attackTimer > 0) this.attackTimer--;
+                if (this.dashTimer > 0) this.dashTimer--;
+                // Giai đoạn Goku bay lên trời & giữ phím để tích Quả Cầu Kinh Khí cực to (tốn Chakra dần)
+                if (this.isChargingSpiritBomb) {
+                    this.spiritBombHoldFrames++;
+                    this.chakra = Math.max(0, this.chakra - 0.42);
+                    const ratio = Math.min(1, this.spiritBombHoldFrames / this.spiritBombMaxHold);
+                    updateSpiritBombSound(ratio);
+
+                    if (this.chargingBombMesh) {
+                        const scale = 0.55 + ratio * 2.15; // Tích càng lâu càng cực to
+                        this.chargingBombMesh.position.set(this.x, this.y + 3.2 + scale * 1.4, this.z);
+                        this.chargingBombMesh.scale.setScalar(scale);
+                        this.chargingBombMesh.rotation.y += 0.09;
+                    }
+
+                    if (frameCount % 2 === 0) {
+                        spawnBurst(
+                            this.x + (Math.random() - 0.5) * 6.5,
+                            this.y + 1.5 + Math.random() * 6.5,
+                            this.z + (Math.random() - 0.5) * 6.5,
+                            0x7dd3fc,
+                            2
+                        );
+                    }
+
+                    // Tự phóng nếu hết Chakra, đạt mức tích tối đa, hoặc AI đến lúc thả
+                    const isAI = !this.isP1 && gameMode === '1P';
+                    if (this.chakra <= 0 || (isAI && this.spiritBombHoldFrames >= this.aiReleaseAt) || this.spiritBombHoldFrames >= this.spiritBombMaxHold) {
+                        this.releaseSpiritBomb();
+                    }
+                }
+
+                if (this.chidoriTimer > 0) {
+                    this.chidoriTimer--;
+                    const dir = this.getForwardDir();
+                    this.x += dir.dx * 0.48;
+                    this.z += dir.dz * 0.48;
+                    this.x = Math.max(-ARENA_X, Math.min(ARENA_X, this.x));
+                    this.z = Math.max(-ARENA_Z, Math.min(ARENA_Z, this.z));
+
+                    if (frameCount % 2 === 0) {
+                        spawnBurst(this.x, this.y + 1.1, this.z, 0x38bdf8, 2);
+                    }
+
+                    if (opponent && !this.chidoriHit && opponent.invulnTimer === 0) {
+                        const hitDist = Math.hypot(opponent.x - this.x, opponent.z - this.z);
+                        if (hitDist < 1.85 && Math.abs(opponent.y - this.y) < 1.6) {
+                            this.chidoriHit = true;
+                            this.chidoriTimer = 0;
+                            const dmg = opponent.susanooTimer > 0 ? 18 : 30;
+                            opponent.hp = Math.max(0, opponent.hp - dmg);
+                            opponent.x = Math.max(-ARENA_X, Math.min(ARENA_X, opponent.x + dir.dx * 2.8));
+                            opponent.z = Math.max(-ARENA_Z, Math.min(ARENA_Z, opponent.z + dir.dz * 2.8));
+                            cameraShake = 0.52;
+                            spawnBurst(opponent.x, opponent.y + 1.2, opponent.z, 0x38bdf8, 24);
+                            setTimeout(stopChidoriSound, 350);
+                        }
+                    }
+
+                    if (this.chidoriTimer === 0 && !this.chidoriHit) {
+                        stopChidoriSound();
+                    }
+                }
+
+                if (this.susanooTimer > 0) {
+                    this.susanooTimer--;
+                    if (this.susanooTimer === 0 && this.type === 'sasuke') {
+                        spawnBurst(this.x, this.y + 1.8, this.z, 0xa855f7, 16);
+                    }
+                }
+
+                if (this.amaterasuBurnTimer > 0) {
+                    this.amaterasuBurnTimer--;
+                    if (this.amaterasuBurnTimer % 30 === 1 && this.hp > 0) {
+                        this.hp = Math.max(0, this.hp - 5);
+                    }
+                    if (frameCount % 3 === 0) {
+                        spawnBurst(
+                            this.x + (Math.random() - 0.5) * 0.9,
+                            this.y + 0.5 + Math.random() * 1.3,
+                            this.z + (Math.random() - 0.5) * 0.9,
+                            0x09090b,
+                            2
+                        );
+                    }
+                }
+
+                if (this.ssj2Timer > 0) {
+                    this.ssj2Timer--;
+                    if (frameCount % 4 === 0) {
+                        spawnBurst(
+                            this.x + (Math.random() - 0.5) * 1.4,
+                            this.y + 0.4 + Math.random() * 1.8,
+                            this.z + (Math.random() - 0.5) * 1.4,
+                            Math.random() < 0.5 ? 0xfacc15 : 0x38bdf8,
+                            1
+                        );
+                    }
+                    if (this.ssj2Timer === 0 && this.type === 'goku' && this.parts.gokuHairMeshes) {
+                        this.parts.gokuHairMeshes.forEach(m => m.material.color.setHex(0x0f172a));
+                        this.parts.eyeMat.color.setHex(0x0f172a);
+                    }
+                }
+
+                if (this.hp > 0 && this.chakra < 100 && !this.isChargingSpiritBomb && this.susanooTimer === 0) {
+                    this.chakra = Math.min(100, this.chakra + CHAKRA_REGEN);
+                    this.chakra = Math.min(100, this.chakra + (this.ssj2Timer > 0 ? CHAKRA_REGEN * 2 : CHAKRA_REGEN));
+                }
+
+                // Cập nhật vị trí & hoạt ảnh 3D
+                const p = this.parts;
+                p.root.position.set(this.x, this.y, this.z);
+                p.root.rotation.y = this.facingAngle;
+                p.root.visible = !(this.invulnTimer > 0 && Math.floor(this.invulnTimer / 2) % 2 === 0);
+
+                this.animTime += 0.25;
+                const speed = Math.hypot(this.vx, this.vz);
+
+                if (speed > 0.03) {
+                    const swing = Math.sin(this.animTime * 1.4) * 0.65;
+                    p.leftLeg.rotation.x = swing;
+                    p.rightLeg.rotation.x = -swing;
+                    p.torso.rotation.x = 0.28; // Nghiêng người chạy
+
+                    if (this.type === 'naruto' || this.type === 'sasuke') {
+                        // Kiểu chạy Naruto đưa tay ra sau
+                        p.leftArm.rotation.x = 0.9;
+                        p.rightArm.rotation.x = 0.9;
+                    } else {
+                        p.leftArm.rotation.x = -swing * 0.7;
+                        p.rightArm.rotation.x = swing * 0.7;
+                    }
+                } else {
+                    p.leftLeg.rotation.x = 0;
+                    p.rightLeg.rotation.x = 0;
+                    p.torso.rotation.x = Math.sin(this.animTime * 0.25) * 0.04;
+                    p.leftArm.rotation.x = -0.15;
+                    p.rightArm.rotation.x = -0.15;
+                }
+
+                if (this.isChargingSpiritBomb) {
+                    // Goku giơ thẳng 2 tay lên trời tụ Quả Cầu Kinh Khí
+                    p.leftArm.rotation.x = -Math.PI + 0.15;
+                    p.rightArm.rotation.x = -Math.PI + 0.15;
+                    p.leftArm.rotation.z = -0.18;
+                    p.rightArm.rotation.z = 0.18;
+                    p.torso.rotation.x = -0.08;
+                } else if (this.chidoriTimer > 0) {
+                    p.rightArm.rotation.x = -1.5;
+                    p.leftArm.rotation.x = 0.9;
+                    p.torso.rotation.x = 0.35;
+                } else if (this.attackTimer > 0) {
+                    p.rightArm.rotation.x = -1.45;
+                    p.leftArm.rotation.x = -0.8;
+                } else {
+                    p.leftArm.rotation.z = 0;
+                    p.rightArm.rotation.z = 0;
+                }
+
+                if (p.chidoriHandMesh) {
+                    p.chidoriHandMesh.visible = this.chidoriTimer > 0;
+                    if (p.chidoriHandMesh.visible) {
+                        p.chidoriHandMesh.rotation.x += 0.45;
+                        p.chidoriHandMesh.rotation.y += 0.6;
+                        if (p.chidoriHandMesh.userData.boltGroup) {
+                            p.chidoriHandMesh.userData.boltGroup.rotation.z -= 0.85;
+                            p.chidoriHandMesh.userData.boltGroup.rotation.x += 0.5;
+                        }
+                        if (p.chidoriHandMesh.userData.arc1) {
+                            p.chidoriHandMesh.userData.arc1.rotation.z += 0.4;
+                            p.chidoriHandMesh.userData.arc2.rotation.x -= 0.45;
+                        }
+                    }
+                }
+
+                if (p.tail) {
+                    p.tail.rotation.y = Math.sin(this.animTime * 0.5) * 0.35;
+                }
+
+                p.auraMesh.material.opacity = (this.dashTimer > 0 || this.attackTimer > 0 || this.susanooTimer > 0) ? 0.75 : 0;
+                p.auraMesh.material.opacity = (this.dashTimer > 0 || this.attackTimer > 0 || this.susanooTimer > 0 || this.ssj2Timer > 0) ? 0.78 : 0;
+                p.auraMesh.material.color.setHex(this.ssj2Timer > 0 ? 0xfacc15 : ROSTER[this.type].specialColor);
+                p.auraMesh.scale.setScalar(1 + Math.sin(this.animTime) * 0.12);
+
+                if (p.ssj2Group) {
+                    p.ssj2Group.visible = this.ssj2Timer > 0;
+                    if (p.ssj2Group.visible) {
+                        p.ssj2Group.userData.auraShell.scale.set(
+                            1 + Math.sin(this.animTime * 1.6) * 0.1,
+                            1 + Math.cos(this.animTime * 1.4) * 0.08,
+                            1 + Math.sin(this.animTime * 1.6) * 0.1
+                        );
+                        p.ssj2Group.userData.boltGroup.rotation.y += 0.65;
+                        p.ssj2Group.userData.boltGroup.visible = frameCount % 3 !== 0; // Nhấp nháy giật sét
+                    }
+                }
+
+                if (p.susanooGroup) {
+                    p.susanooGroup.visible = this.susanooTimer > 0;
+                    if (p.susanooGroup.visible) {
+                        const pulse = 1 + Math.sin(this.animTime * 0.7) * 0.03;
+                        p.susanooGroup.scale.set(pulse, pulse, pulse);
+                        if (p.susanooLoadedArrow) {
+                            p.susanooLoadedArrow.visible = this.cooldownArrow === 0;
+                        }
+                        if (frameCount % 5 === 0) {
+                            spawnBurst(
+                                this.x + (Math.random() - 0.5) * 2.2,
+                                this.y + 1.2 + Math.random() * 2.2,
+                                this.z + (Math.random() - 0.5) * 1.6,
+                                0xa855f7,
+                                1
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        const projectiles = [];
+        const beams = [];
+        const spiritBombs = [];
+        const blueExplosions = [];
+        const blackFlames = [];
+        const sharinganEffects = [];
+        const afterimages = [];
+        const particles = [];
+        const logs = [];
+
+        function spawnBlueExplosion(x, y, z, powerScale = 1) {
+            const group = new THREE.Group();
+            group.position.set(x, y, z);
+
+            // Lõi cầu trắng chói & vỏ cầu nổ xanh dương khổng lồ
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 });
+            const core = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 24), coreMat);
+
+            const domeMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(1.45, 24, 24), domeMat);
+
+            const outerMat = new THREE.MeshBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+            const outer = new THREE.Mesh(new THREE.SphereGeometry(1.9, 24, 24), outerMat);
+
+            // Cột năng lượng xanh dương chọc trời
+            const pillarMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 });
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.5, 14, 18, 1, true), pillarMat);
+            pillar.position.y = 6.5;
+
+            // 2 vòng sóng xung kích lan rộng
+            const waveMat1 = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+            const wave1 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.85, 36), waveMat1);
+            wave1.rotation.x = -Math.PI / 2;
+            wave1.position.y = 0.12;
+
+            const waveMat2 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+            const wave2 = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.14, 8, 36), waveMat2);
+            wave2.rotation.x = Math.PI / 2.4;
+
+            group.add(core, dome, outer, pillar, wave1, wave2);
+            scene.add(group);
+
+            blueExplosions.push({
+                mesh: group,
+                core, dome, outer, pillar, wave1, wave2,
+                mats: [coreMat, domeMat, outerMat, pillarMat, waveMat1, waveMat2],
+                maxScale: 7.2 * powerScale,
+                life: 54,
+                maxLife: 54
+            });
+
+            // Bùng nổ hạt sáng xanh-trắng dày đặc
+            spawnBurst(x, y + 0.6, z, 0x38bdf8, 45);
+            spawnBurst(x, y + 0.8, z, 0x1d4ed8, 30);
+            spawnBurst(x, y + 1.0, z, 0xffffff, 22);
+        }
+
+        function createSpiritBombMesh() {
+            const group = new THREE.Group();
+            const core = new THREE.Mesh(
+                new THREE.SphereGeometry(1.15, 22, 22),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            const inner = new THREE.Mesh(
+                new THREE.SphereGeometry(1.48, 22, 22),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 })
+            );
+            const outer = new THREE.Mesh(
+                new THREE.SphereGeometry(1.85, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.32 })
+            );
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(1.75, 0.06, 8, 32),
+                new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 })
+            );
+            ring.rotation.x = Math.PI / 2.5;
+            group.add(core, inner, outer, ring);
+            return group;
+        }
+
+        function spawnSharinganEye(x, y, z, angle) {
+            const eyeMesh = new THREE.Mesh(
+                new THREE.CircleGeometry(1.15, 32),
+                new THREE.MeshBasicMaterial({ map: sharinganTex, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+            );
+            eyeMesh.position.set(x, y, z);
+            eyeMesh.rotation.y = angle;
+            scene.add(eyeMesh);
+            sharinganEffects.push({ mesh: eyeMesh, life: 55 });
+        }
+
+        function spawnBlackFlames(x, z, owner) {
+            const group = new THREE.Group();
+            group.position.set(x, 0, z);
+
+            const blackMat = new THREE.MeshBasicMaterial({ color: 0x050505 });
+            const emberMat = new THREE.MeshBasicMaterial({ color: 0x7f1d1d, transparent: true, opacity: 0.75 });
+
+            for (let i = 0; i < 9; i++) {
+                const ang = (i / 9) * Math.PI * 2;
+                const rad = i === 0 ? 0 : 0.65 + Math.random() * 0.55;
+                const h = 1.1 + Math.random() * 0.9;
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, h, 5), i % 2 === 0 ? blackMat : emberMat);
+                cone.position.set(Math.cos(ang) * rad, h / 2, Math.sin(ang) * rad);
+                group.add(cone);
+            }
+
+            scene.add(group);
+            blackFlames.push({ mesh: group, x, z, owner, life: 240, tick: 0 });
+        }
+
+        function spawnKamehamehaBeam(x, y, z, angle, owner) {
+            const maxLen = 34;
+            const group = new THREE.Group();
+            group.position.set(x, y, z);
+            group.rotation.y = angle;
+
+            // Quả cầu năng lượng tại tay Goku
+            const originCore = new THREE.Mesh(
+                new THREE.SphereGeometry(0.55, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+            );
+            const originGlow = new THREE.Mesh(
+                new THREE.SphereGeometry(0.76, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+            );
+            group.add(originCore, originGlow);
+
+            // Chùm tia thẳng (kéo dài dọc trục +Z trong local space)
+            const beamGroup = new THREE.Group();
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.65 });
+
+            const beamCore = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1, 12), coreMat);
+            beamCore.rotation.x = Math.PI / 2;
+            beamCore.position.z = 0.5;
+
+            const beamGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1, 12), glowMat);
+            beamGlow.rotation.x = Math.PI / 2;
+            beamGlow.position.z = 0.5;
+
+            // Dải năng lượng xoắn quanh tia
+            const spiral = new THREE.Mesh(
+                new THREE.TorusKnotGeometry(0.32, 0.04, 32, 6, 2, 5),
+                new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.8 })
+            );
+            spiral.rotation.x = Math.PI / 2;
+            spiral.position.z = 0.5;
+
+            beamGroup.add(beamCore, beamGlow, spiral);
+            group.add(beamGroup);
+
+            // Đầu tia Kamehameha + các tia năng lượng tỏa ngược ra sau
+            const headGroup = new THREE.Group();
+            const headCore = new THREE.Mesh(
+                new THREE.SphereGeometry(0.62, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+            );
+            const headGlow = new THREE.Mesh(
+                new THREE.SphereGeometry(0.86, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+            );
+            headGroup.add(headCore, headGlow);
+
+            const flareMat = new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.85 });
+            for (let i = 0; i < 10; i++) {
+                const a = (i / 10) * Math.PI * 2;
+                const flare = new THREE.Mesh(new THREE.ConeGeometry(0.09, 1.35, 5), flareMat);
+                flare.position.set(Math.cos(a) * 0.65, Math.sin(a) * 0.65, -0.35);
+                flare.rotation.x = -Math.PI / 2.3;
+                flare.rotation.z = a - Math.PI / 2;
+                headGroup.add(flare);
+            }
+            group.add(headGroup);
+
+            scene.add(group);
+            cameraShake = 0.35;
+
+            beams.push({
+                mesh: group,
+                beamGroup,
+                headGroup,
+                spiral,
+                x, y, z,
+                dirX: Math.sin(angle),
+                dirZ: Math.cos(angle),
+                owner,
+                maxLen,
+                currentLen: 1.5,
+                life: 34,
+                hitTick: 0
+            });
+        }
+
+        function spawnProjectile(x, y, z, vx, vz, name, color, owner, isSpecial, customDamage = null) {
+            let mesh;
+            const moveAngle = Math.atan2(vx, vz);
+
+            if (name === 'susanoo_arrow') {
+                // Mũi tên tím Susanoo 3D sắc nhọn
+                const arrowGroup = new THREE.Group();
+                const arrowMat = new THREE.MeshBasicMaterial({ color: 0xd8b4fe });
+                const glowMat = new THREE.MeshBasicMaterial({ color: 0x9333ea, transparent: true, opacity: 0.65 });
+
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 8), arrowMat);
+                shaft.rotation.x = Math.PI / 2;
+
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 6), arrowMat);
+                tip.rotation.x = Math.PI / 2;
+                tip.position.z = 1.25;
+
+                const aura = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 2.4, 8), glowMat);
+                aura.rotation.x = Math.PI / 2;
+
+                // Cánh đuôi mũi tên
+                const fletch1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.45), glowMat);
+                fletch1.position.z = -0.95;
+                const fletch2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.45), glowMat);
+                fletch2.position.z = -0.95;
+
+                arrowGroup.add(shaft, tip, aura, fletch1, fletch2);
+                arrowGroup.rotation.y = moveAngle;
+                mesh = arrowGroup;
+            } else if (isSpecial) {
+                const group = new THREE.Group();
+
+                if (name === 'rasengan') {
+                    // Phong Độn: Rasenshuriken 3D
+                    const core = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.42, 16, 16),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff })
+                    );
+                    const shell = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.62, 16, 16),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+                    );
+                    const blades = new THREE.Group();
+                    const bladeGeo = new THREE.BoxGeometry(2.1, 0.06, 0.32);
+                    const bladeMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 });
+                    const b1 = new THREE.Mesh(bladeGeo, bladeMat);
+                    const b2 = new THREE.Mesh(bladeGeo, bladeMat);
+                    b2.rotation.y = Math.PI / 2;
+                    blades.add(b1, b2);
+                    group.add(core, shell, blades);
+                    group.userData.blades = blades;
+                } else if (name === 'chidori') {
+                    // Lôi Độn: Chidori kèm tia sét zíc-zắc 3D
+                    const core = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.38, 16, 16),
+                        new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+                    );
+                    const aura = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.65, 16, 16),
+                        new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.55 })
+                    );
+                    const bolts = new THREE.Group();
+                    const boltMat = new THREE.MeshBasicMaterial({ color: 0x93c5fd });
+                    for (let i = 0; i < 6; i++) {
+                        const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 0.06), boltMat);
+                        bolt.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+                        bolts.add(bolt);
+                    }
+                    group.add(core, aura, bolts);
+                    group.userData.bolts = bolts;
+                } else if (name === 'kamehameha') {
+                    // Kamehameha: Cầu năng lượng + chùm tia + vòng sóng xung kích
+                    const head = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.58, 18, 18),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff })
+                    );
+                    const glow = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.84, 18, 18),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+                    );
+                    const beam = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.36, 0.24, 2.6, 14),
+                        new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.78 })
+                    );
+                    beam.rotation.x = Math.PI / 2;
+                    beam.position.z = -1.25;
+
+                    const ring1 = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.75, 0.06, 8, 24),
+                        new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+                    );
+                    ring1.position.z = -0.3;
+                    const ring2 = ring1.clone();
+                    ring2.scale.setScalar(1.25);
+                    ring2.position.z = -1.1;
+
+                    group.add(head, glow, beam, ring1, ring2);
+                    group.rotation.y = moveAngle;
+                } else if (name === 'hakai') {
+                    // Hakai: Lõi đen hủy diệt + viền tím rực + mảnh năng lượng quay quanh
+                    const voidCore = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.52, 18, 18),
+                        new THREE.MeshBasicMaterial({ color: 0x090d16 })
+                    );
+                    const outerAura = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.76, 18, 18),
+                        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.68 })
+                    );
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.95, 0.06, 8, 28),
+                        new THREE.MeshBasicMaterial({ color: 0xe879f9 })
+                    );
+                    ring.rotation.x = Math.PI / 3;
+                    group.add(voidCore, outerAura, ring);
+                    group.userData.hakaiRing = ring;
+                }
+                mesh = group;
+            } else if (name === 'kunai') {
+                mesh = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.12, 0.55, 6),
+                    new THREE.MeshStandardMaterial({ color, metalness: 0.7 })
+                );
+                mesh.rotation.x = Math.PI / 2;
+                mesh.rotation.z = -moveAngle;
+            } else {
+                mesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 10, 10),
+                    new THREE.MeshBasicMaterial({ color })
+                );
+            }
+            mesh.position.set(x, y, z);
+            scene.add(mesh);
+
+            projectiles.push({
+                mesh, x, y, z, vx, vz, owner, isSpecial, color, name,
+                radius: (isSpecial || name === 'susanoo_arrow') ? 1.05 : 0.45,
+                damage: customDamage !== null ? customDamage : (isSpecial ? 28 : 8),
+                life: 110
+            });
+        }
+
+        function spawnBurst(x, y, z, color, count) {
+            for (let i = 0; i < count; i++) {
+                const m = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 6, 6),
+                    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 })
+                );
+                m.position.set(x, y, z);
+                scene.add(m);
+                particles.push({
+                    mesh: m,
+                    vx: (Math.random() - 0.5) * 0.22,
+                    vy: Math.random() * 0.16,
+                    vz: (Math.random() - 0.5) * 0.22,
+                    life: 24
+                });
+            }
+        }
+
+        function spawnAfterimage(x, y, z, angle, color) {
+            const ghost = new THREE.Group();
+            ghost.position.set(x, y, z);
+            ghost.rotation.y = angle;
+
+            const ghostMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 });
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.42), ghostMat);
+            body.position.y = 1.25;
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.33, 10, 10), ghostMat);
+            head.position.y = 2.02;
+            const legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.75, 0.24), ghostMat);
+            legL.position.set(-0.2, 0.4, 0);
+            const legR = legL.clone();
+            legR.position.x = 0.2;
+
+            ghost.add(body, head, legL, legR);
+            scene.add(ghost);
+            afterimages.push({ mesh: ghost, mat: ghostMat, isRing: false, life: 22, maxLife: 22 });
+        }
+
+        function spawnTeleportRing(x, y, z, color) {
+            const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.75, 24), ringMat);
+            ring.position.set(x, y, z);
+            ring.rotation.x = -Math.PI / 2;
+            scene.add(ring);
+            afterimages.push({ mesh: ring, mat: ringMat, isRing: true, life: 16, maxLife: 16 });
+        }
+
+        function spawnLog(x, y, z) {
+            const m = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.26, 0.26, 0.85, 10),
+                new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+            );
+            m.position.set(x, y, z);
+            m.rotation.z = Math.PI / 2.4;
+            m.castShadow = true;
+            scene.add(m);
+            logs.push({ mesh: m, life: 45 });
+        }
+
+        const p1 = new Fighter(-10, true, 'naruto');
+        const p2 = new Fighter(10, false, 'beerus');
+
+        function updateHUD() {
+            const r1 = ROSTER[p1.type];
+            const r2 = ROSTER[p2.type];
+            document.getElementById('p1Name').textContent = r1.label;
+            document.getElementById('p1Name').style.color = r1.accent;
+            document.getElementById('p2Name').textContent = r2.label;
+            document.getElementById('p2Name').style.color = r2.accent;
+
+            document.getElementById('p1Hp').style.width = `${p1.hp}%`;
+            document.getElementById('p1Ck').style.width = `${p1.chakra}%`;
+            document.getElementById('p2Hp').style.width = `${p2.hp}%`;
+            document.getElementById('p2Ck').style.width = `${p2.chakra}%`;
+
+            document.getElementById('p1Status').textContent = formatStatus(p1);
+            document.getElementById('p2Status').textContent = formatStatus(p2);
+            renderSkillBar();
+        }
+
+        function getFighterSkills(f, isP2 = false) {
+            const kDash = isP2 ? 'P' : 'Q';
+            const kBasic = isP2 ? '; / N1' : 'J';
+            const kSpec = isP2 ? 'O / N2' : 'K';
+            const k4 = isP2 ? 'M / N4' : 'L';
+            const kAma = isP2 ? 'U / N3' : 'T';
+            const kSus = isP2 ? 'N / N5' : 'F';
+
+            const list = [
+                { key: kDash, name: (f.type === 'goku' || f.type === 'beerus') ? 'Dịch Chuyển' : 'Lướt Né', cd: f.cooldownDash, cost: DASH_COST },
+                { key: kBasic, name: (f.type === 'sasuke' && f.susanooTimer > 0) ? 'Tên Tím' : ROSTER[f.type].basicName.toUpperCase(), cd: (f.type === 'sasuke' && f.susanooTimer > 0) ? f.cooldownArrow : f.cooldownBasic, cost: (f.type === 'sasuke' && f.susanooTimer > 0) ? 0 : BASIC_COST }
+            ];
+            if (f.type === 'naruto') {
+                list.push({ key: kSpec, name: 'Rasenshuriken', cd: f.cooldownSpecial, cost: SPECIAL_COST });
+            } else if (f.type === 'beerus') {
+                list.push({ key: kSpec, name: 'Hakai', cd: f.cooldownSpecial, cost: SPECIAL_COST });
+            } else if (f.type === 'goku') {
+                list.push({ key: kSpec, name: 'Kamehameha', cd: f.cooldownSpecial, cost: SPECIAL_COST });
+                list.push({ key: k4, name: 'Kinh Khí Cầu', cd: f.cooldownSpiritBomb, cost: SPIRIT_BOMB_COST });
+                list.push({ key: kSus, name: 'SSJ2', cd: f.ssj2Timer > 0 ? f.ssj2Timer : f.cooldownSSJ2, cost: f.ssj2Timer > 0 ? 0 : SSJ2_COST });
+            } else if (f.type === 'sasuke') {
+                list.push({ key: k4, name: 'Chidori', cd: f.cooldownChidori, cost: CHIDORI_COST });
+                list.push({ key: kAma, name: 'Amaterasu', cd: f.cooldownAmaterasu, cost: AMATERASU_COST });
+                list.push({ key: kSus, name: "Susano'o", cd: f.susanooTimer > 0 ? f.cooldownArrow : f.cooldownSpecial, cost: f.susanooTimer > 0 ? 0 : SPECIAL_COST });
+            }
+            return list;
+        }
+
+        function buildSkillSlotsHTML(fighter, isP2) {
+            const skills = getFighterSkills(fighter, isP2);
+            return skills.map(s => {
+                const onCd = s.cd > 0;
+                const noCk = !onCd && fighter.chakra < s.cost;
+                const cls = onCd ? 'skill-slot on-cd' : (noCk ? 'skill-slot no-ck' : 'skill-slot');
+                const cdText = onCd ? `${(s.cd / 60).toFixed(1)}s` : (noCk ? `Cần ${s.cost}` : 'Sẵn sàng');
+                return `<div class="${cls}"><div class="skill-key">[${s.key}]</div><div class="skill-name">${s.name}</div><div class="skill-cd">${cdText}</div></div>`;
+            }).join('');
+        }
+
+        function renderSkillBar() {
+            const bar1 = document.getElementById('skillBar');
+            const bar2 = document.getElementById('skillBarP2');
+            if (!bar1 || !bar2) return;
+
+            const is2P = gameMode === '2P';
+            bar1.classList.toggle('pvp-left', is2P);
+            bar1.classList.toggle('pvp-compact', is2P);
+            bar1.innerHTML = buildSkillSlotsHTML(p1, false);
+
+            if (is2P) {
+                bar2.style.display = 'flex';
+                bar2.classList.add('pvp-compact');
+                bar2.innerHTML = buildSkillSlotsHTML(p2, true);
+            } else {
+                bar2.style.display = 'none';
+            }
+        }
+
+        function formatStatus(f) {
+            const parts = [];
+            if (f.amaterasuBurnTimer > 0) {
+                parts.push(`🔥 Lửa Đen (${(f.amaterasuBurnTimer / 60).toFixed(1)}s)`);
+            }
+            if (f.type === 'sasuke') {
+                if (f.susanooTimer > 0) {
+                    const susSec = (f.susanooTimer / 60).toFixed(1);
+                    const arrowText = f.cooldownArrow > 0
+                        ? `Tên: ${(f.cooldownArrow / 60).toFixed(1)}s`
+                        : 'Tên: Sẵn sàng!';
+                    parts.push(`Susano'o ${susSec}s | ${arrowText}`);
+                }
+                if (f.cooldownAmaterasu > 0) {
+                    parts.push(`Mắt T: ${(f.cooldownAmaterasu / 60).toFixed(1)}s`);
+                } else {
+                    parts.push('Mắt T: Sẵn sàng');
+                }
+                if (f.cooldownChidori > 0) {
+                    parts.push(`Chidori L: ${(f.cooldownChidori / 60).toFixed(1)}s`);
+                } else {
+                    parts.push('Chidori L: Sẵn sàng');
+                }
+            }
+            if (f.type === 'goku') {
+                if (f.ssj2Timer > 0) {
+                    parts.push(`⚡ SSJ2 (${(f.ssj2Timer / 60).toFixed(1)}s)`);
+                }
+                if (f.isChargingSpiritBomb) {
+                    const ratio = Math.min(1, f.spiritBombHoldFrames / f.spiritBombMaxHold);
+                    const pct = Math.round(ratio * 100);
+                    const dmg = Math.round(25 + ratio * 65);
+                    parts.push(`Tích Kinh Khí: ${pct}% (Dame: ${dmg})`);
+                } else if (f.cooldownSpiritBomb > 0) {
+                    parts.push(`Kinh Khí L: ${(f.cooldownSpiritBomb / 60).toFixed(1)}s`);
+                } else {
+                    parts.push('Kinh Khí L (Giữ): Sẵn sàng');
+                }
+            }
+            return parts.join(' | ');
+        }
+
+        function showUltBanner() {}
+
+        function renderCharSelect() {
+            const p1Grid = document.getElementById('p1Grid');
+            const p2Grid = document.getElementById('p2Grid');
+            p1Grid.innerHTML = '';
+            p2Grid.innerHTML = '';
+
+            Object.keys(ROSTER).forEach(key => {
+                const info = ROSTER[key];
+
+                const c1 = document.createElement('button');
+                c1.className = 'char-card' + (p1.type === key ? ' selected' : '');
+                c1.innerHTML = `<div class="char-card-name" style="color:${info.accent}">${info.label}</div><div class="char-card-ult">${info.ultDesc}</div>`;
+                c1.onclick = () => selectFighter(1, key);
+                p1Grid.appendChild(c1);
+
+                const c2 = document.createElement('button');
+                c2.className = 'char-card' + (p2.type === key ? ' selected-p2' : '');
+                c2.innerHTML = `<div class="char-card-name" style="color:${info.accent}">${info.label}</div><div class="char-card-ult">${info.ultDesc}</div>`;
+                c2.onclick = () => selectFighter(2, key);
+                p2Grid.appendChild(c2);
+            });
+        }
+
+        function selectFighter(playerNum, key) {
+            if (playerNum === 1) {
+                p1.setCharacter(key);
+                document.getElementById('p1Select').value = key;
+            } else {
+                p2.setCharacter(key);
+                document.getElementById('p2Select').value = key;
+            }
+            p1.reset();
+            p2.reset();
+            updateHUD();
+            renderCharSelect();
+        }
+
+        function openCharSelect() {
+            gameStarted = false;
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('charSelectScreen').style.display = 'flex';
+            renderCharSelect();
+        }
+
+        function startMatch() {
+            unlockChidoriAudio();
+            document.getElementById('charSelectScreen').style.display = 'none';
+            resetGame();
+            gameStarted = true;
+        }
+
+        function changeRoster() {
+            p1.setCharacter(document.getElementById('p1Select').value);
+            p2.setCharacter(document.getElementById('p2Select').value);
+            renderCharSelect();
+            resetGame();
+        }
+
+        function setMode(mode) {
+            gameMode = mode;
+            document.getElementById('btn1P').classList.toggle('active', mode === '1P');
+            document.getElementById('btn2P').classList.toggle('active', mode === '2P');
+            document.getElementById('selBtn1P').classList.toggle('active', mode === '1P');
+            document.getElementById('selBtn2P').classList.toggle('active', mode === '2P');
+            document.getElementById('p2PanelTitle').textContent = mode === '1P' ? 'ĐỐI THỦ (AI)' : 'NGƯỜI CHƠI 2 (P2)';
+            document.getElementById('modeBadge').textContent = mode === '1P' ? '1P vs AI' : '2P PvP';
+            resetGame();
+        }
+
+        function resetGame() {
+            p1.reset();
+            p2.reset();
+            projectiles.forEach(pr => scene.remove(pr.mesh));
+            projectiles.length = 0;
+            beams.forEach(b => scene.remove(b.mesh));
+            beams.length = 0;
+            spiritBombs.forEach(sb => scene.remove(sb.mesh));
+            spiritBombs.length = 0;
+            blueExplosions.forEach(ex => scene.remove(ex.mesh));
+            blueExplosions.length = 0;
+            if (p1.chargingBombMesh) { scene.remove(p1.chargingBombMesh); p1.chargingBombMesh = null; }
+            if (p2.chargingBombMesh) { scene.remove(p2.chargingBombMesh); p2.chargingBombMesh = null; }
+            blackFlames.forEach(f => scene.remove(f.mesh));
+            blackFlames.length = 0;
+            sharinganEffects.forEach(e => scene.remove(e.mesh));
+            sharinganEffects.length = 0;
+            particles.forEach(pt => scene.remove(pt.mesh));
+            particles.length = 0;
+            logs.forEach(l => scene.remove(l.mesh));
+            logs.length = 0;
+            afterimages.forEach(a => scene.remove(a.mesh));
+            afterimages.length = 0;
+            stopChidoriSound();
+            stopSpiritBombSound();
+            gameOver = false;
+            document.getElementById('overlay').style.display = 'none';
+            updateHUD();
+        }
+
+        function handleP1Input() {
+            p1.vx = 0;
+            p1.vz = 0;
+            const speed = 0.22;
+            const speed = p1.ssj2Timer > 0 ? 0.30 : 0.22;
+            if (keys['KeyA']) p1.vx = -speed;
+            if (keys['KeyD']) p1.vx = speed;
+            if (keys['KeyW']) p1.vz = -speed;
+            if (keys['KeyS']) p1.vz = speed;
+            if (keys['Space'] && p1.isGrounded) p1.vy = 0.45;
+            if (keys['ShiftLeft'] || keys['KeyQ']) p1.performDash();
+            if (keys['KeyJ']) p1.shootBasic(p2);
+            if (keys['KeyK']) p1.shootSpecial(p2);
+            if (keys['KeyT']) p1.castAmaterasu(p2);
+        }
+
+        function handleP2Input() {
+            p2.vx = 0;
+            p2.vz = 0;
+            const speed = 0.22;
+            const speed = p2.ssj2Timer > 0 ? 0.30 : 0.22;
+            if (keys['ArrowLeft']) p2.vx = -speed;
+            if (keys['ArrowRight']) p2.vx = speed;
+            if (keys['ArrowUp']) p2.vz = -speed;
+            if (keys['ArrowDown']) p2.vz = speed;
+            if ((keys['KeyI'] || keys['Enter']) && p2.isGrounded) p2.vy = 0.45;
+            if (keys['ShiftRight'] || keys['KeyP']) p2.performDash();
+            if ((keys['Semicolon'] || (keys['KeyL'] && p1.type !== 'sasuke' && p1.type !== 'goku') || keys['Numpad1'])) p2.shootBasic(p1);
+            if (keys['KeyO'] || keys['Numpad2']) p2.shootSpecial(p1);
+            if (keys['KeyU'] || keys['Numpad3']) p2.castAmaterasu(p1);
+            if (keys['KeyM'] || keys['Numpad4']) {
+                if (p2.type === 'sasuke') p2.castChidori(p1);
+                else if (p2.type === 'goku') p2.castSpiritBomb(p1);
+            }
+        }
+
+        function updateAI() {
+            const dx = p1.x - p2.x;
+            const dz = p1.z - p2.z;
+            const dist = Math.hypot(dx, dz) || 1;
+
+            p2.vx = 0;
+            p2.vz = 0;
+            if (dist > 11.5) {
+                p2.vx = (dx / dist) * 0.15;
+                p2.vz = (dz / dist) * 0.15;
+            } else if (dist < 5.0) {
+                p2.vx = -(dx / dist) * 0.12;
+                p2.vz = -(dz / dist) * 0.12;
+            } else {
+                p2.vz = Math.sin(frameCount * 0.05) * 0.1;
+            }
+
+            // Né đạn bay tới
+            const danger = projectiles.find(pr => pr.owner === 'p1' && Math.hypot(pr.x - p2.x, pr.z - p2.z) < 3.2);
+            if (danger && Math.random() < 0.16) p2.performDash();
+
+            if (p2.isGrounded && Math.random() < 0.012) p2.vy = 0.42;
+            if (p2.type === 'sasuke' && p2.susanooTimer === 0 && p2.cooldownSpecial === 0 && p2.chakra >= SPECIAL_COST && Math.random() < 0.012) {
+            if (p2.type === 'goku' && p2.ssj2Timer === 0 && p2.cooldownSSJ2 === 0 && p2.chakra >= SSJ2_COST && Math.random() < 0.012) {
+                p2.castSSJ2();
+            } else if (p2.type === 'sasuke' && p2.susanooTimer === 0 && p2.cooldownSpecial === 0 && p2.chakra >= SPECIAL_COST && Math.random() < 0.012) {
+                p2.castSusanoo(p1);
+            } else if (p2.type === 'goku' && p2.cooldownSpiritBomb === 0 && !p2.isChargingSpiritBomb && p2.chakra >= SPIRIT_BOMB_COST && Math.random() < 0.01) {
+                p2.castSpiritBomb(p1);
+            } else if (p2.type === 'sasuke' && p2.cooldownChidori === 0 && p2.chakra >= CHIDORI_COST && dist < 11 && Math.random() < 0.015) {
+                p2.castChidori(p1);
+            } else if (p2.type === 'sasuke' && p2.cooldownAmaterasu === 0 && p2.chakra >= AMATERASU_COST && dist < 18 && Math.random() < 0.015) {
+                p2.castAmaterasu(p1);
+            } else if (p2.cooldownSpecial === 0 && p2.chakra >= SPECIAL_COST && Math.random() < 0.02) {
+                p2.shootSpecial(p1);
+            } else if (p2.cooldownBasic === 0 && Math.random() < 0.04) {
+                p2.shootBasic(p1);
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            frameCount++;
+
+            if (gameStarted && !gameOver) {
+                handleP1Input();
+                if (gameMode === '2P') handleP2Input();
+                else updateAI();
+
+                p1.update(p2);
+                p2.update(p1);
+
+                // Cập nhật đạn & kiểm tra va chạm 3D
+                for (let i = projectiles.length - 1; i >= 0; i--) {
+                    const pr = projectiles[i];
+                    pr.x += pr.vx;
+                    pr.z += pr.vz;
+                    pr.mesh.position.set(pr.x, pr.y, pr.z);
+                    if (pr.isSpecial) {
+                        if (pr.mesh.userData.blades) pr.mesh.userData.blades.rotation.y += 0.55;
+                        if (pr.mesh.userData.bolts) {
+                            pr.mesh.userData.bolts.rotation.x += 0.45;
+                            pr.mesh.userData.bolts.rotation.y += 0.6;
+                        }
+                        if (pr.mesh.userData.hakaiRing) {
+                            pr.mesh.userData.hakaiRing.rotation.z += 0.3;
+                            pr.mesh.userData.hakaiRing.rotation.y += 0.25;
+                        }
+                        if (frameCount % 2 === 0) {
+                            spawnBurst(pr.x, pr.y, pr.z, pr.color, 1);
+                        }
+                    }
+                    pr.life--;
+
+                    const target = pr.owner === 'p1' ? p2 : p1;
+                    const hitDist = Math.hypot(pr.x - target.x, pr.z - target.z);
+                    const hitY = Math.abs(pr.y - (target.y + 1.0)) < 1.25;
+
+                    if (target.invulnTimer === 0 && hitDist < pr.radius + 0.5 && hitY) {
+                        const dmg = target.susanooTimer > 0 ? Math.ceil(pr.damage * 0.6) : pr.damage;
+                        target.hp = Math.max(0, target.hp - dmg);
+                        if (pr.isSpecial) cameraShake = 0.45;
+                        spawnBurst(pr.x, pr.y, pr.z, pr.color, pr.isSpecial ? 22 : 7);
+                        scene.remove(pr.mesh);
+                        projectiles.splice(i, 1);
+                        continue;
+                    }
+
+                    if (pr.life <= 0 || Math.abs(pr.x) > ARENA_X + 3 || Math.abs(pr.z) > ARENA_Z + 3) {
+                        scene.remove(pr.mesh);
+                        projectiles.splice(i, 1);
+                    }
+                }
+
+                // Cập nhật chùm tia Kamehameha (bắn thẳng tới kẻ địch)
+                for (let i = beams.length - 1; i >= 0; i--) {
+                    const b = beams[i];
+                    b.currentLen = Math.min(b.maxLen, b.currentLen + 2.8);
+                    b.beamGroup.scale.set(1, 1, b.currentLen);
+                    b.headGroup.position.z = b.currentLen;
+                    b.headGroup.rotation.z += 0.25;
+                    b.spiral.rotation.z += 0.35;
+                    b.life--;
+                    b.hitTick++;
+
+                    const target = b.owner === 'p1' ? p2 : p1;
+                    const relX = target.x - b.x;
+                    const relZ = target.z - b.z;
+                    const proj = relX * b.dirX + relZ * b.dirZ;
+                    const perpDist = Math.abs(relX * b.dirZ - relZ * b.dirX);
+                    const hitY = Math.abs(b.y - (target.y + 1.0)) < 1.35;
+
+                    if (target.invulnTimer === 0 && proj >= 0 && proj <= b.currentLen + 0.6 && perpDist < 1.1 && hitY) {
+                        if (b.hitTick % 6 === 1) {
+                            const dmg = target.susanooTimer > 0 ? 4 : 7;
+                            target.hp = Math.max(0, target.hp - dmg);
+                            cameraShake = 0.3;
+                            spawnBurst(target.x, target.y + 1.1, target.z, 0x38bdf8, 8);
+                        }
+                    }
+
+                    if (b.life <= 0) {
+                        scene.remove(b.mesh);
+                        beams.splice(i, 1);
+                    }
+                }
+
+                // Cập nhật Quả Cầu Kinh Khí phi xuống kẻ địch
+                for (let i = spiritBombs.length - 1; i >= 0; i--) {
+                    const sb = spiritBombs[i];
+                    sb.x += sb.vx;
+                    sb.y += sb.vy;
+                    sb.z += sb.vz;
+                    sb.mesh.position.set(sb.x, sb.y, sb.z);
+                    sb.mesh.rotation.y += 0.12;
+                    if (frameCount % 2 === 0) {
+                        spawnBurst(sb.x, sb.y, sb.z, 0x38bdf8, 2);
+                    }
+
+                    const target = sb.owner === 'p1' ? p2 : p1;
+                    const distToTarget = Math.hypot(sb.x - target.x, sb.y - (target.y + 1.0), sb.z - target.z);
+                    const hitTarget = target.invulnTimer === 0 && distToTarget < (sb.blastRadius * 0.65);
+                    const hitGround = sb.y <= 1.2;
+
+                    if (hitTarget || hitGround) {
+                        const blastDist = Math.hypot(sb.x - target.x, sb.z - target.z);
+                        if (target.invulnTimer === 0 && blastDist < sb.blastRadius) {
+                            const falloff = blastDist < sb.blastRadius * 0.45
+                                ? 1.0
+                                : Math.max(0.55, 1 - (blastDist / sb.blastRadius) * 0.45);
+                            const dmg = Math.round(sb.damage * falloff);
+                            target.hp = Math.max(0, target.hp - (target.susanooTimer > 0 ? Math.ceil(dmg * 0.6) : dmg));
+
+                            // Đẩy văng đối thủ ra xa khỏi tâm vụ nổ
+                            const pushDist = blastDist || 1;
+                            target.x = Math.max(-ARENA_X, Math.min(ARENA_X, target.x + ((target.x - sb.x) / pushDist) * 3.2));
+                            target.z = Math.max(-ARENA_Z, Math.min(ARENA_Z, target.z + ((target.z - sb.z) / pushDist) * 3.2));
+                        }
+                        cameraShake = 1.2;
+                        playSpiritBombExplosionSound();
+                        const powerScale = 1 + (sb.damage - 25) / 65;
+                        spawnBlueExplosion(sb.x, 0.1, sb.z, powerScale);
+                        scene.remove(sb.mesh);
+                        spiritBombs.splice(i, 1);
+                    }
+                }
+
+                // Cập nhật Lửa Đen Amaterasu trên mặt đất
+                for (let i = blackFlames.length - 1; i >= 0; i--) {
+                    const bf = blackFlames[i];
+                    bf.life--;
+                    bf.tick++;
+                    bf.mesh.rotation.y += 0.06;
+                    bf.mesh.children.forEach((cone, idx) => {
+                        cone.scale.y = 0.8 + Math.sin(frameCount * 0.25 + idx) * 0.35;
+                    });
+                    if (frameCount % 4 === 0) {
+                        spawnBurst(bf.x + (Math.random() - 0.5) * 1.4, 0.7, bf.z + (Math.random() - 0.5) * 1.4, 0x050505, 1);
+                    }
+
+                    const target = bf.owner === 'p1' ? p2 : p1;
+                    if (target.invulnTimer === 0 && Math.hypot(target.x - bf.x, target.z - bf.z) < 1.6 && target.y < 1.2) {
+                        if (target.amaterasuBurnTimer === 0) {
+                            target.amaterasuBurnTimer = 150;
+                        }
+                    }
+
+                    if (bf.life <= 0) {
+                        scene.remove(bf.mesh);
+                        blackFlames.splice(i, 1);
+                    }
+                }
+
+                if (p1.hp <= 0 || p2.hp <= 0) {
+                    gameOver = true;
+                    const overlay = document.getElementById('overlay');
+                    const title = document.getElementById('winTitle');
+                    if (p1.hp <= 0 && p2.hp <= 0) title.textContent = 'HÒA NHAU!';
+                    else if (p1.hp > 0) title.textContent = `${ROSTER[p1.type].label} CHIẾN THẮNG!`;
+                    else title.textContent = `${ROSTER[p2.type].label} CHIẾN THẮNG!`;
+                    overlay.style.display = 'flex';
+                }
+
+                updateHUD();
+            } else if (!gameStarted) {
+                p1.update(p2);
+                p2.update(p1);
+            }
+
+            // Cập nhật hạt & khúc gỗ
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.mesh.position.x += pt.vx;
+                pt.mesh.position.y += pt.vy;
+                pt.mesh.position.z += pt.vz;
+                pt.life--;
+                pt.mesh.material.opacity = pt.life / 24;
+                if (pt.life <= 0) {
+                    scene.remove(pt.mesh);
+                    particles.splice(i, 1);
+                }
+            }
+
+            for (let i = logs.length - 1; i >= 0; i--) {
+                logs[i].life--;
+                if (logs[i].life <= 0) {
+                    scene.remove(logs[i].mesh);
+                    logs.splice(i, 1);
+                }
+            }
+
+            for (let i = afterimages.length - 1; i >= 0; i--) {
+                const af = afterimages[i];
+                af.life--;
+                const ratio = Math.max(0, af.life / af.maxLife);
+                af.mat.opacity = (af.isRing ? 0.9 : 0.65) * ratio;
+                if (af.isRing) {
+                    const s = 1 + (1 - ratio) * 2.2;
+                    af.mesh.scale.setScalar(s);
+                }
+                if (af.life <= 0) {
+                    scene.remove(af.mesh);
+                    afterimages.splice(i, 1);
+                }
+            }
+
+            for (let i = sharinganEffects.length - 1; i >= 0; i--) {
+                const se = sharinganEffects[i];
+                se.life--;
+                se.mesh.rotation.z += 0.08;
+                se.mesh.material.opacity = Math.min(1, se.life / 20);
+                if (se.life <= 0) {
+                    scene.remove(se.mesh);
+                    sharinganEffects.splice(i, 1);
+                }
+            }
+
+            for (let i = blueExplosions.length - 1; i >= 0; i--) {
+                const ex = blueExplosions[i];
+                ex.life--;
+                const t = 1 - ex.life / ex.maxLife;
+                const ease = 1 - Math.pow(1 - t, 3);
+                const s = 0.4 + ease * ex.maxScale;
+
+                ex.core.scale.setScalar(s * 0.65);
+                ex.dome.scale.setScalar(s);
+                ex.outer.scale.setScalar(s * 1.15);
+                ex.pillar.scale.set(0.6 + ease * 1.6, 1 + ease * 0.5, 0.6 + ease * 1.6);
+                ex.wave1.scale.setScalar(s * 1.55);
+                ex.wave2.scale.setScalar(s * 1.35);
+                ex.wave2.rotation.z += 0.12;
+
+                const fade = Math.max(0, ex.life / ex.maxLife);
+                ex.mats.forEach((m, idx) => {
+                    const base = [0.95, 0.72, 0.42, 0.65, 0.9, 0.85][idx];
+                    m.opacity = base * fade;
+                });
+
+                if (ex.life <= 0) {
+                    scene.remove(ex.mesh);
+                    blueExplosions.splice(i, 1);
+                }
+            }
+
+            // Camera 3D tự động theo dõi cả 2 đấu thủ trên map lớn (bao quát cả khi Goku bay lên cao tụ Kinh Khí)
+            const midX = (p1.x + p2.x) / 2;
+            const midZ = (p1.z + p2.z) / 2;
+            const maxY = Math.max(p1.y, p2.y);
+            const sep = Math.hypot(p1.x - p2.x, p1.z - p2.z);
+            const targetCamZ = Math.max(15, Math.min(36, 13 + sep * 0.62 + maxY * 0.9));
+            const targetCamY = Math.max(6.5, 5.5 + sep * 0.22 + maxY * 0.85);
+
+            const shakeX = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
+            const shakeY = cameraShake > 0 ? (Math.random() - 0.5) * cameraShake : 0;
+            cameraShake *= 0.85;
+
+            camera.position.x += (midX * 0.72 - camera.position.x) * 0.08 + shakeX;
+            camera.position.y += (targetCamY - camera.position.y) * 0.08 + shakeY;
+            camera.position.z += (midZ * 0.55 + targetCamZ - camera.position.z) * 0.08;
+            camera.lookAt(midX, 1.4 + maxY * 0.45, midZ);
+
+            renderer.render(scene, camera);
+        }
+
+        renderCharSelect();
+        updateHUD();
+        animate();
+    </script>
+</body>
+
+</html>
