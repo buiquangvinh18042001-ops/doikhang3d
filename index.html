@@ -4425,7 +4425,9 @@ const HEROES = {
   uminh: { name: 'Sasuke', title: 'Thiên Tài Uchiha', el: 'am', color: 0xff2444, hp: 980, spd: 5.7, pow: 1.03, reach: 2.45, asp: .95, desc: 'Thiên tài Uchiha với Chidori, Hào Hỏa Cầu, Amaterasu và Kirin.', st: [4, 3, 3],
     sk: [['Chidori', 20, 5, 2, 9], ['Hào Hỏa Cầu', 25, 7, 4, 13], ['Amaterasu', 30, 10, 2, 11]], ult: 'Kirin' },
   phong: { name: 'Orochimaru', title: 'Tam Nhẫn Huyền Thoại', el: 'phong', color: 0xb84dff, hp: 930, spd: 6.9, pow: .97, reach: 1.7, asp: 1.18, desc: 'Tam Nhẫn huyền thoại với Tiềm Ảnh Xà Thủ, Vạn Xà Trận và Bát Kỳ Đại Xà.', st: [3, 5, 2],
-    sk: [['Tiềm Ảnh Xà Thủ', 20, 5, 3, 11], ['Vạn Xà Trận', 25, 8, 0, 4], ['Thế Thân Bạch Xà', 20, 7, 1, 7]], ult: 'Bát Kỳ Đại Xà' }
+    sk: [['Tiềm Ảnh Xà Thủ', 20, 5, 3, 11], ['Vạn Xà Trận', 25, 8, 0, 4], ['Thế Thân Bạch Xà', 20, 7, 1, 7]], ult: 'Bát Kỳ Đại Xà' },
+  beerus: { name: 'Beerus', title: 'Thần Hủy Diệt', el: 'am', color: 0xa442ff, hp: 1120, spd: 6.4, pow: 1.15, reach: 2.35, asp: 1.1, desc: 'Thần Hủy Diệt Vũ Trụ 7 với Cầu Hủy Diệt, Búng Ngón Tay, Bùng Nổ Thần Khí và Hakai khiến đối thủ tan biến.', st: [5, 4, 4],
+    sk: [['Cầu Hủy Diệt', 20, 5, 4, 14], ['Búng Ngón Tay', 25, 7, 2, 10], ['Bùng Nổ Thần Khí', 30, 9, 0, 6]], ult: 'Hakai (Hủy Diệt)' }
 };
 const HK = Object.keys(HEROES);
 
@@ -4692,6 +4694,34 @@ const LOOKS = {
       cloth: [
         { bone: 'head', a: v3(-.08, 1.74, -.095), b: v3(.08, 1.74, -.095), len: .92, nx: 7, ny: 13, flare: 1.25, color: 0xffffff, map: clothMap('hair', 0x111118, 0), arc: -.02, rough: .45, noBump: true, drag: .95 },
         { bone: 'hips', a: v3(-.15, .98, .1), b: v3(.15, .98, .1), len: .54, nx: 7, ny: 8, flare: 1.35, color: 0xffffff, map: clothMap('plain', 0xd6ceba, 0xb8af9a) }
+      ] }; } },
+  beerus: { bare: S_.box(0, 1.48, 0, 1, .5, 1), scale: 1.03, weapon: 'fist', skin: 0x8e6fa6, eye: 0xffd228, eyeGlow: 1, build() {
+    const B = bodySDF({ m: .94 });
+    // Tai mèo Sphynx nhọn cao + mõm mèo nhỏ + đuôi dài Thần Hủy Diệt
+    const earsSnout = S_.un(.008,
+      S_.mir(strand([.045, 1.80, -.01, .024], [.088, 1.92, -.015, .016], [.118, 2.05, -.02, .004])),
+      S_.ell(0, 1.695, .078, .028, .022, .034)
+    );
+    const tail = strand([0, .96, -.10, .024], [0, .86, -.27, .02], [.08, .92, -.42, .015], [.15, 1.08, -.46, .009]);
+    return { B, jaw: .92, parts: [
+      // Quần thụng tối màu kiểu Ai Cập
+      ['cloth', 0x1b2030, pants(.106, .074, .32), .013],
+      // Cổ áo thần hủy diệt vàng & ngọc lam trên vai/ngực
+      ['cloth', 0xe6b830, S_.int(S_.off(B, .024), S_.sub(S_.ell(0, 1.49, .01, .21, .075, .17), S_.ell(0, 1.56, .03, .085, .08, .12), .005)), .01, ['chest', 'neck']],
+      ['cloth', 0x28b8c8, S_.int(S_.off(B, .026), S_.sub(S_.ell(0, 1.485, .015, .17, .048, .14), S_.ell(0, 1.55, .03, .09, .07, .12), .005)), .009, ['chest', 'neck']],
+      // Đai lưng ngọc lam + viền vàng + vòng tay vàng
+      ['cloth', 0x28b8c8, beltY(B, 1.0, .06, .034), .009, ['hips', 'spine']],
+      ['cloth', 0xe6b830, S_.uni(beltY(B, 1.03, .02, .038), S_.int(alongArm(.78, .92, .048, .042), S_.box(0, 1.2, 0, 1, 1, 1))), .008],
+      // Ủng mũi nhọn tối màu + viền vàng
+      ['leather', 0x181c2a, boots(.35, .06), .01],
+      ['cloth', 0xe6b830, S_.mir(S_.int(S_.cap(.1, .34, 0, .1, .32, 0, .068, .068), S_.box(.1, .33, 0, .1, .02, .1))), .008, ['shR', 'shL']],
+      // Da tím tai mèo, mõm, đuôi, bàn tay
+      ['skin', 0x8e6fa6, earsSnout, .006, HB],
+      ['skin', 0x8e6fa6, tail, .007, ['hips']],
+      ['skin', 0x8e6fa6, 'hand', .006],
+      ['hair', 0x3b224f, brows, .004, HB]],
+      cloth: [
+        { bone: 'hips', a: v3(-.08, .98, .14), b: v3(.08, .98, .14), len: .42, nx: 5, ny: 6, flare: 1.15, color: 0xffffff, map: clothMap('plain', 0x28b8c8, 0xe6b830) }
       ] }; } }
 };
 const eyeTexCache = {};
@@ -5534,6 +5564,12 @@ const SKILLS = {
     f => f.start({ clip: 'throwC', kind: 'skill', dur: .52, hits: [], ev: [[.1, f => SND.play('dark', .7, f.x, 1.5)], [.22, f => { const q = f.dir(), g = new THREE.Group(), mat = MATS.lacquer(0x7e38b8); const L = []; for (let i = 0; i < 36; i++) { const k = new THREE.Mesh(new THREE.SphereGeometry(.055, 8, 6), mat); k.visible = false; g.add(k); L.push(k); } const hd = new THREE.Mesh(new THREE.ConeGeometry(.14, .34, 8), MATS.glow(0xb84dff, 2.5)); hd.rotation.x = PI / 2; g.add(hd); G.proj({ f, x: f.x + q.x, y: 1.15, z: f.z + q.z, vx: q.x * 20, vz: q.z * 20, r: .8, life: .52, mesh: g, keep: 1, abs: 1, h: { dmg: 64, kb: 0, st: 1, stunL: .8, pull: 1, heavy: 1, snd: 'dark' }, up(p) { const h = f.rig.handW.R; hd.position.set(p.x, p.y, p.z); hd.rotation.y = f.ang; const d = Math.hypot(p.x - h.x, p.z - h.z), n = Math.min(36, d / .22 | 0); L.forEach((k, i) => { k.visible = i < n; const u = i / (n || 1); k.position.set(lerp(h.x, p.x, u) + Math.sin(u * 16 + p.life * 32) * .12, lerp(h.y, p.y, u), lerp(h.z, p.z, u)); }); } }); }]] }),
     (f, o) => f.start({ clip: 'spin', kind: 'skill', dur: .72, sp: 1.15, hits: [], ev: [[.28, f => { const x = f.x, z = f.z; SND.play('dark', 1, x); FX.tornado(x, z, 2.2, 4.5, 2.6, 0x9b38ff); let tk = 0, n = 0; G.zone({ f, x, z, r: 2.5, dur: 2.6, up(Z, dt) { tk -= dt; if (tk <= 0) { tk = .32; if (n < 5 && G.area(f, x, z, 2.6, { dmg: 22, kb: 0, up: n === 4 ? 7 : 3, st: .5, stun: .5, proj: 1, yr: 3.5, snd: 'dark', sv: .4 })) n++; } } }); }]] }),
     (f, o) => f.start({ clip: 'kick', kind: 'skill', heavy: 1, pass: 1, dur: .62, tr: [.08, .5], hits: [{ t: .32, r: 2.4, arc: 1.8, dmg: 76, kb: 9, up: 5, st: 1, heavy: 1, stun: .6 }], ev: [[.05, f => { f.inv = .45; f.rig.ghost(0xb84dff, .45); FX.smoke(f.x, 1, f.z, 7, 0xd6ceba, 1.3, 1, .6); SND.play('whoosh', .9, f.x, 1.4); const a = f.to(); f.x += Math.sin(a) * 2.6; f.z += Math.cos(a) * 2.6; const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; } FX.explode(f.x, .8, f.z, 0x9b38ff, 1.8, { sh: .3 }); }]] })
+  ],
+  // BEERUS (beerus): Cầu Hủy Diệt, Búng Ngón Tay, Bùng Nổ Thần Khí
+  beerus: [
+    f => f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: .64, hits: [], ev: [[.06, f => { SND.play('dark', .8, f.x, 1.3); FX.sphere(f.x, 1.25, f.z, 0xa442ff, .6, .24); }], [.28, f => { const q = f.dir(), m = FX.orbMesh(0xa442ff, .54); SND.play('boom', .9, f.x, 1.1); G.shake(.45); G.proj({ f, x: f.x + q.x * 1.1, y: 1.25, z: f.z + q.z * 1.1, vx: q.x * 18, vz: q.z * 18, r: 1.15, life: .95, mesh: m, h: { dmg: 108, kb: 9, up: 5, st: 1.2, heavy: 1, stun: .65, snd: 'boom' }, up(p) { FX.p(p.x, p.y, p.z, rnds(.8), rnds(.8), rnds(.8), { c: [3.2, .8, 5.0], s: .52, s1: .1, l: .25 }); FX.light(p.x, p.y, p.z, 0xa442ff, 80, 10); }, end(p) { FX.explode(p.x, Math.max(.5, p.y), p.z, 0xa442ff, 3.2, { sh: .9 }); } }); }]] }),
+    (f, o) => f.start({ clip: 'punchR', kind: 'skill', heavy: 1, pass: 1, dur: .48, hits: [], ev: [[.05, f => { f.inv = .38; f.rig.ghost(0xa442ff, .4); SND.play('whoosh', 1, f.x, 1.65); }], [.16, f => { const a = f.to(); f.x = o.x - Math.sin(a) * 1.25; f.z = o.z - Math.cos(a) * 1.25; const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; } f.ang = f.to(); f.rig.ghost(0xa442ff, .45); FX.ring(o.x, 1.2, o.z, 0xa442ff, 3.2, .35); FX.bolt(f.rig.handW.R, v3(o.x, o.y + 1.2, o.z), 0xd088ff, .09, .2, .2); POST.ca = .5; SND.play('heavy', 1.2, o.x, 1.2); G.melee(f, { r: 2.6, arc: 2.2, dmg: 96, kb: 16, up: 7, st: 1, heavy: 1, stun: .7 }); }]] }),
+    f => f.start({ clip: 'castUp', kind: 'skill', heavy: 1, armor: 1, dur: .68, hits: [], ev: [[.08, f => SND.play('dark', .9, f.x, 1.1)], [.3, f => { SND.play('boom', 1.25, f.x); SND.play('thunder', .85, f.x); G.shake(.95); FX.sphere(f.x, 1.1, f.z, 0xa442ff, 5.0, .5); FX.ring(f.x, .1, f.z, 0xd088ff, 6.5, .6); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, m = FX.orbMesh(0xa442ff, .28); G.proj({ f, x: f.x + Math.cos(a) * .9, y: 1.3, z: f.z + Math.sin(a) * .9, vx: Math.cos(a) * 14, vz: Math.sin(a) * 14, r: .75, life: .85, mesh: m, h: { dmg: 32, kb: 7, up: 4, st: .8, heavy: 1, stun: .5, snd: 'boom' }, end(p) { FX.explode(p.x, .7, p.z, 0xa442ff, 2.0); } }); } G.area(f, f.x, f.z, 4.6, { dmg: 118, kb: 12, up: 6, st: 1, heavy: 1, gb: 3, stun: .75 }); }]] })
   ]
 };
 Fighter.prototype.heal = function (v) { this.hp = Math.min(this.max, this.hp + v); };
@@ -5873,7 +5909,45 @@ const ULTS = {
   // SASUKE: Kirin
   uminh(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.2, hits: [], ev: [] }); SND.play('thunder', 1.4, f.x, .7); POST.des = .7; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0x4fc8ff, 1.45); for (let i = 0; i < 6; i++) G.later(i * .16, () => FX.bolt(v3(x + rnds(3), 14, z + rnds(3)), v3(x + rnds(2), 9, z + rnds(2)), 0x6fe3ff, .12, .25)); G.later(1.45, () => { for (let k = 0; k < 5; k++) FX.strikeBolt(x + rnds(1.2), z + rnds(1.2), 0x6fe3ff, 2); FX.pillar(x, z, 0x6fe3ff, 2.5, 16, 1.2); FX.explode(x, .8, z, 0x4fc8ff, 4.8, { sh: 2.2, vol: 1.4 }); POST.flash(0x9fdcff, 1.3); POST.rb = 1.3; G.area(f, x, z, 4.8, { dmg: 345, kb: 9, up: 10, st: 2, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); },
   // OROCHIMARU: Bát Kỳ Đại Xà (Yamata no Orochi)
-  phong(f, o) { f.inv = 3.2; f.start({ clip: 'castUp', kind: 'ult', dur: 2.3, hits: [], ev: [] }); SND.play('roar', 1.3, f.x, .85); POST.des = .6; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0xb84dff, 1.5); for (let i = 0; i < 8; i++) G.later(i * .12, () => { const a = i / 8 * TAU; FX.pillar(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2, 0x9b38ff, .7, 8, 1.2); SND.play('dark', .6, x, 1.2); }); G.later(1.45, () => { FX.tornado(x, z, 4.2, 12, 1.5, 0xb84dff); FX.explode(x, 1, z, 0xb84dff, 4.8, { sh: 2, vol: 1.3 }); POST.flash(0xd8a8ff, 1.1); POST.rb = 1.2; G.area(f, x, z, 4.8, { dmg: 340, kb: 9, up: 10, st: 1, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); }
+  phong(f, o) { f.inv = 3.2; f.start({ clip: 'castUp', kind: 'ult', dur: 2.3, hits: [], ev: [] }); SND.play('roar', 1.3, f.x, .85); POST.des = .6; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0xb84dff, 1.5); for (let i = 0; i < 8; i++) G.later(i * .12, () => { const a = i / 8 * TAU; FX.pillar(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2, 0x9b38ff, .7, 8, 1.2); SND.play('dark', .6, x, 1.2); }); G.later(1.45, () => { FX.tornado(x, z, 4.2, 12, 1.5, 0xb84dff); FX.explode(x, 1, z, 0xb84dff, 4.8, { sh: 2, vol: 1.3 }); POST.flash(0xd8a8ff, 1.1); POST.rb = 1.2; G.area(f, x, z, 4.8, { dmg: 340, kb: 9, up: 10, st: 1, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); },
+  // BEERUS: HAKAI (Hủy Diệt) — xóa sổ đối thủ tan biến hoàn toàn
+  beerus(f, o) {
+    f.inv = 3.6; POST.des = .72;
+    const a0 = f.to();
+    f.x = o.x - Math.sin(a0) * 1.9; f.z = o.z - Math.cos(a0) * 1.9;
+    const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; }
+    f.ang = f.to(); f.rig.ghost(0xa442ff, .5);
+    f.start({ clip: 'castF', kind: 'ult', dur: 2.3, hits: [], ev: [] });
+    G.ultCam = (P, L) => {
+      const q = f.ang + .45;
+      P.set(o.x + Math.sin(q) * 4.4, 1.85, o.z + Math.cos(q) * 4.4);
+      L.set(lerp(f.x, o.x, .65), 1.2, lerp(f.z, o.z, .65));
+      return { k: 18, fov: 36 };
+    };
+    o.set_('stun', 1.5); o.kx = o.kz = 0;
+    SND.play('dark', 1.35, o.x, .75); SND.play('power', 1.2, f.x, .9);
+    G.banner('HAKAI', 'Hủy Diệt', 0xa442ff);
+    FX.ring(o.x, 1.0, o.z, 0xa442ff, 3.0, 1.15);
+    for (let i = 0; i < 6; i++) G.later(i * .16, () => {
+      FX.bolt(f.rig.handW.R, v3(o.x + rnds(.5), o.y + rand(.4, 1.8), o.z + rnds(.5)), 0xb84dff, .09, .24, .35);
+      FX.sphere(o.x, o.y + 1.0, o.z, 0x2b0848, 1.6 + i * .15, .3);
+    });
+    G.later(1.15, () => {
+      const ox = o.x, oy = o.y, oz = o.z;
+      POST.flash(0xb84dff, 1.35); POST.ca = .95; POST.rb = 1.4;
+      SND.play('boom', 1.5, ox); SND.play('dark', 1.4, ox); SND.play('gong', 1.0, ox);
+      FX.explode(ox, oy + 1.0, oz, 0xa442ff, 5.2, { sh: 2.6, vol: 1.5 });
+      FX.pillar(ox, oz, 0xa442ff, 2.8, 16, 1.4);
+      for (let i = 0; i < 120; i++) {
+        FX.p(ox + rnds(.55), oy + rand(.1, 1.95), oz + rnds(.55), rnds(1.6), rand(1.4, 4.8), rnds(1.6),
+          { k: 2, c: i % 3 ? [3.6, 1.0, 5.8] : [4.5, 3.5, 5.5], s: rand(.08, .22), s1: .01, l: rand(.7, 1.6), d: .6 });
+      }
+      G.dmg(f, o, { dmg: 480, kb: 0, up: 0, st: 1.5, unb: 1, heavy: 1, ult: 1, stun: 1.2, proj: 1 });
+      o.hide = o.hp <= 0 ? 99 : 1.5;
+      if (o.hp <= 0) G.word('TAN BIẾN!', o, 2);
+      G.later(.75, () => { G.ultCam = null; POST.des = 0; });
+    });
+  }
 };
 
 // ============================================================
