@@ -5513,12 +5513,12 @@ class Fighter {
         const pm = new THREE.MeshPhysicalMaterial({ color: 0x8a38ff, emissive: 0x6218e8, emissiveIntensity: 1.9, transparent: true, opacity: .56, roughness: .1, clearcoat: .9, depthWrite: false, side: THREE.DoubleSide });
         const gm = MATS.glow(0xebd4ff, 4.8);
         const mkArm = s => {
-          const sh = new THREE.Group(); sh.position.set(s * .68, 1.38, .12);
-          const up = new THREE.Mesh(new THREE.CylinderGeometry(.16, .13, .72, 8), pm); up.position.set(0, -.32, 0); sh.add(up);
-          const el = new THREE.Group(); el.position.set(0, -.68, .04); sh.add(el);
-          const fo = new THREE.Mesh(new THREE.CylinderGeometry(.14, .18, .78, 8), pm); fo.position.set(0, -.36, .12); fo.rotation.x = -.32; el.add(fo);
-          const fst = new THREE.Mesh(new THREE.DodecahedronGeometry(.28, 0), pm); fst.position.set(0, -.76, .24); el.add(fst);
-          const knc = new THREE.Mesh(new THREE.BoxGeometry(.34, .16, .34), gm); knc.position.set(0, -.8, .28); el.add(knc);
+          const sh = new THREE.Group(); sh.position.set(s * .96, 1.52, .18);
+          const up = new THREE.Mesh(new THREE.CylinderGeometry(.28, .24, 1.05, 8), pm); up.position.set(0, -.46, 0); sh.add(up);
+          const el = new THREE.Group(); el.position.set(0, -.98, .08); sh.add(el);
+          const fo = new THREE.Mesh(new THREE.CylinderGeometry(.25, .34, 1.15, 8), pm); fo.position.set(0, -.52, .18); fo.rotation.x = -.32; el.add(fo);
+          const fst = new THREE.Mesh(new THREE.DodecahedronGeometry(.48, 0), pm); fst.position.set(0, -1.12, .36); el.add(fst);
+          const knc = new THREE.Mesh(new THREE.BoxGeometry(.58, .28, .54), gm); knc.position.set(0, -1.18, .42); el.add(knc);
           pg.add(sh); return { sh, el };
         };
         const L = mkArm(-1), Rr = mkArm(1);
@@ -5536,8 +5536,8 @@ class Fighter {
         const elbX = u < .24 ? -1.15 : u < .56 ? lerp(-1.15, -.08, smooth(.24, .56, u)) : lerp(-.08, -.75, smooth(.56, 1, u));
         const useR = dual || !leftOnly, useL = dual || leftOnly;
         shR.visible = useR; shL.visible = useL;
-        if (useR) { shR.position.z = .12 + fwdP * .55; shR.rotation.x = rotX; elR.rotation.x = elbX; }
-        if (useL) { shL.position.z = .12 + fwdP * .55; shL.rotation.x = rotX; elL.rotation.x = elbX; }
+        if (useR) { shR.position.z = .18 + fwdP * .68; shR.rotation.x = rotX; elR.rotation.x = elbX; }
+        if (useL) { shL.position.z = .18 + fwdP * .68; shL.rotation.x = rotX; elL.rotation.x = elbX; }
       }
     } else if (R.susanooPunch) { R.susanooPunch.visible = false; }
     if (this.absShield > 0) {
@@ -5805,16 +5805,17 @@ const SKILLS = {
       G.word('LÁ CHẮN TUYỆT ĐỐI (10s)', f, 1);
     }]] }),
     (f, o) => f.start({ clip: 'castUp', kind: 'skill', heavy: 1, armor: 1, dur: .72, hits: [], ev: [[.06, f => SND.play('power', 1.0, f.x, .95)], [.24, f => {
-      SND.play('roar', 1.7, f.x, .78); SND.play('boom', 1.15, f.x); G.shake(1.15); POST.ca = .55;
-      FX.pillar(f.x, f.z, 0x8a38ff, 2.4, 12, .85);
-      FX.ring(f.x, .15, f.z, 0xe8ccff, 7.5, .6);
-      FX.ring(f.x, 1.1, f.z, 0x8a38ff, 6.2, .45);
-      if (f.dist < 8.5 && o.hp > 0) {
+      SND.play('roar', 1.7, f.x, .78); SND.play('boom', 1.25, f.x); G.shake(1.35); POST.ca = .65; POST.flash(0xb84dff, .45);
+      FX.pillar(f.x, f.z, 0x8a38ff, 3.0, 15, .95);
+      FX.sphere(f.x, 1.0, f.z, 0x8a38ff, AR * 1.1, .55);
+      FX.ring(f.x, .15, f.z, 0xe8ccff, AR * 1.95, .75);
+      FX.ring(f.x, 1.2, f.z, 0x8a38ff, AR * 1.65, .65);
+      if (o.hp > 0) {
         if (o.absShield > 0) { G.word('LÁ CHẮN TUYỆT ĐỐI!', o, 1); return; }
         if (o.tryUIDodge(f.x, f.z)) return;
         o.scr = null; o.vx = o.vz = o.kx = o.kz = 0; o.y = 0; o.vy = 0;
         o.set_('stun', 3.0);
-        FX.ring(o.x, 1.2, o.z, 0xebd4ff, 2.6, .45);
+        FX.ring(o.x, 1.2, o.z, 0xebd4ff, 3.0, .5);
         G.word('CHOÁNG 3s!', o, 2);
       }
     }]] })
@@ -6465,7 +6466,7 @@ const G = {
   zone(z) { z.t = 0; this.zones.push(z); },
   word(t, f, k) { UI.word(t, f, k); }, banner(a, b, c) { UI.banner(a, b, c); }, skillName(n, f) { UI.skill(n, f); },
   // --- va chạm ---
-  melee(f, h) { const o = f.opp, d = f.dist, a = Math.abs(angDiff(f.ang, f.to())), yr = (h.yr || 1.7) + (f.susanoo === 'full' ? 11.0 : f.susanoo === 'rib' ? .8 : 0), hr = h.r + (f.susanoo === 'full' ? 5.2 : f.susanoo === 'rib' ? .95 : 0); if (d < hr + .35 && (a < h.arc || d < .8) && Math.abs(o.y - f.y) < yr) { const r = this.dmg(f, o, h); if (r === 1 && !f.A) return r; return r; } return 0; },
+  melee(f, h) { const o = f.opp, d = f.dist, a = Math.abs(angDiff(f.ang, f.to())), yr = (h.yr || 1.7) + (f.susanoo === 'full' ? 11.0 : f.susanoo === 'rib' ? 1.2 : 0), hr = h.r + (f.susanoo === 'full' ? 5.2 : f.susanoo === 'rib' ? 1.55 : 0); if (d < hr + .35 && (a < h.arc || d < .8) && Math.abs(o.y - f.y) < yr) { const r = this.dmg(f, o, h); if (r === 1 && !f.A) return r; return r; } return 0; },
   area(f, x, z, r, h) { const o = f.opp; if (Math.hypot(o.x - x, o.z - z) < r + .3 && o.y < (h.yr ?? 2)) return this.dmg(f, o, { ...h, ox: x, oz: z, proj: h.proj ?? 1 }); return 0; },
   raw(o, d, f, sil) { if (o.hp <= 0 && !this.train) return; o.hp = Math.max(0, o.hp - d); o.hitT = Math.min(o.hitT, .1); if (f) f.stat.dmg += d; if (sil) UI.num(o, d, f ? f.c : 0xffffff); this.ko(o); }, dot(o, d) { if (o.hp > 1) o.hp = Math.max(1, o.hp - d); },
   dmg(f, o, h) { // 1 trúng, 2 đỡ, 0 trượt
