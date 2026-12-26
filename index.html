@@ -4982,13 +4982,18 @@ class Arena {
   props() {
     const k = this.key, add = (geo, mat, x, y, z, ry = 0, s = 1) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = true; m.receiveShadow = true; this.g.add(m); return m; };
     if (k === 'top') {
-      // Vòng khán đài cong lơ lửng bao quanh và xoay quanh đấu trường
+      // Vòng khán đài 360 độ lơ lửng bao quanh và xoay quanh đấu trường
       const outerRing = new THREE.Group();
-      const stand = new THREE.Mesh(new THREE.RingGeometry(AR + 4.4, AR + 7.4, 64, 1, 0, PI * 1.22).rotateX(-PI / 2), MATS.stone(0x526470));
+      const stand = new THREE.Mesh(new THREE.RingGeometry(AR + 4.4, AR + 7.4, 72).rotateX(-PI / 2), MATS.stone(0x526470));
       stand.position.y = 3.1; stand.receiveShadow = true; outerRing.add(stand);
-      const bandM = new THREE.Mesh(new THREE.TorusGeometry(AR + 5.9, 1.35, 10, 64, PI * 1.22).rotateX(PI / 2), MATS.stone(0x2f445e));
+      const bandM = new THREE.Mesh(new THREE.TorusGeometry(AR + 5.9, 1.35, 10, 72).rotateX(PI / 2), MATS.stone(0x2f445e));
       bandM.position.y = 1.9; outerRing.add(bandM);
-      outerRing.rotation.y = -PI * .15; this.g.add(outerRing);
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * TAU, r = AR + 5.9;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 3.2), MATS.stone(i % 2 ? 0xb8a58d : 0x427c7e));
+        b.position.set(Math.cos(a) * r, 3.45, Math.sin(a) * r); b.rotation.y = -a; outerRing.add(b);
+      }
+      this.g.add(outerRing);
       // Khán đài con quay nhỏ lơ lửng bên trái
       const mini = new THREE.Group();
       const mc = new THREE.Mesh(new THREE.ConeGeometry(3.4, 4.2, 24).rotateX(PI), MATS.stone(0x5a6868)); mc.position.y = -2.1; mini.add(mc);
@@ -5001,7 +5006,7 @@ class Arena {
       cap.position.copy(sun.position); this.g.add(cap);
       // Trụ ánh sáng xa trên nền hư vô
       for (const x of [-28, 28]) { const m = add(new THREE.BoxGeometry(5.5, 24, 1.5), MATS.glow(0xdde6ff, 1.15), x, 16, -48); m.castShadow = false; }
-      this.up.push(() => { outerRing.rotation.y = -PI * .15 - this.t * .18; mini.position.y = 4.5 + Math.sin(this.t * .7) * .45; });
+      this.up.push(() => { outerRing.rotation.y = -this.t * .18; mini.position.y = 4.5 + Math.sin(this.t * .7) * .45; });
       return;
     }
     const inst = (geo, mat, list) => { const I = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), q = new QT(), e = new THREE.Euler(); list.forEach((l, i) => { q.setFromEuler(e.set(l[5] || 0, l[3], l[6] || 0)); m.compose(v3(l[0], l[1], l[2]), q, Array.isArray(l[4]) ? v3(...l[4]) : v3(l[4], l[4], l[4])); I.setMatrixAt(i, m); }); I.castShadow = false; I.receiveShadow = true; I.frustumCulled = false; this.g.add(I); return I; }; const R = seeded(k.length * 91);
