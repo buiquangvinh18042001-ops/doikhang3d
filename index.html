@@ -5328,13 +5328,14 @@ class Fighter {
         const sm = new THREE.MeshPhysicalMaterial({ color: 0x7b2cff, emissive: 0x5b14d6, emissiveIntensity: 1.5, transparent: true, opacity: .48, roughness: .15, depthWrite: false, side: THREE.DoubleSide });
         const arm = new THREE.MeshPhysicalMaterial({ color: 0x9b4dff, emissive: 0x6c1ee8, emissiveIntensity: 1.7, transparent: true, opacity: .62, roughness: .12, depthWrite: false, side: THREE.DoubleSide });
         const gm = MATS.glow(0xd8a8ff, 3.6);
-        const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
-        // Hai chân & ủng giáp võ sĩ đạo khổng lồ (full thân từ chân lên đầu)
+        const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); par.add(m); return m; };
+        // Hai chân & ủng giáp võ sĩ đạo khổng lồ có khớp hông (xoay khi đi/chạy)
+        const legs = [], arms = [];
         for (const s of [-1, 1]) {
-          add(new THREE.CylinderGeometry(.38, .3, 2.0, 8), sm, s * .56, 1.0, 0);
-          add(new THREE.BoxGeometry(.55, .36, .85), arm, s * .56, .18, .12);
-          // Giáp hông võ sĩ đạo (kusazuri)
-          add(new THREE.BoxGeometry(.85, 1.05, .95), arm, s * .65, 2.25, 0, 0, 0, -s * .14);
+          const lg = new THREE.Group(); lg.position.set(s * .56, 2.1, 0); g.add(lg); legs.push(lg);
+          add(new THREE.CylinderGeometry(.38, .3, 2.0, 8), sm, 0, -1.1, 0, 0, 0, 0, lg);
+          add(new THREE.BoxGeometry(.55, .36, .85), arm, 0, -1.92, .12, 0, 0, 0, lg);
+          add(new THREE.BoxGeometry(.85, 1.05, .95), arm, s * .09, .15, 0, 0, 0, -s * .14, lg);
         }
         // Thắt lưng & thân giáp ngực khổng lồ
         add(new THREE.CylinderGeometry(.82, .72, .45, 8), gm, 0, 2.65, 0);
@@ -5348,11 +5349,12 @@ class Fighter {
         add(new THREE.OctahedronGeometry(.22, 0), MATS.glow(0xe8ccff, 5), 0, 5.22, .56);
         add(new THREE.BoxGeometry(.22, .09, .12), MATS.glow(0xffe880, 6), -.22, 5.02, .56, 0, 0, -.15);
         add(new THREE.BoxGeometry(.22, .09, .12), MATS.glow(0xffe880, 6), .22, 5.02, .56, 0, 0, .15);
-        // Cầu vai, cánh tay, đôi cánh khổng lồ & song kiếm Susanoo 2 tay
+        // Cầu vai, cánh tay có khớp vai (vung tay khi đi/chạy/đánh), đôi cánh & song kiếm Susanoo 2 tay
         for (const s of [-1, 1]) {
-          add(new THREE.BoxGeometry(1.05, .95, 1.25), arm, s * 1.78, 4.05, 0, 0, 0, -s * .22);
-          add(new THREE.CylinderGeometry(.32, .26, 2.2, 8), sm, s * 2.0, 2.9, .35, -.38, 0, s * .18);
-          add(new THREE.BoxGeometry(.16, 5.0, .46), gm, s * 2.25, 3.6, 1.95, .95, 0, -s * .18);
+          const ag = new THREE.Group(); ag.position.set(s * 1.78, 4.05, 0); g.add(ag); arms.push(ag);
+          add(new THREE.BoxGeometry(1.05, .95, 1.25), arm, 0, 0, 0, 0, 0, -s * .22, ag);
+          add(new THREE.CylinderGeometry(.32, .26, 2.2, 8), sm, s * .22, -1.15, .35, -.38, 0, s * .18, ag);
+          add(new THREE.BoxGeometry(.16, 5.0, .46), gm, s * .47, -.45, 1.95, .95, 0, -s * .18, ag);
           const w = new THREE.Group(); w.position.set(s * .7, 3.9, -.75);
           for (let i = 0; i < 5; i++) {
             const b = new THREE.Mesh(new THREE.BoxGeometry(3.1 - i * .35, .32, .09), i % 2 ? arm : gm);
@@ -5360,6 +5362,7 @@ class Fighter {
           }
           g.add(w);
         }
+        g.userData = { legs, arms };
         this.rig.susanooM = g; g.scale.setScalar(2.0); g.position.set(0, -9.15, 0); this.rig.root.add(g);
       }
       this.rig.susanooM.visible = true;
@@ -5410,7 +5413,16 @@ class Fighter {
       if (S === 'atk' && this.A) { sampleClip(this.st0, this.A.clip, Math.min(this.at, clipLen(this.A.clip)), this.from, T, this.wt); direct = this.at < clipLen(this.A.clip); k = 16; } else if (S === 'dash') { lerpPose(mkPose(st, COMMON.dash), st, 0, T); k = 26; } else if (S === 'block') { lerpPose(mkPose(st, COMMON.block), st, 0, T); k = 24; } else if (S === 'charge' || S === 'cineA') { lerpPose(mkPose(st, COMMON.charge), st, 0, T); T.h[1] += rnds(.008); T.c[0] += rnds(.02); } else if (S === 'hit') { lerpPose(mkPose(st, COMMON[this.pose || 'hitH']), st, 0, T); k = 24; } else if (S === 'stun') { lerpPose(mkPose(st, COMMON.stun), st, 0, T); T.hd[2] += Math.sin(this.rig.time * 6) * .15; T.c[2] = Math.sin(this.rig.time * 5) * .08; } else if (S === 'air') { lerpPose(mkPose(st, COMMON.air), st, 0, T); T.hr[0] -= clamp(-this.vy * .03, -.2, .35); k = 15; } else if (S === 'down') { lerpPose(mkPose(st, COMMON.down), st, 0, T); k = 17; } else if (S === 'getup') { lerpPose(mkPose(st, COMMON.getup), st, 0, T); k = 11; } else if (S === 'win') { lerpPose(mkPose(st, COMMON.win), st, 0, T); k = 6; } else if (S === 'kneel') { lerpPose(mkPose(st, COMMON.kneel), st, 0, T); k = 6; } else if (S === 'pose') { sampleClip(this.st0, this.pclip, this.pt, this.from, T, this.wt); direct = true; } else if (S === 'frozen') { lerpPose(this.fz, this.fz, 0, T); direct = true; } else if (!this.grounded) { lerpPose(mkPose(st, this.vy > 0 ? COMMON.jump : COMMON.fall), st, 0, T); k = 12; } else if (this.spd > .6) { if (this.key === 'viem' && this.awk > 0) { lerpPose(mkPose(st, { h: [0, -.04, .05], hr: [.14, 0, 0], c: [-.06, 0, 0], hd: [-.04, 0, 0], r: [-.3, -.42, .02], l: [.3, -.42, .02], rf: [-.13, .1, -.22, .35, 0], lf: [.15, .04, -.06, .15, 0], two: 0 }), st, 0, T); k = 14; } else { const a = clamp(this.spd / 6, .45, 1.1); this.ph += dt * this.spd / (1.95 * a) / this.rig.scale; runPose(st, this.ph, a, T); k = 20; const s = Math.floor(this.ph * 2 + .1); if (s !== this.stepS) { this.stepS = s; SND.play('step', .32, this.x, 1, .05); if (Math.random() < .6) FX.dust(this.x, this.z, 1); } } } else { lerpPose(st, st, 0, T); T.h[1] += br * 1.4; T.c[0] += br * 1.5; T.r[1] += br; T.l[1] += br; }
       if (direct) lerpPose(T, T, 0, this.cur); else lerpPose(this.cur, T, 1 - Math.exp(-k * dt), this.cur);
     }
-    const R = this.rig, hoverY = (this.key === 'viem' && this.awk > 0 && !['down', 'air', 'frozen'].includes(S)) ? (.36 + Math.sin(R.time * 3.4) * .07) : (this.key === 'uminh' && this.susanoo && !['down', 'frozen'].includes(S)) ? 9.15 : 0; R.root.position.set(this.x, this.y + hoverY, this.z); R.root.rotation.y = this.ang; R.apply(this.cur, dt); _a.copy(G.arena.windNow).multiplyScalar(.9); if (this.awk > 0 || S === 'charge') _a.y = 0; R.sim(dt, _a); R.root.visible = this.hide <= 0; R.cloth.forEach(c => c.mesh.visible = this.hide <= 0); if (this.hide > 0) this.hide -= dt; const g = R.uGlow.value; g.copy(G.arena.rim); const ad = (c, i) => { const o = _col.set(c); g.r += o.r * i; g.g += o.g * i; g.b += o.b * i; }; if (this.flash > 0) ad(0xffffff, this.flash * 4.5); if (this.awk > 0) ad(this.key === 'viem' ? 0xe8f6ff : this.c, (this.key === 'viem' ? 1.45 : .8) + .4 * Math.sin(R.time * 10)); else if (this.key === 'viem') { if (this.uiSign) ad(0x8fdcff, .95 + .3 * Math.sin(R.time * 10)); else if (this.ssb) ad(0x18a8ff, .85 + .25 * Math.sin(R.time * 9)); else if (this.ssg) ad(0xff2a1f, .75 + .25 * Math.sin(R.time * 8)); else if (this.ssj3) ad(0xffc828, .65 + .2 * Math.sin(R.time * 8)); else if (this.ssj2) ad(0xffc828, .45 + .2 * Math.sin(R.time * 8)); } if (this.frz) ad(0x7fd0ff, 1.9); if (this.armT > 0) ad(0xffb040, 1.1); if (this.counter > 0) ad(0x8fdcff, 1.6); if (S === 'charge') ad(this.c, .7); if (this.burn > 0) ad(0xff5a10, .5); if (this.inf) ad(EL[this.inf.el].c, .35); R.glows.forEach(m => m.emissiveIntensity = m.userData.base * (this.awk > 0 ? 2.4 : 1) * (1 + .15 * Math.sin(R.time * 3))); if (!R.look.eyeGlow) R.eyes.forEach(e => e.material.emissiveIntensity = this.awk > 0 ? 3 : .12); if (this.wt !== 'fist' && (this.awk > 0 || (this.A && this.A.kind !== 'light')) && Math.random() < dt * 40) { const p = R.baseW[0].clone().lerp(R.tipW[0], Math.random()); FX.p(p.x, p.y, p.z, rnds(.4), rand(1), rnds(.4), { c: hdr(this.c, 2.2), s: .12, l: .4 }); }
+    const R = this.rig, hoverY = (this.key === 'viem' && this.awk > 0 && !['down', 'air', 'frozen'].includes(S)) ? (.36 + Math.sin(R.time * 3.4) * .07) : (this.key === 'uminh' && this.susanoo && !['down', 'frozen'].includes(S)) ? 9.15 : 0; R.root.position.set(this.x, this.y + hoverY, this.z); R.root.rotation.y = this.ang; R.apply(this.cur, dt);
+    if (this.key === 'uminh' && this.susanoo && R.susanooM && R.susanooM.userData.legs) {
+      const { legs, arms } = R.susanooM.userData, mv = this.spd > .6 && this.grounded && S === 'free';
+      const sw = mv ? Math.sin(this.ph * TAU) * .52 : 0, atk = S === 'atk' ? Math.sin(Math.min(1, this.at * 3.5) * PI) * -.85 : 0;
+      legs[0].rotation.x = damp(legs[0].rotation.x, sw, 14, dt); legs[1].rotation.x = damp(legs[1].rotation.x, -sw, 14, dt);
+      arms[0].rotation.x = damp(arms[0].rotation.x, atk || (-sw * .75 + Math.sin(R.time * 2) * .04), 14, dt);
+      arms[1].rotation.x = damp(arms[1].rotation.x, (atk * .6) || (sw * .75 - Math.sin(R.time * 2) * .04), 14, dt);
+      R.susanooM.position.y = -9.15 + (mv ? Math.abs(Math.sin(this.ph * TAU)) * .22 : Math.sin(R.time * 2.1) * .06);
+      R.susanooM.rotation.x = damp(R.susanooM.rotation.x, mv ? .08 : 0, 10, dt);
+    } _a.copy(G.arena.windNow).multiplyScalar(.9); if (this.awk > 0 || S === 'charge') _a.y = 0; R.sim(dt, _a); R.root.visible = this.hide <= 0; R.cloth.forEach(c => c.mesh.visible = this.hide <= 0); if (this.hide > 0) this.hide -= dt; const g = R.uGlow.value; g.copy(G.arena.rim); const ad = (c, i) => { const o = _col.set(c); g.r += o.r * i; g.g += o.g * i; g.b += o.b * i; }; if (this.flash > 0) ad(0xffffff, this.flash * 4.5); if (this.awk > 0) ad(this.key === 'viem' ? 0xe8f6ff : this.c, (this.key === 'viem' ? 1.45 : .8) + .4 * Math.sin(R.time * 10)); else if (this.key === 'viem') { if (this.uiSign) ad(0x8fdcff, .95 + .3 * Math.sin(R.time * 10)); else if (this.ssb) ad(0x18a8ff, .85 + .25 * Math.sin(R.time * 9)); else if (this.ssg) ad(0xff2a1f, .75 + .25 * Math.sin(R.time * 8)); else if (this.ssj3) ad(0xffc828, .65 + .2 * Math.sin(R.time * 8)); else if (this.ssj2) ad(0xffc828, .45 + .2 * Math.sin(R.time * 8)); } if (this.frz) ad(0x7fd0ff, 1.9); if (this.armT > 0) ad(0xffb040, 1.1); if (this.counter > 0) ad(0x8fdcff, 1.6); if (S === 'charge') ad(this.c, .7); if (this.burn > 0) ad(0xff5a10, .5); if (this.inf) ad(EL[this.inf.el].c, .35); R.glows.forEach(m => m.emissiveIntensity = m.userData.base * (this.awk > 0 ? 2.4 : 1) * (1 + .15 * Math.sin(R.time * 3))); if (!R.look.eyeGlow) R.eyes.forEach(e => e.material.emissiveIntensity = this.awk > 0 ? 3 : .12); if (this.wt !== 'fist' && (this.awk > 0 || (this.A && this.A.kind !== 'light')) && Math.random() < dt * 40) { const p = R.baseW[0].clone().lerp(R.tipW[0], Math.random()); FX.p(p.x, p.y, p.z, rnds(.4), rand(1), rnds(.4), { c: hdr(this.c, 2.2), s: .12, l: .4 }); }
   }
 }
 const _col = new COL();
