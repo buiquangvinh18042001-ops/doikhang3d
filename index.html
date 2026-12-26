@@ -4422,8 +4422,8 @@ const HEROES = {
     sk: [['Ma Quán Quang Sát Pháo', 20, 5, 4, 13], ['Hộ Thể Ba-ri-e', 20, 9, 0, 3], ['Ma Thiểm', 25, 7, 3, 12]], ult: 'Lựu Đạn Địa Ngục' },
   thach: { name: 'Naruto', title: 'Nhẫn Giả Làng Lá', el: 'tho', color: 0xff7a1a, hp: 1200, spd: 4.9, pow: 1.12, reach: 1.9, asp: .88, desc: 'Nhẫn giả Làng Lá với Rasengan, Ảnh Phân Thân và Chakra Cửu Vĩ.', st: [5, 2, 5],
     sk: [['Rasengan', 20, 5, 1, 5], ['Ảnh Phân Thân', 25, 7, 2, 9], ['Chakra Cửu Vĩ', 30, 13, 0, 9]], ult: 'Phong Độn: Rasenshuriken' },
-  uminh: { name: 'Sasuke', title: 'Thiên Tài Uchiha', el: 'am', color: 0xff2444, hp: 980, spd: 5.7, pow: 1.03, reach: 2.45, asp: .95, desc: 'Thiên tài Uchiha với Chidori, Hào Hỏa Cầu, Amaterasu và Kirin.', st: [4, 3, 3],
-    sk: [['Chidori', 20, 5, 2, 9], ['Hào Hỏa Cầu', 25, 7, 4, 13], ['Amaterasu', 30, 10, 2, 11]], ult: 'Kirin' },
+  uminh: { name: 'Sasuke', title: 'Thiên Tài Uchiha', el: 'am', color: 0xff2444, hp: 980, spd: 5.7, pow: 1.03, reach: 2.45, asp: .95, desc: 'Thiên tài Uchiha với Chidori, Hào Hỏa Cầu, Amaterasu và tuyệt kỹ hóa Susanoo Toàn Chân Thể.', st: [4, 3, 3],
+    sk: [['Chidori', 20, 5, 2, 9], ['Hào Hỏa Cầu', 25, 7, 4, 13], ['Amaterasu', 30, 10, 2, 11]], ult: 'Susanoo Toàn Chân Thể' },
   phong: { name: 'Orochimaru', title: 'Tam Nhẫn Huyền Thoại', el: 'phong', color: 0xb84dff, hp: 930, spd: 6.9, pow: .97, reach: 1.7, asp: 1.18, desc: 'Tam Nhẫn huyền thoại với Tiềm Ảnh Xà Thủ, Vạn Xà Trận và Bát Kỳ Đại Xà.', st: [3, 5, 2],
     sk: [['Tiềm Ảnh Xà Thủ', 20, 5, 3, 11], ['Vạn Xà Trận', 25, 8, 0, 4], ['Thế Thân Bạch Xà', 20, 7, 1, 7]], ult: 'Bát Kỳ Đại Xà' },
   beerus: { name: 'Beerus', title: 'Thần Hủy Diệt', el: 'am', color: 0xa442ff, hp: 1120, spd: 6.4, pow: 1.15, reach: 2.35, asp: 1.1, desc: 'Thần Hủy Diệt Vũ Trụ 7 với Cầu Hủy Diệt, Búng Ngón Tay, Bùng Nổ Thần Khí và Hakai khiến đối thủ tan biến.', st: [5, 4, 4],
@@ -5325,32 +5325,41 @@ class Fighter {
     if (on) {
       if (!this.rig.susanooM) {
         const g = new THREE.Group();
-        const sm = new THREE.MeshPhysicalMaterial({ color: 0x7b2cff, emissive: 0x5b14d6, emissiveIntensity: 1.5, transparent: true, opacity: .44, roughness: .15, depthWrite: false, side: THREE.DoubleSide });
-        const gm = MATS.glow(0xc07dff, 3.2);
+        const sm = new THREE.MeshPhysicalMaterial({ color: 0x7b2cff, emissive: 0x5b14d6, emissiveIntensity: 1.5, transparent: true, opacity: .48, roughness: .15, depthWrite: false, side: THREE.DoubleSide });
+        const arm = new THREE.MeshPhysicalMaterial({ color: 0x9b4dff, emissive: 0x6c1ee8, emissiveIntensity: 1.7, transparent: true, opacity: .62, roughness: .12, depthWrite: false, side: THREE.DoubleSide });
+        const gm = MATS.glow(0xd8a8ff, 3.6);
         const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
-        // Thân giáp võ sĩ đạo khổng lồ
-        add(new THREE.CylinderGeometry(1.15, .75, 2.2, 8), sm, 0, 2.2, 0);
-        add(new THREE.BoxGeometry(2.6, 1.3, 1.3), sm, 0, 3.1, 0);
-        // Đầu đội mũ giáp Tengu & sừng Susanoo + mắt phát sáng
-        add(new THREE.OctahedronGeometry(.62, 1), sm, 0, 4.35, 0);
-        add(new THREE.ConeGeometry(.24, 1.3, 5), gm, -.42, 5.05, .15, .2, 0, .45);
-        add(new THREE.ConeGeometry(.24, 1.3, 5), gm, .42, 5.05, .15, .2, 0, -.45);
-        add(new THREE.BoxGeometry(.2, .08, .12), MATS.glow(0xffe880, 6), -.22, 4.4, .52, 0, 0, -.15);
-        add(new THREE.BoxGeometry(.2, .08, .12), MATS.glow(0xffe880, 6), .22, 4.4, .52, 0, 0, .15);
-        // Cầu vai & hai cánh tay khổng lồ + kiếm Susanoo
+        // Hai chân & ủng giáp võ sĩ đạo khổng lồ (full thân từ chân lên đầu)
         for (const s of [-1, 1]) {
-          add(new THREE.BoxGeometry(.9, .85, 1.1), sm, s * 1.65, 3.45, 0, 0, 0, -s * .25);
-          add(new THREE.CylinderGeometry(.32, .26, 2.1, 8), sm, s * 1.85, 2.35, .35, -.35, 0, s * .15);
-          // Đôi cánh khổng lồ sau lưng
-          const w = new THREE.Group(); w.position.set(s * .65, 3.3, -.75);
-          for (let i = 0; i < 4; i++) {
-            const b = new THREE.Mesh(new THREE.BoxGeometry(2.6 - i * .35, .28, .08), i % 2 ? sm : gm);
-            b.position.set(s * (1.3 - i * .15), .9 - i * .55, -i * .08); b.rotation.set(.15, -s * .25, s * (.45 - i * .22)); w.add(b);
+          add(new THREE.CylinderGeometry(.38, .3, 2.0, 8), sm, s * .56, 1.0, 0);
+          add(new THREE.BoxGeometry(.55, .36, .85), arm, s * .56, .18, .12);
+          // Giáp hông võ sĩ đạo (kusazuri)
+          add(new THREE.BoxGeometry(.85, 1.05, .95), arm, s * .65, 2.25, 0, 0, 0, -s * .14);
+        }
+        // Thắt lưng & thân giáp ngực khổng lồ
+        add(new THREE.CylinderGeometry(.82, .72, .45, 8), gm, 0, 2.65, 0);
+        add(new THREE.CylinderGeometry(1.25, .82, 1.65, 8), sm, 0, 3.55, 0);
+        add(new THREE.BoxGeometry(2.65, 1.25, 1.35), arm, 0, 3.85, 0);
+        // Đầu mũ giáp Tengu, sừng, mắt vàng sáng & viên ngọc trán
+        add(new THREE.OctahedronGeometry(.66, 1), sm, 0, 4.95, 0);
+        add(new THREE.ConeGeometry(.14, .48, 5), arm, 0, 4.88, .66, PI / 2, 0, 0);
+        add(new THREE.ConeGeometry(.24, 1.35, 5), gm, -.44, 5.65, .15, .2, 0, .45);
+        add(new THREE.ConeGeometry(.24, 1.35, 5), gm, .44, 5.65, .15, .2, 0, -.45);
+        add(new THREE.OctahedronGeometry(.22, 0), MATS.glow(0xe8ccff, 5), 0, 5.22, .56);
+        add(new THREE.BoxGeometry(.22, .09, .12), MATS.glow(0xffe880, 6), -.22, 5.02, .56, 0, 0, -.15);
+        add(new THREE.BoxGeometry(.22, .09, .12), MATS.glow(0xffe880, 6), .22, 5.02, .56, 0, 0, .15);
+        // Cầu vai, cánh tay, đôi cánh khổng lồ & song kiếm Susanoo 2 tay
+        for (const s of [-1, 1]) {
+          add(new THREE.BoxGeometry(1.05, .95, 1.25), arm, s * 1.78, 4.05, 0, 0, 0, -s * .22);
+          add(new THREE.CylinderGeometry(.32, .26, 2.2, 8), sm, s * 2.0, 2.9, .35, -.38, 0, s * .18);
+          add(new THREE.BoxGeometry(.16, 5.0, .46), gm, s * 2.25, 3.6, 1.95, .95, 0, -s * .18);
+          const w = new THREE.Group(); w.position.set(s * .7, 3.9, -.75);
+          for (let i = 0; i < 5; i++) {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(3.1 - i * .35, .32, .09), i % 2 ? arm : gm);
+            b.position.set(s * (1.5 - i * .15), 1.15 - i * .58, -i * .08); b.rotation.set(.15, -s * .25, s * (.48 - i * .22)); w.add(b);
           }
           g.add(w);
         }
-        // Thanh đại đao Susanoo khổng lồ ở tay phải
-        add(new THREE.BoxGeometry(.16, 4.6, .48), gm, -2.0, 3.4, 1.9, .95, 0, .15);
         this.rig.susanooM = g; this.rig.root.add(g);
       }
       this.rig.susanooM.visible = true;
@@ -5928,7 +5937,50 @@ const ULTS = {
   // NARUTO: Phong Độn - Rasenshuriken
   thach(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.1, sp: .7, hits: [], ev: [] }); SND.play('wind', 1.3, f.x, .9); const x = o.x, z = o.z; const g = new THREE.Group(); g.add(FX.orbMesh(0x5ce1ff, .45)); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .08, 8, 24), MATS.glow(0x8fdcff, 3)); ring.rotation.x = PI / 2; g.add(ring); FX.telegraph(x, z, 4.4, 0x5ce1ff, 1.8); FX.push(g, 1.75, (e, u) => { g.rotation.y += .45; if (u < .45) g.position.set(f.x, 2.4, f.z); else { const k = (u - .45) / .55; g.position.set(lerp(f.x, x, k), lerp(2.4, 1.1, k), lerp(f.z, z, k)); } }).end = () => { FX.tornado(x, z, 4.2, 12, 1.5, 0x5ce1ff); FX.explode(x, 1, z, 0x5ce1ff, 4.8, { sh: 2, vol: 1.4 }); POST.flash(0x9fe4ff, 1); POST.rb = 1.2; SND.play('boom', 1.3, x); G.area(f, x, z, 4.8, { dmg: 345, kb: 9, up: 11, st: 1, unb: .5, heavy: 1, ult: 1, yr: 9, stun: 1 }); }; },
   // SASUKE: Kirin
-  uminh(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.2, hits: [], ev: [] }); SND.play('thunder', 1.4, f.x, .7); POST.des = .7; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0x4fc8ff, 1.45); for (let i = 0; i < 6; i++) G.later(i * .16, () => FX.bolt(v3(x + rnds(3), 14, z + rnds(3)), v3(x + rnds(2), 9, z + rnds(2)), 0x6fe3ff, .12, .25)); G.later(1.45, () => { for (let k = 0; k < 5; k++) FX.strikeBolt(x + rnds(1.2), z + rnds(1.2), 0x6fe3ff, 2); FX.pillar(x, z, 0x6fe3ff, 2.5, 16, 1.2); FX.explode(x, .8, z, 0x4fc8ff, 4.8, { sh: 2.2, vol: 1.4 }); POST.flash(0x9fdcff, 1.3); POST.rb = 1.3; G.area(f, x, z, 4.8, { dmg: 345, kb: 9, up: 10, st: 2, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); },
+  uminh(f, o) {
+    f.inv = 4.2; POST.des = .68;
+    f.setSusanoo(true); f.awk = Math.max(f.awk, 25); f.armT = Math.max(f.armT, 25); f.awkU = true;
+    const a0 = f.to(); f.ang = a0;
+    f.start({ clip: 'castUp', kind: 'ult', dur: 3.1, hits: [], ev: [] });
+    SND.play('power', 1.4, f.x, .85); SND.play('thunder', 1.15, f.x); SND.play('roar', 1.2, f.x, .85);
+    FX.pillar(f.x, f.z, 0x8a38ff, 3.0, 18, 1.8); FX.ring(f.x, .1, f.z, 0xb84dff, 10, 1.0);
+    G.banner('SUSANOO TOÀN CHÂN THỂ', 'Sasuke · Song Kiếm Chữ Thập', 0x8a38ff);
+    let t = 0, ph = 0;
+    G.ultCam = (P, L) => {
+      if (t < 1.3) {
+        const q = f.ang + lerp(-.4, .35, t / 1.3);
+        P.set(f.x + Math.sin(q) * 5.8, f.y + 4.4, f.z + Math.cos(q) * 5.8);
+        L.set(f.x, f.y + 4.5, f.z);
+      } else {
+        const q = f.ang + .65;
+        P.set(o.x + Math.sin(q) * 9.5, 4.6, o.z + Math.cos(q) * 9.5);
+        L.set(lerp(f.x, o.x, .5), 2.5, lerp(f.z, o.z, .5));
+      }
+      return { k: 16, fov: 44 };
+    };
+    f.scr = dt => {
+      t += dt;
+      if (t >= 1.1 && t < 2.2) {
+        const u = (t - 1.1) / 1.1;
+        f.y = Math.sin(u * PI) * 4.5;
+        f.x = lerp(f.x, o.x - Math.sin(a0) * 2.6, dt * 3.5);
+        f.z = lerp(f.z, o.z - Math.cos(a0) * 2.6, dt * 3.5);
+        f.ang = f.to();
+      }
+      if (t >= 2.05 && ph === 0) {
+        ph = 1; f.y = 0; f.vy = 0;
+        const ox = o.x, oy = o.y + 1.4, oz = o.z;
+        const r = 6.5, s = Math.cos(f.ang), c = Math.sin(f.ang);
+        FX.bolt(v3(ox - s * r, oy + r * .75, oz + c * r), v3(ox + s * r, oy - r * .75, oz - c * r), 0xe8ccff, .24, .55, .05);
+        FX.bolt(v3(ox + s * r, oy + r * .75, oz - c * r), v3(ox - s * r, oy - r * .75, oz + c * r), 0xd088ff, .24, .55, .05);
+        FX.explode(ox, oy, oz, 0x8a38ff, 5.4, { sh: 2.5, vol: 1.5 });
+        POST.flash(0xd8a8ff, 1.3); POST.rb = 1.4; POST.ca = .85;
+        SND.play('boom', 1.5, ox); SND.play('thunder', 1.2, ox);
+        G.area(f, ox, oz, 5.8, { dmg: 380, kb: 12, up: 10, st: 1.5, unb: .8, heavy: 1, ult: 1, yr: 12, stun: 1.1 });
+      }
+      if (t >= 3.0) { f.scr = null; f.y = 0; f.vy = 0; G.ultCam = null; POST.des = 0; }
+    };
+  },
   // OROCHIMARU: Bát Kỳ Đại Xà (Yamata no Orochi)
   phong(f, o) { f.inv = 3.2; f.start({ clip: 'castUp', kind: 'ult', dur: 2.3, hits: [], ev: [] }); SND.play('roar', 1.3, f.x, .85); POST.des = .6; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0xb84dff, 1.5); for (let i = 0; i < 8; i++) G.later(i * .12, () => { const a = i / 8 * TAU; FX.pillar(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2, 0x9b38ff, .7, 8, 1.2); SND.play('dark', .6, x, 1.2); }); G.later(1.45, () => { FX.tornado(x, z, 4.2, 12, 1.5, 0xb84dff); FX.explode(x, 1, z, 0xb84dff, 4.8, { sh: 2, vol: 1.3 }); POST.flash(0xd8a8ff, 1.1); POST.rb = 1.2; G.area(f, x, z, 4.8, { dmg: 340, kb: 9, up: 10, st: 1, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); },
   // BEERUS: HAKAI (Hủy Diệt) — cận cảnh bùng sáng trước ngực, tan biến chậm rãi & bay màu hết máu
