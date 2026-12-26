@@ -5261,7 +5261,18 @@ class Fighter {
     const back = this.inp && this.inp.fwd > .5; if (back) this.start({ clip: this.wt === 'fist' ? 'slam' : 'overhead', kind: 'heavy', dur: .62, sp: .88, mv: [.08, .28, 7], tr: [.13, .34], hits: [{ t: this.wt === 'fist' ? .31 : .25, r: this.H.reach + .6, arc: 1, dmg: 74, kb: 8, heavy: 1, gb: 2.6, stun: .6, up: 3.5 }], ev: [[.12, f => SND.play('bigwhoosh', .9, f.x)], [.27, f => { const q = f.dir(), X = f.x + q.x * 1.7, Z = f.z + q.z * 1.7; FX.decal(X, Z, f.c, 1.1, 4); FX.debris(X, .1, Z, 9, 4, 0x6b6460, .1); FX.dust(X, Z, 5); G.shake(.35); SND.play('rock', .4, X); }]] });
     else this.start({ clip: this.wt === 'fist' ? 'rising' : 'rising', kind: 'heavy', dur: .5, mv: [.05, .22, clamp(this.dist - 1.3, 0, 2.4) / .17], tr: [.1, .32], hits: [{ t: .19, r: this.H.reach + .3, arc: 1.1, dmg: 46, kb: 1.4, up: 8.2, heavy: 1, launch: 1, stun: .7 }], ev: [[.1, f => SND.play('bigwhoosh', .8, f.x)]] });
   }
-  jump() { const o = this.opp; if (o.state === 'air' && o.launchT < .75 && this.dist < 5.5 && (this.canAct || (this.state === 'atk' && this.at > .2))) { this.rig.ghost(this.c, .4); const a = this.to(), D = this.dist - 1.2; this.x += Math.sin(a) * D; this.z += Math.cos(a) * D; this.y = Math.max(.4, o.y); this.vy = 5; o.vy = Math.max(o.vy, 5); this.ang = a; this.airHits = 0; this.end(); SND.play('whoosh', .8, this.x); FX.ring(this.x, .05, this.z, this.c, 1.6, .3); G.word('TRUY KÍCH', this, 1); return; }
+  jump() { const o = this.opp;
+    if (!this.grounded && o.state === 'air' && this.dist < 5.0 && (this.canAct || (this.state === 'atk' && this.at > .14))) {
+      this.rig.ghost(this.c, .45); const a = this.to();
+      if (this.dist > 2.0) { const D = this.dist - 1.3; this.x += Math.sin(a) * D; this.z += Math.cos(a) * D; }
+      this.y = Math.max(.4, o.y); this.vy = 2; this.ang = a;
+      this.start({ clip: 'overhead', kind: 'heavy', air: 1, dur: .42, sp: 1.35, tr: [.08, .32],
+        hits: [{ t: .16, r: this.H.reach + 1.1, arc: 1.8, yr: 3.0, dmg: 76, kb: 22, up: 4.5, heavy: 1, air: 1, stun: .8, snd: 'boom' }],
+        ev: [[.1, f => SND.play('bigwhoosh', .9, f.x)], [.16, f => { FX.ring(o.x, o.y + 1, o.z, f.c, 3.2, .35); FX.explode(o.x, o.y + 1, o.z, f.c, 2.0, { sh: .7 }); G.word('ĐẬP VĂNG!', f, 1); }]]
+      });
+      return;
+    }
+    if (o.state === 'air' && o.launchT < 1.1 && this.dist < 6.5 && (this.canAct || (this.state === 'atk' && this.at > .18))) { this.rig.ghost(this.c, .4); const a = this.to(), D = this.dist - 1.2; this.x += Math.sin(a) * D; this.z += Math.cos(a) * D; this.y = Math.max(.4, o.y); this.vy = 5.5; o.vy = Math.max(o.vy, 5.5); this.ang = a; this.airHits = 0; this.end(); SND.play('whoosh', .8, this.x); FX.ring(this.x, .05, this.z, this.c, 1.6, .3); G.word('TRUY KÍCH', this, 1); return; }
     if (!this.canAct || !this.grounded) return; this.end(); this.vy = 7.6; this.y = .01; this.airHits = 0; FX.dust(this.x, this.z, 4); SND.play('whoosh', .35, this.x, .8); }
   dash(mx, mz) {
     if (['hit', 'air', 'stun'].includes(this.state) && !this.frz) { if (this.en >= 45 && this.burst <= 0 && this.hitT > .12) { this.en -= 45; this.burst = 12; this.inv = .6; this.set_('free'); this.y > 0 && (this.vy = 2); FX.sphere(this.x, this.y + 1, this.z, this.c, 3.2, .4); FX.ring(this.x, this.y + .1, this.z, this.c, 4, .5); POST.shock(this.x, this.y + 1, this.z, 1); SND.play('boom', .55, this.x, 1.4); G.shake(.4); G.word('PHÁ THẾ!', this, 1); const o = this.opp; if (this.dist < 3.6) { const a = this.to(); o.kx = Math.sin(a) * 13; o.kz = Math.cos(a) * 13; o.set_('hit', .45); o.pose = 'hitB'; } } return; }
