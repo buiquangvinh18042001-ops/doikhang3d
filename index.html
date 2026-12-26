@@ -5910,43 +5910,79 @@ const ULTS = {
   uminh(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.2, hits: [], ev: [] }); SND.play('thunder', 1.4, f.x, .7); POST.des = .7; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0x4fc8ff, 1.45); for (let i = 0; i < 6; i++) G.later(i * .16, () => FX.bolt(v3(x + rnds(3), 14, z + rnds(3)), v3(x + rnds(2), 9, z + rnds(2)), 0x6fe3ff, .12, .25)); G.later(1.45, () => { for (let k = 0; k < 5; k++) FX.strikeBolt(x + rnds(1.2), z + rnds(1.2), 0x6fe3ff, 2); FX.pillar(x, z, 0x6fe3ff, 2.5, 16, 1.2); FX.explode(x, .8, z, 0x4fc8ff, 4.8, { sh: 2.2, vol: 1.4 }); POST.flash(0x9fdcff, 1.3); POST.rb = 1.3; G.area(f, x, z, 4.8, { dmg: 345, kb: 9, up: 10, st: 2, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); },
   // OROCHIMARU: Bát Kỳ Đại Xà (Yamata no Orochi)
   phong(f, o) { f.inv = 3.2; f.start({ clip: 'castUp', kind: 'ult', dur: 2.3, hits: [], ev: [] }); SND.play('roar', 1.3, f.x, .85); POST.des = .6; const x = o.x, z = o.z; FX.telegraph(x, z, 4.5, 0xb84dff, 1.5); for (let i = 0; i < 8; i++) G.later(i * .12, () => { const a = i / 8 * TAU; FX.pillar(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2, 0x9b38ff, .7, 8, 1.2); SND.play('dark', .6, x, 1.2); }); G.later(1.45, () => { FX.tornado(x, z, 4.2, 12, 1.5, 0xb84dff); FX.explode(x, 1, z, 0xb84dff, 4.8, { sh: 2, vol: 1.3 }); POST.flash(0xd8a8ff, 1.1); POST.rb = 1.2; G.area(f, x, z, 4.8, { dmg: 340, kb: 9, up: 10, st: 1, unb: .5, heavy: 1, ult: 1, yr: 10, stun: 1 }); G.later(.4, () => POST.des = 0); }); },
-  // BEERUS: HAKAI (Hủy Diệt) — xóa sổ đối thủ tan biến hoàn toàn
+  // BEERUS: HAKAI (Hủy Diệt) — cận cảnh bùng sáng trước ngực, tan biến chậm rãi & bay màu hết máu
   beerus(f, o) {
-    f.inv = 3.6; POST.des = .72;
+    f.inv = 5.0; POST.des = .82; G.slow(.35, 4.2);
     const a0 = f.to();
-    f.x = o.x - Math.sin(a0) * 1.9; f.z = o.z - Math.cos(a0) * 1.9;
+    f.x = o.x - Math.sin(a0) * 1.28; f.z = o.z - Math.cos(a0) * 1.28;
     const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; }
     f.ang = f.to(); f.rig.ghost(0xa442ff, .5);
-    f.start({ clip: 'castF', kind: 'ult', dur: 2.3, hits: [], ev: [] });
+    f.set_('pose'); f.pclip = 'castF'; f.pt = .24;
+    o.set_('stun', 4.5); o.kx = o.kz = 0;
+    SND.play('dark', 1.4, o.x, .65); SND.play('power', 1.35, f.x, .8);
+    G.banner('HAKAI', 'Hủy Diệt · Tan Biến', 0xa442ff);
+    let t = 0, ph = 0;
+    const startHp = o.hp;
+    // Cụm tia sáng bùng nổ trước ngực đối thủ giống anime
+    const sb = new THREE.Group();
+    const cM = new THREE.MeshBasicMaterial({ color: new COL(0xffffff).multiplyScalar(3), transparent: true, opacity: .95 });
+    const rM = new THREE.MeshBasicMaterial({ color: new COL(0xd8a8ff).multiplyScalar(2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
+    sb.add(new THREE.Mesh(new THREE.SphereGeometry(.28, 18, 14), cM));
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * TAU, ray = new THREE.Mesh(new THREE.ConeGeometry(.09, 2.2 + (i % 2) * .9, 5), rM);
+      ray.position.set(Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0); ray.rotation.z = a - PI / 2;
+      sb.add(ray);
+    }
+    sb.position.set(o.x, o.y + 1.18, o.z); sb.lookAt(G.camera.position);
+    FX.push(sb, 4.0, (e, u, dt) => {
+      sb.position.set(o.x, o.y + 1.18, o.z); sb.lookAt(G.camera.position);
+      const s = Math.min(1.4, .4 + t * .45) * (t > 3.3 ? Math.max(0, 1 - (t - 3.3) * 1.8) : 1);
+      sb.scale.setScalar(s); sb.children.forEach((c, i) => { if (i) c.rotation.x += dt * .4; });
+      cM.opacity = .95 * (t > 3.3 ? Math.max(0, 1 - (t - 3.3) * 1.8) : 1);
+      rM.opacity = .75 * (t > 3.3 ? Math.max(0, 1 - (t - 3.3) * 1.8) : 1);
+    });
     G.ultCam = (P, L) => {
-      const q = f.ang + .45;
-      P.set(o.x + Math.sin(q) * 4.4, 1.85, o.z + Math.cos(q) * 4.4);
-      L.set(lerp(f.x, o.x, .65), 1.2, lerp(f.z, o.z, .65));
-      return { k: 18, fov: 36 };
+      const q = f.ang + PI + lerp(.42, .65, Math.min(1, t / 4.0));
+      P.set(f.x + Math.sin(q) * lerp(2.2, 2.9, Math.min(1, t / 4.0)), 1.68, f.z + Math.cos(q) * lerp(2.2, 2.9, Math.min(1, t / 4.0)));
+      L.set(o.x, o.y + 1.25, o.z);
+      return { k: 22, fov: 35 };
     };
-    o.set_('stun', 1.5); o.kx = o.kz = 0;
-    SND.play('dark', 1.35, o.x, .75); SND.play('power', 1.2, f.x, .9);
-    G.banner('HAKAI', 'Hủy Diệt', 0xa442ff);
-    FX.ring(o.x, 1.0, o.z, 0xa442ff, 3.0, 1.15);
-    for (let i = 0; i < 6; i++) G.later(i * .16, () => {
-      FX.bolt(f.rig.handW.R, v3(o.x + rnds(.5), o.y + rand(.4, 1.8), o.z + rnds(.5)), 0xb84dff, .09, .24, .35);
-      FX.sphere(o.x, o.y + 1.0, o.z, 0x2b0848, 1.6 + i * .15, .3);
-    });
-    G.later(1.15, () => {
-      const ox = o.x, oy = o.y, oz = o.z;
-      POST.flash(0xb84dff, 1.35); POST.ca = .95; POST.rb = 1.4;
-      SND.play('boom', 1.5, ox); SND.play('dark', 1.4, ox); SND.play('gong', 1.0, ox);
-      FX.explode(ox, oy + 1.0, oz, 0xa442ff, 5.2, { sh: 2.6, vol: 1.5 });
-      FX.pillar(ox, oz, 0xa442ff, 2.8, 16, 1.4);
-      for (let i = 0; i < 120; i++) {
-        FX.p(ox + rnds(.55), oy + rand(.1, 1.95), oz + rnds(.55), rnds(1.6), rand(1.4, 4.8), rnds(1.6),
-          { k: 2, c: i % 3 ? [3.6, 1.0, 5.8] : [4.5, 3.5, 5.5], s: rand(.08, .22), s1: .01, l: rand(.7, 1.6), d: .6 });
+    f.scr = dt => {
+      const rdt = dt / (G.ts || 1); t += rdt;
+      f.pt = .24; f.ang = f.to();
+      if (t < 3.3 && Math.random() < rdt * 45) {
+        FX.p(o.x + rnds(.35), o.y + rand(.2, 1.9), o.z + rnds(.35), rnds(.65), rand(.6, 2.2), rnds(.65),
+          { k: 2, c: Math.random() < .4 ? [4.8, 4.4, 5.5] : [3.2, .9, 5.4], s: rand(.08, .22), s1: .01, l: rand(.9, 1.9), d: .3 });
       }
-      G.dmg(f, o, { dmg: 480, kb: 0, up: 0, st: 1.5, unb: 1, heavy: 1, ult: 1, stun: 1.2, proj: 1 });
-      o.hide = o.hp <= 0 ? 99 : 1.5;
-      if (o.hp <= 0) G.word('TAN BIẾN!', o, 2);
-      G.later(.75, () => { G.ultCam = null; POST.des = 0; });
-    });
+      if (t > 1.2 && ph === 0) {
+        ph = 1; SND.play('boom', 1.2, o.x, .75); POST.ca = .75;
+        FX.ring(o.x, 1.18, o.z, 0xb84dff, 3.8, .9);
+      }
+      if (t >= 1.2 && t < 3.3) {
+        const u = (t - 1.2) / 2.1;
+        o.hp = Math.max(1, Math.round(startHp * (1 - u)));
+        if (Math.random() < rdt * 8) FX.bolt(f.rig.handW.R, v3(o.x + rnds(.4), o.y + rand(.4, 1.8), o.z + rnds(.4)), 0xd088ff, .07, .22, .3);
+      }
+      if (t >= 3.3 && ph < 2) {
+        ph = 2;
+        const ox = o.x, oy = o.y, oz = o.z;
+        POST.flash(0xe8c4ff, 1.35); POST.ca = 1.0; POST.rb = 1.5;
+        SND.play('boom', 1.5, ox); SND.play('dark', 1.4, ox); SND.play('gong', 1.0, ox);
+        FX.explode(ox, oy + 1.1, oz, 0xa442ff, 5.5, { sh: 2.4, vol: 1.4 });
+        FX.pillar(ox, oz, 0xa442ff, 2.8, 16, 1.5);
+        for (let i = 0; i < 140; i++) {
+          FX.p(ox + rnds(.5), oy + rand(.1, 1.95), oz + rnds(.5), rnds(1.4), rand(1.0, 4.2), rnds(1.4),
+            { k: 2, c: i % 3 ? [3.6, 1.0, 5.8] : [4.8, 4.2, 5.5], s: rand(.09, .24), s1: .01, l: rand(1.0, 2.2), d: .4 });
+        }
+        G.raw(o, o.hp, f, 1);
+        o.hide = G.train ? 2.5 : 99;
+        G.word('TAN BIẾN!', o, 2);
+        G.ko(o);
+      }
+      if (t >= 4.1) {
+        f.scr = null; f.end(); G.ultCam = null; POST.des = 0; G.ts = 1;
+      }
+    };
   }
 };
 
