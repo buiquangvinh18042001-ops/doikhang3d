@@ -4640,33 +4640,39 @@ const LOOKS = {
       ['hair', 0xf4c428, narHair, .006, HB],
       ['hair', 0xd9a818, brows, .004, HB]],
       cloth: [] }; } },
-  uminh: { bare: S_.box(0, 1.51, .08, .08, .12, .12), scale: 1.01, weapon: 'sword', skin: 0xf0d2be, eye: 0xff1e2d, eyeGlow: 1, build() {
+  uminh: { bare: S_.box(0, 1.48, 0, 1, .5, 1), scale: 1.01, weapon: 'sword', skin: 0xf0d2be, eye: 0xff1e2d, eyeGlow: 1, build() {
     const B = bodySDF({ m: .98 });
-    // Tóc Sasuke đen ánh xanh dựng nhọn phía sau + 2 lọn mái ôm mặt
+    // Tóc Sasuke đen dựng nhọn phía sau + 2 lọn mái dài ôm hai bên má
     const sasHair = S_.un(.008,
       hairCap(.016, 1.765),
-      strand([0, 1.82, -.04, .038], [0, 1.9, -.12, .026], [0, 1.94, -.19, .004]),
-      S_.mir(strand([.035, 1.8, -.03, .032], [.085, 1.87, -.11, .02], [.13, 1.9, -.18, .003])),
-      S_.mir(strand([.055, 1.76, -.04, .03], [.11, 1.8, -.1, .018], [.155, 1.81, -.16, .003])),
-      S_.mir(strand([.045, 1.79, .055, .018], [.062, 1.73, .09, .013], [.058, 1.65, .095, .003])),
-      strand([0, 1.8, .07, .018], [.01, 1.75, .105, .01], [.015, 1.715, .108, .002])
+      strand([0, 1.83, -.04, .038], [0, 1.92, -.13, .026], [0, 1.96, -.21, .004]),
+      S_.mir(strand([.035, 1.81, -.03, .032], [.09, 1.89, -.11, .02], [.14, 1.93, -.19, .003])),
+      S_.mir(strand([.055, 1.77, -.04, .03], [.115, 1.82, -.1, .018], [.165, 1.83, -.16, .003])),
+      S_.mir(strand([.048, 1.79, .055, .018], [.066, 1.71, .088, .014], [.06, 1.61, .092, .003])),
+      strand([0, 1.805, .068, .018], [.012, 1.745, .105, .01], [.018, 1.70, .108, .002]),
+      strand([-.015, 1.805, .066, .016], [-.022, 1.75, .102, .009], [-.026, 1.71, .104, .002])
     );
     return { B, jaw: .96, parts: [
-      // Quần xanh đen
-      ['cloth', 0x171b28, pants(.104, .072, .26), .013],
-      // Áo trắng Shippuden cổ cao phanh ngực + tay áo dài
-      ['cloth', 0xe8ecf2, S_.disp(S_.int(S_.off(B, .016), S_.sub(S_.box(0, 1.26, 0, .22, .26, .24), S_.box(0, 1.5, .11, .048, .12, .09), .008)), fold(.002, 54)), .011, ['chest', 'spine', 'hips']],
-      ['cloth', 0xe8ecf2, S_.uni(alongArm(.02, .72, .052, .044), S_.int(S_.off(B, .02), S_.sub(S_.box(0, 1.53, -.01, .095, .055, .095), S_.box(0, 1.53, .09, .05, .06, .06), .006))), .01],
-      // Băng cổ tay đen + đai thừng tím + vạt váy xanh đậm
-      ['cloth', 0x161822, alongArm(.7, .96, .046, .036), .009],
-      ['cloth', 0x5e3482, S_.uni(beltY(B, 1.0, .048, .034), S_.ell(0, 1.02, -.135, .055, .048, .04)), .009, ['hips', 'spine']],
-      ['leather', 0x161822, boots(.24, .052), .01],
+      // Quần tối màu gọn gàng
+      ['cloth', 0x181b26, pants(.102, .07, .25), .013],
+      // Áo xám cổ cao có khóa kéo + tay ngắn hở cẳng tay
+      ['cloth', 0xa6a4ac, S_.disp(S_.int(S_.off(B, .016), S_.box(0, 1.25, 0, .22, .26, .24)), fold(.002, 54)), .011, ['chest', 'spine', 'hips']],
+      ['cloth', 0xa6a4ac, S_.uni(alongArm(.02, .38, .062, .054), S_.int(S_.off(B, .022), S_.sub(S_.ell(0, 1.56, 0, .095, .075, .095), S_.ell(0, 1.63, 0, .072, .04, .072), .005))), .01],
+      // Đường khóa kéo trước ngực áo xám
+      ['metal', 0xd8d6dc, S_.int(S_.off(B, .023), S_.box(0, 1.36, .13, .008, .22, .05)), .007, ['chest', 'spine']],
+      // Băng cổ tay đen
+      ['cloth', 0x161822, alongArm(.72, .93, .046, .038), .009],
+      // Đai thừng tím to bản + nút thắt & 2 dây thừng rủ phía trước + cạp váy xanh đậm
+      ['cloth', 0x3b4768, beltY(B, .98, .075, .036), .01, ['hips', 'spine']],
+      ['cloth', 0x7b5686, S_.uni(beltY(B, 1.0, .05, .038), S_.ell(.02, 1.0, .145, .055, .048, .042), strand([.02, .98, .15, .022], [.06, .82, .18, .018], [.08, .66, .2, .014]), strand([-.02, .98, .15, .022], [-.06, .80, .17, .018], [-.09, .64, .19, .014])), .009, ['hips', 'spine']],
+      // Dép & bọc ống chân rêu xám kiểu shinobi
+      ['leather', 0x525640, boots(.25, .052), .01],
       ['skin', 0xf0d2be, 'hand', .006],
-      ['hair', 0x141724, sasHair, .006, HB],
-      ['hair', 0x141724, brows, .004, HB]],
+      ['hair', 0x11141e, sasHair, .006, HB],
+      ['hair', 0x11141e, brows, .004, HB]],
       cloth: [
-        { bone: 'hips', a: v3(-.15, .98, .1), b: v3(.15, .98, .1), len: .56, nx: 7, ny: 8, flare: 1.4, color: 0xffffff, map: clothMap('plain', 0x1a2542, 0x26365e) },
-        { bone: 'hips', a: v3(.16, .98, -.08), b: v3(-.16, .98, -.08), arc: -.05, len: .58, nx: 8, ny: 8, flare: 1.4, color: 0xffffff, map: clothMap('plain', 0x1a2542, 0x26365e) }
+        { bone: 'hips', a: v3(-.15, .96, .11), b: v3(.15, .96, .11), len: .54, nx: 7, ny: 8, flare: 1.4, color: 0xffffff, map: clothMap('plain', 0x3b4768, 0x2b3550) },
+        { bone: 'hips', a: v3(.16, .96, -.09), b: v3(-.16, .96, -.09), arc: -.05, len: .56, nx: 8, ny: 8, flare: 1.4, color: 0xffffff, map: clothMap('plain', 0x3b4768, 0x2b3550) }
       ] }; } },
   phong: { bare: S_.box(0, 1.52, .08, .08, .12, .12), scale: 1.01, weapon: 'sword', skin: 0xece6de, eye: 0xf5b81c, eyeGlow: 1, build() {
     const B = bodySDF({ m: .92 });
