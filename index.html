@@ -5227,6 +5227,7 @@ const SND = {
   step: 0, next: 0, inten: 0, song: null, duck: 1, uiOn: false, topOn: false,
   topMusic(on) { this.topOn = !!on; const t = $('topBGM'); if (on) { if (this.uiOn) return; if (this.mus) this.mus.gain.value = 0; if (t) { t.volume = this.vol.mus > 0 ? Math.min(1, Math.max(.75, this.vol.mus * 1.5)) : 0; if (t.paused) t.play().catch(() => {}); } } else { if (t) { t.pause(); t.currentTime = 0; } if (this.mus && !this.uiOn) this.mus.gain.value = this.vol.mus; } },
   kame(loop = false) { const k = $('kameSFX'); if (!k) return; if (this.ctx && location.protocol !== 'file:' && !this.kameSrc) { try { this.kameSrc = this.ctx.createMediaElementSource(k); this.kameGain = this.ctx.createGain(); this.kameSrc.connect(this.kameGain).connect(this.ctx.destination); } catch (e) {} } const bg = this.vol.sfx > 0 ? Math.max(4.5, this.vol.sfx * 5.2) : 0, bv = this.vol.sfx > 0 ? 1 : 0; if (this.kameGain) this.kameGain.gain.value = bg; k.volume = bv; k.loop = !!loop; k.ontimeupdate = () => { if (!k.loop && isFinite(k.duration) && k.duration > 1) { const rem = k.duration - k.currentTime, f = rem < 1.2 ? clamp(rem / 1.2, 0, 1) : 1; k.volume = bv * f; if (this.kameGain) this.kameGain.gain.value = bg * f; } }; k.currentTime = 0; k.play().catch(() => {}); },
+  kameFire() { const k = $('kameFireSFX'); if (!k) return; if (this.ctx && location.protocol !== 'file:' && !this.kfSrc) { try { this.kfSrc = this.ctx.createMediaElementSource(k); this.kfGain = this.ctx.createGain(); this.kfSrc.connect(this.kfGain).connect(this.ctx.destination); } catch (e) {} } if (this.kfGain) this.kfGain.gain.value = this.vol.sfx > 0 ? Math.max(4.5, this.vol.sfx * 5.2) : 0; k.volume = this.vol.sfx > 0 ? 1 : 0; k.currentTime = 0; k.play().catch(() => {}); },
   uiMusic(on) { this.uiOn = !!on; const a = $('uiBGM'), t = $('topBGM'); if (on) { if (t) t.pause(); if (this.mus) this.mus.gain.value = 0; if (this.ambG) this.ambG.gain.value = 0; if (a) { a.volume = this.vol.mus > 0 ? Math.min(1, Math.max(.9, this.vol.mus * 1.8)) : 0; if (a.paused || a.currentTime === 0) { a.currentTime = 0; a.play().catch(() => {}); } } } else { if (a) { a.pause(); a.currentTime = 0; } if (this.ambG) this.ambG.gain.value = .13; if (this.topOn) { this.topMusic(true); return; } if (this.mus) this.mus.gain.value = this.vol.mus; } },
   music(on) { this.song = on; if (this.ctx) this.next = this.ctx.currentTime + .1; this.step = 0; },
   note(n, t, v, semi = 0) { const s = this.ctx.createBufferSource(); s.buffer = this.buf[n]; s.playbackRate.value = 2 ** (semi / 12); const g = this.ctx.createGain(); g.gain.value = v; s.connect(g).connect(this.mus); if (n === 'flute' || n === 'pluck' || n === 'taiko' || n === 'cym') { const w = this.ctx.createGain(); w.gain.value = v * .4 * this.vol.mus; s.connect(w).connect(this.rev); } s.start(t); },
@@ -5674,6 +5675,7 @@ function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol =
     if ((!held && ch >= .16) || ch >= maxCh) {
       fired = 1; f.scr = null; f.at = .26; f.A.dur = 4.15;
       if (ks) { ks.loop = false; if (ch < 8.0) { ks.pause(); ks.currentTime = 0; } }
+      SND.kameFire();
       const c = Math.min(5.0, ch), m = 1 + c * .45;
       SND.play('boom', 1.1, f.x, isSuper ? .9 : 1.05);
       if (isSuper || c > 1) { SND.play('thunder', .7, f.x); POST.flash(0x0099ff, .35 + Math.min(.5, c * .12)); }
@@ -6878,5 +6880,6 @@ boot();
 <audio id="uiBGM" src="ui-theme.mp4" loop preload="auto"></audio>
 <audio id="topBGM" src="top-theme.mp4" loop preload="auto"></audio>
 <audio id="kameSFX" src="kame-sfx.mp4" preload="auto"></audio>
+<audio id="kameFireSFX" src="kame-fire-sfx.mp4" preload="auto"></audio>
 </body>
 </html>
