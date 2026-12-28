@@ -4922,35 +4922,71 @@ class Arena {
     const T = this.T;
     if (T.ground === 'top') {
       this.gU = { gP: { value: .25 }, gT: { value: 0 } };
-      const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const c = cv.getContext('2d'), cx = 512, cy = 512;
+      const cv = document.createElement('canvas'), hv = document.createElement('canvas'); cv.width = cv.height = hv.width = hv.height = 1024;
+      const c = cv.getContext('2d'), h = hv.getContext('2d'), cx = 512, cy = 512;
       c.fillStyle = '#dedad0'; c.fillRect(0, 0, 1024, 1024);
-      const ring = (r, col, lw = 3) => { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); };
-      const fillRing = (r0, r1, col) => { c.beginPath(); c.arc(cx, cy, r1, 0, TAU); c.arc(cx, cy, r0, 0, TAU, true); c.fillStyle = col; c.fill(); };
+      h.fillStyle = '#b8b8b8'; h.fillRect(0, 0, 1024, 1024);
+      const ring = (r, col, lw = 3) => { c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.strokeStyle = col; c.lineWidth = lw; c.stroke(); h.beginPath(); h.arc(cx, cy, r, 0, TAU); h.strokeStyle = '#181818'; h.lineWidth = lw + 1.5; h.stroke(); };
+      const fillRing = (r0, r1, col, hv0 = 195) => { c.beginPath(); c.arc(cx, cy, r1, 0, TAU); c.arc(cx, cy, r0, 0, TAU, true); c.fillStyle = col; c.fill(); h.beginPath(); h.arc(cx, cy, r1, 0, TAU); h.arc(cx, cy, r0, 0, TAU, true); h.fillStyle = `rgb(${hv0},${hv0},${hv0})`; h.fill(); };
       const zig = (r0, r1, n, c1, c2) => {
         for (let i = 0; i < n; i++) {
           const a0 = i / n * TAU, a1 = (i + .5) / n * TAU, a2 = (i + 1) / n * TAU;
-          c.beginPath(); c.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0); c.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1); c.lineTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0); c.closePath();
-          c.fillStyle = i % 2 ? c1 : c2; c.fill(); c.strokeStyle = '#252d30'; c.lineWidth = 2; c.stroke();
+          for (const [ctx, fc, sc, lw] of [[c, i % 2 ? c1 : c2, '#222a2c', 2.4], [h, i % 2 ? '#dcdcdc' : '#b2b2b2', '#141414', 3.4]]) {
+            ctx.beginPath(); ctx.moveTo(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0); ctx.lineTo(cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1); ctx.lineTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0); ctx.closePath();
+            ctx.fillStyle = fc; ctx.fill(); ctx.strokeStyle = sc; ctx.lineWidth = lw; ctx.stroke();
+          }
         }
       };
       const segs = (r0, r1, n, cols) => {
         for (let i = 0; i < n; i++) {
-          const a0 = i / n * TAU, a1 = (i + 1) / n * TAU;
-          c.beginPath(); c.arc(cx, cy, r1, a0, a1); c.arc(cx, cy, r0, a1, a0, true); c.closePath();
-          c.fillStyle = cols[i % cols.length]; c.fill(); c.strokeStyle = '#252d30'; c.lineWidth = 2; c.stroke();
+          const a0 = i / n * TAU, a1 = (i + 1) / n * TAU, hvS = 165 + ((i * 37) % 55);
+          for (const [ctx, fc, sc, lw] of [[c, cols[i % cols.length], '#222a2c', 2.4], [h, `rgb(${hvS},${hvS},${hvS})`, '#141414', 3.6]]) {
+            ctx.beginPath(); ctx.arc(cx, cy, r1, a0, a1); ctx.arc(cx, cy, r0, a1, a0, true); ctx.closePath();
+            ctx.fillStyle = fc; ctx.fill(); ctx.strokeStyle = sc; ctx.lineWidth = lw; ctx.stroke();
+          }
         }
       };
-      fillRing(0, 58, '#b8a58d');
+      fillRing(0, 58, '#b8a58d', 210);
       segs(58, 122, 32, ['#427c7e', '#589492', '#b8a58d']);
-      fillRing(122, 195, '#3b6d6f'); zig(122, 195, 24, '#e2ded4', '#b8a58d');
+      fillRing(122, 195, '#3b6d6f', 175); zig(122, 195, 24, '#e2ded4', '#b8a58d');
       segs(195, 258, 48, ['#dedad0', '#488284', '#b8a58d', '#488284']);
-      fillRing(258, 365, '#467e80'); zig(258, 365, 32, '#e4e0d6', '#b8a58d');
+      fillRing(258, 365, '#467e80', 180); zig(258, 365, 32, '#e4e0d6', '#b8a58d');
       segs(365, 442, 60, ['#b8a58d', '#427c7e', '#dedad0', '#5a8e8d']);
       segs(442, 512, 64, ['#427c7e', '#5d8a8c', '#b8a58d', '#427c7e']);
-      for (const r of [58, 122, 195, 258, 365, 442, 508]) ring(r, '#222a2c', 3.5);
+      for (const r of [58, 122, 195, 258, 365, 442, 508]) ring(r, '#1f2628', 3.8);
+      // Vân đá kachin, vết xước và rãnh nứt chân thật
+      const rndT = seeded(404);
+      for (let i = 0; i < 4200; i++) {
+        const x = rndT() * 1024, y = rndT() * 1024, rad = 1 + rndT() * 4.5, dk = rndT() < .5;
+        c.fillStyle = dk ? 'rgba(22,28,30,.12)' : 'rgba(255,250,240,.11)'; c.fillRect(x, y, rad, rad);
+        h.fillStyle = dk ? 'rgba(0,0,0,.14)' : 'rgba(255,255,255,.1)'; h.fillRect(x, y, rad, rad);
+      }
+      for (let i = 0; i < 42; i++) {
+        let x = cx + (rndT() - .5) * 760, y = cy + (rndT() - .5) * 760, a = rndT() * TAU;
+        c.beginPath(); h.beginPath(); c.moveTo(x, y); h.moveTo(x, y);
+        for (let s = 0; s < 6; s++) { a += (rndT() - .5) * .9; x += Math.cos(a) * (10 + rndT() * 16); y += Math.sin(a) * (10 + rndT() * 16); c.lineTo(x, y); h.lineTo(x, y); }
+        c.strokeStyle = 'rgba(20,24,26,.48)'; c.lineWidth = 1.6; c.stroke();
+        h.strokeStyle = '#080808'; h.lineWidth = 2.4; h.stroke();
+      }
+      const nv = document.createElement('canvas'), rv = document.createElement('canvas'); nv.width = nv.height = rv.width = rv.height = 1024;
+      const nc = nv.getContext('2d'), rc = rv.getContext('2d'), hd = h.getImageData(0, 0, 1024, 1024).data, ni = nc.createImageData(1024, 1024), ri = rc.createImageData(1024, 1024);
+      for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) {
+        const idx = (y * 1024 + x) * 4, xm = ((x - 1 + 1024) & 1023), xp = ((x + 1) & 1023), ym = ((y - 1 + 1024) & 1023), yp = ((y + 1) & 1023);
+        const dx = (hd[(y * 1024 + xp) * 4] - hd[(y * 1024 + xm) * 4]) / 255 * 2.8;
+        const dy = (hd[(yp * 1024 + x) * 4] - hd[(ym * 1024 + x) * 4]) / 255 * 2.8;
+        const l = Math.hypot(dx, dy, 1);
+        ni.data[idx] = ((-dx / l) * .5 + .5) * 255; ni.data[idx + 1] = ((-dy / l) * .5 + .5) * 255; ni.data[idx + 2] = ((1 / l) * .5 + .5) * 255; ni.data[idx + 3] = 255;
+        const rg = clamp(1 - hd[idx] / 255 * .55, .32, .96) * 255;
+        ri.data[idx] = ri.data[idx + 1] = ri.data[idx + 2] = rg; ri.data[idx + 3] = 255;
+      }
+      nc.putImageData(ni, 0, 0); rc.putImageData(ri, 0, 0);
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(AR, 96).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tex, roughness: .78, metalness: .05 }));
+      const nTex = new THREE.CanvasTexture(nv); nTex.anisotropy = 8;
+      const rTex = new THREE.CanvasTexture(rv); rTex.anisotropy = 8;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(AR, 96).rotateX(-PI / 2), new THREE.MeshStandardMaterial({ map: tex, normalMap: nTex, normalScale: new THREE.Vector2(1.35, 1.35), roughnessMap: rTex, roughness: .85, metalness: .08 }));
       disc.receiveShadow = true; this.g.add(disc); this.discMesh = disc;
+      const rimM = new THREE.Mesh(new THREE.LatheGeometry([[AR - .05, .04], [AR + .24, .04], [AR + .38, -.16], [AR + .42, -.62], [AR + .05, -.75]].map(p => new THREE.Vector2(p[0], p[1])).reverse(), 96), MATS.stone(0x28383d));
+      rimM.material.roughness = .55; rimM.material.metalness = .22; rimM.receiveShadow = true; this.g.add(rimM);
       const cv2 = document.createElement('canvas'); cv2.width = 1024; cv2.height = 512; const c2 = cv2.getContext('2d');
       c2.fillStyle = '#d8d3c8'; c2.fillRect(0, 0, 1024, 512);
       const band = (y0, y1, n, cols) => { for (let i = 0; i < n; i++) { c2.fillStyle = cols[i % cols.length]; c2.fillRect(i * (1024 / n), y0, 1024 / n + 1, y1 - y0); c2.strokeStyle = '#252d30'; c2.lineWidth = 2; c2.strokeRect(i * (1024 / n), y0, 1024 / n, y1 - y0); } };
@@ -4964,7 +5000,7 @@ class Arena {
       const tex2 = new THREE.CanvasTexture(cv2); tex2.colorSpace = THREE.SRGBColorSpace; tex2.wrapS = THREE.RepeatWrapping;
       const cone = new THREE.Mesh(new THREE.LatheGeometry([[AR, 0], [AR + .35, -.7], [AR - 1.2, -3.2], [1.8, -24.5], [1.5, -27.5], [0, -28.5]].map(p => new THREE.Vector2(p[0], p[1])).reverse(), 72), new THREE.MeshStandardMaterial({ map: tex2, roughness: .82, side: THREE.DoubleSide }));
       cone.receiveShadow = true; this.g.add(cone);
-      this.topSpin = [disc, cone];
+      this.topSpin = [disc, cone, rimM];
       return;
     }
     const K = { stone: 0, snow: 1, basalt: 2 }[T.ground];
@@ -5020,10 +5056,24 @@ class Arena {
       const h = 512 / cols.length;
       cols.forEach((cl, i) => { c.fillStyle = cl; c.fillRect(0, i * h, 64, h); c.fillStyle = '#222a2c'; c.fillRect(0, i * h, 64, 3); });
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-      const cp = new THREE.Mesh(new THREE.CylinderGeometry(.38, .42, 8.2, 20), new THREE.MeshStandardMaterial({ map: tex, roughness: .65, metalness: .1 }));
+      const cp = new THREE.Mesh(new THREE.CylinderGeometry(.38, .44, 8.2, 24), new THREE.MeshStandardMaterial({ map: tex, roughness: .52, metalness: .16 }));
       cp.position.set(0, 4.1, 0); cp.castShadow = cp.receiveShadow = true; this.g.add(cp);
+      const baseP = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.45, .55, 24), MATS.stone(0x3a6a6c)); baseP.position.y = .275; baseP.castShadow = baseP.receiveShadow = true; this.g.add(baseP);
+      const glowR = new THREE.Mesh(new THREE.TorusGeometry(.5, .045, 8, 28).rotateX(PI / 2), MATS.glow(0x58e8ff, 2.2)); glowR.position.y = 7.9; this.g.add(glowR);
       this.pil.push({ o: cp, x: 0, z: 0, hp: 1, a: 0, indes: 1 });
       if (this.topSpin) this.topSpin.push(cp);
+      // 12 cột đá Kachin có thể bị phá hủy khi va chạm hoặc dính vụ nổ
+      const blkCols = [0x427c7e, 0xb8a58d, 0x5a8e8d, 0xd8d0c0];
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * TAU + .26, r = i % 2 ? 25 : 15, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        const hB = 2.6 + (i % 3) * .85, wB = 1.05 + (i % 2) * .25;
+        const bm = new THREE.Mesh(new THREE.CylinderGeometry(wB * .82, wB, hB, 6), MATS.stone(blkCols[i % blkCols.length]));
+        bm.material.roughness = .68; bm.material.metalness = .12;
+        bm.position.set(x, hB / 2, z); bm.rotation.y = a; bm.castShadow = bm.receiveShadow = true;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(wB * .9, wB * .82, .25, 6), MATS.stone(0x28383d)); cap.position.y = hB / 2 + .1; bm.add(cap);
+        this.g.add(bm);
+        this.pil.push({ o: bm, x, z, hp: 1, a, hB });
+      }
       return;
     }
     const T = this.T, pr = []; for (let i = 0; i <= 26; i++) { const u = i / 26; pr.push(new THREE.Vector2(u < .07 ? .62 : u < .11 ? .56 : u > .94 ? .62 : u > .9 ? .54 : .43 - .03 * u + .015 * Math.sin(u * 60), u * 4.6)); } const g = new THREE.LatheGeometry(pr, 22), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .03 * Math.sin(x * 9 + y * 5) * Math.sin(z * 8 - y * 3); p.setXYZ(i, x * k, y, z * k); } g.computeVertexNormals(); const m = MATS.stone(this.key === 'snow' ? 0x8c96a4 : this.key === 'volcano' ? 0x3a302c : 0x6b5a55); m.side = THREE.DoubleSide;
@@ -5056,9 +5106,33 @@ class Arena {
       sun.position.set(-18, 22, -46); this.g.add(sun);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(6.35, 28, 16, 0, TAU, 0, PI * .45), MATS.stone(0x3a3f4a));
       cap.position.copy(sun.position); this.g.add(cap);
+      // Mảnh đá Kachin lơ lửng không trọng lực quanh võ đài (rung lắc theo sóng xung kích)
+      const rockG = new THREE.IcosahedronGeometry(1, 2), rp = rockG.attributes.position;
+      for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), s = 1 + .32 * Math.sin(x * 3.7 + y * 2.1) * Math.cos(z * 2.9); rp.setXYZ(i, x * s, y * s * .75, z * s); }
+      rockG.computeVertexNormals();
+      const floatRocks = [], rndR = seeded(77);
+      for (let i = 0; i < 28; i++) {
+        const a = rndR() * TAU, r = AR + 2.5 + rndR() * 15, y0 = -4 + rndR() * 14, sc = .45 + rndR() * 1.1;
+        const rm = new THREE.Mesh(rockG, MATS.stone(i % 2 ? 0x427c7e : 0x7b7266));
+        rm.material.roughness = .75; rm.position.set(Math.cos(a) * r, y0, Math.sin(a) * r); rm.scale.setScalar(sc);
+        rm.rotation.set(rndR() * 6, rndR() * 6, rndR() * 6); rm.castShadow = true; this.g.add(rm);
+        floatRocks.push({ m: rm, a, r, y0, sp: (.04 + rndR() * .07) * (i % 2 ? 1 : -1), ph: rndR() * 6, push: 0 });
+      }
       // Trụ ánh sáng xa trên nền hư vô
       for (const x of [-28, 28]) { const m = add(new THREE.BoxGeometry(5.5, 24, 1.5), MATS.glow(0xdde6ff, 1.15), x, 16, -48); m.castShadow = false; }
-      this.up.push(() => { outerRing.rotation.set(this.t * .12, -this.t * .2, this.t * .09); mini.position.y = 4.5 + Math.sin(this.t * .7) * .45; });
+      this.up.push(() => {
+        outerRing.rotation.set(this.t * .12, -this.t * .2, this.t * .09);
+        mini.position.y = 4.5 + Math.sin(this.t * .7) * .45;
+        const tr = G.trauma || 0;
+        for (const rk of floatRocks) {
+          rk.a += rk.sp * .016;
+          if (tr > .25) rk.push = Math.min(2.8, rk.push + tr * .25);
+          rk.push *= .93;
+          const rr = rk.r + rk.push;
+          rk.m.position.set(Math.cos(rk.a) * rr, rk.y0 + Math.sin(this.t * .9 + rk.ph) * .55, Math.sin(rk.a) * rr);
+          rk.m.rotation.x += .004 + rk.push * .02; rk.m.rotation.y += .006;
+        }
+      });
       return;
     }
     const inst = (geo, mat, list) => { const I = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), q = new QT(), e = new THREE.Euler(); list.forEach((l, i) => { q.setFromEuler(e.set(l[5] || 0, l[3], l[6] || 0)); m.compose(v3(l[0], l[1], l[2]), q, Array.isArray(l[4]) ? v3(...l[4]) : v3(l[4], l[4], l[4])); I.setMatrixAt(i, m); }); I.castShadow = false; I.receiveShadow = true; I.frustumCulled = false; this.g.add(I); return I; }; const R = seeded(k.length * 91);
@@ -5127,7 +5201,7 @@ const FX = {
   burst(x, y, z, c, n = 14, sp = 5, o = {}) { for (let i = 0; i < n; i++) { const a = rand(TAU), u = rnds(1), r = Math.sqrt(1 - u * u), v = sp * rand(.3, 1); this.p(x, y, z, Math.cos(a) * r * v, u * v + (o.up || 0), Math.sin(a) * r * v, { k: 2, s: rand(.05, .16), s1: .01, l: rand(.2, .55), g: 9, d: 2, b: 1, ...o, c }); } },
   flame(x, y, z, n = 8, r = .4, c = [4.5, 1.3, .25], s = 1, up = 2.4) { for (let i = 0; i < n; i++) this.p(x + rnds(r), y + rand(.2) * s, z + rnds(r), rnds(.5), rand(.5, 1) * up, rnds(.5), { k: 3, c, s: rand(.5, 1) * s, s1: .1, l: rand(.25, .6), d: 1 }); },
   smoke(x, y, z, n = 8, c = 0x776a62, s = 1.4, sp = 1.6, al = .5) { const k = hdr(c, .55); for (let i = 0; i < n; i++) { const a = rand(TAU); this.p(x + rnds(.3), y + rnds(.2), z + rnds(.3), Math.cos(a) * sp * rand(.4, 1.2), rand(.3, 1.4), Math.sin(a) * sp * rand(.4, 1.2), { smoke: 1, k: 1, c: k, s: s * .5, s1: s * rand(1.2, 1.9), l: rand(.7, 1.7), a: al, d: 1.8, r: rnds(1) }); } },
-  dust(x, z, n = 5) { this.smoke(x, .1, z, n, { snow: 0xe8f0fa, volcano: 0x3a2a24, temple: 0x6b5a55 }[G.arena.key], .7, 1.3, .32); },
+  dust(x, z, n = 5) { this.smoke(x, .1, z, n, { snow: 0xe8f0fa, volcano: 0x3a2a24, temple: 0x6b5a55, top: 0xb8a58d }[G.arena.key] || 0x8a8278, .7, 1.3, .32); },
   light(x, y, z, c, i = 60, d = 8) { const l = this.lights.reduce((a, b) => a.intensity < b.intensity ? a : b); l.position.set(x, y, z); l.color.set(c); l.intensity = i * .5; l.userData.d = d; },
   push(obj, dur, up) { if (obj) this.scene.add(obj); const e = { obj, t: 0, dur, up }; this.list.push(e); return e; },
   kill(e) { e.dead = true; },
@@ -5139,7 +5213,7 @@ const FX = {
   debris(x, y, z, n = 10, pw = 4, c = 0x777777, s = .15) { const k = new COL(c); for (let i = 0; i < n; i++) { if (this.debs.length > 215) this.debs.shift(); const a = rand(TAU); this.debs.push({ x: x + rnds(.4), y: y + rnds(y * .8), z: z + rnds(.4), vx: Math.cos(a) * pw * rand(.2, 1), vy: pw * rand(.5, 1.4), vz: Math.sin(a) * pw * rand(.2, 1), rx: rand(6), ry: rand(6), w: rnds(12), s: s * rand(.3, 1.2), t: 0, c: k }); } },
   bolt(a, b, c = 0x7fd4ff, w = .09, dur = .22, jag = .4) { const N = 24, o = new THREE.Group(), m = this.shader('void main(){float x=abs(u.x-.5)*2.;gl_FragColor=vec4((c*pow(1.-x,1.6)*3.4+vec3(4.8)*smoothstep(.26,.0,x))*o,1.);}', { c: { value: new COL(c) } }); const mk = (A, B, ww, sub) => { const g = new THREE.BufferGeometry(), P = new Float32Array((N + 1) * 6), U = [], ix = []; for (let i = 0; i <= N; i++) { U.push(0, i / N, 1, i / N); if (i < N) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(P.length), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(ix); const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 7; o.add(me); const L = A.distanceTo(B); return () => { const d = B.clone().sub(A), vd = G.camera.position.clone().sub(A), sd = d.clone().cross(vd).normalize(); let ox = 0, oy = 0; for (let i = 0; i <= N; i++) { const u = i / N, env = Math.sin(u * PI) ** .6; ox = ox * .5 + rnds(jag) * L * .12; oy = oy * .5 + rnds(jag) * L * .12; const p = A.clone().lerp(B, u); p.x += ox * env; p.y += oy * env * .5; p.z += rnds(jag) * L * .05 * env; const k = ww * (sub ? 1 - u : 1); P.set([p.x - sd.x * k, p.y - sd.y * k, p.z - sd.z * k, p.x + sd.x * k, p.y + sd.y * k, p.z + sd.z * k], i * 6); } g.attributes.position.needsUpdate = true; }; }; const fs = [mk(a, b, w)]; const L = a.distanceTo(b); for (let i = 0; i < 3; i++) { const s = a.clone().lerp(b, rand(.2, .8)); fs.push(mk(s, s.clone().add(v3(rnds(.3), -rand(.1, .3), rnds(.3)).multiplyScalar(L)), w * .45, 1)); } let nx = 0; this.push(o, dur, (e, u) => { if (e.t >= nx) { fs.forEach(f => f()); nx = e.t + .04; } m.uniforms.o.value = (1 - u) * (.65 + Math.random() * .55); }); },
   strikeBolt(x, z, c = 0x8fd8ff, big = 1) { this.bolt(v3(x + rnds(2), 16, z + rnds(2)), v3(x, 0, z), c, .16 * big, .34, .34); this.bolt(v3(x + rnds(3), 15, z), v3(x, 0, z), c, .07 * big, .25, .5); this.light(x, 1.5, z, c, 160 * big, 7); this.ring(x, .05, z, c, 2.6 * big, .4); this.burst(x, .2, z, hdr(c, 4), 26, 8, { up: 3 }); this.decal(x, z, c, 1.2 * big, 5); this.smoke(x, .2, z, 5, 0x555060, 1.2); SND.play('thunder', .9, x); G.shake(.45 * big); POST.flash(c, .18 * big); },
-  explode(x, y, z, c, r = 2.5, o = {}) { const h = hdr(c, 3.8); this.sphere(x, y, z, c, r, .45); this.sphere(x, y, z, 0xffffff, r * .55, .24); this.ring(x, .06, z, c, r * 1.9, .55); this.ring(x, y, z, 0xffffff, r * 1.35, .36, [rnds(1.2), rand(TAU), rnds(1.2)]); this.burst(x, y, z, h, 40, r * 4.4, { up: 2.2, s: .17 }); if (r >= 2.4) for (let i = 0; i < 3; i++) this.bolt(v3(x, y, z), v3(x + rnds(r * 1.3), Math.max(.2, y + rand(-r * .4, r * 1.1)), z + rnds(r * 1.3)), c, .08, .25, .45); for (let i = 0; i < 12; i++) { const a = rand(TAU), v = rand(r * 1.6); this.p(x, y, z, Math.cos(a) * v, rand(3), Math.sin(a) * v, { k: 1, c: h, s: r * .4, s1: r * .9, l: rand(.2, .45), a: .8 }); } this.smoke(x, y, z, 9, o.sm || 0x4a4040, r * .85, r * 1.2); this.light(x, y + .5, z, c, 150, 8); if (y < 1.6) { this.decal(x, z, c, r * .75); this.debris(x, .3, z, 9, 5, 0x6b6460, .13); } SND.play(o.snd || 'boom', o.vol || 1, x); G.shake(o.sh ?? .7); POST.shock(x, y, z, .75); if (r >= 2.5) POST.ca = Math.max(POST.ca, .45); },
+  explode(x, y, z, c, r = 2.5, o = {}) { const h = hdr(c, 3.8); this.sphere(x, y, z, c, r, .45); this.sphere(x, y, z, 0xffffff, r * .55, .24); this.ring(x, .06, z, c, r * 1.9, .55); this.ring(x, y, z, 0xffffff, r * 1.35, .36, [rnds(1.2), rand(TAU), rnds(1.2)]); this.burst(x, y, z, h, 40, r * 4.4, { up: 2.2, s: .17 }); if (r >= 2.4) for (let i = 0; i < 3; i++) this.bolt(v3(x, y, z), v3(x + rnds(r * 1.3), Math.max(.2, y + rand(-r * .4, r * 1.1)), z + rnds(r * 1.3)), c, .08, .25, .45); for (let i = 0; i < 12; i++) { const a = rand(TAU), v = rand(r * 1.6); this.p(x, y, z, Math.cos(a) * v, rand(3), Math.sin(a) * v, { k: 1, c: h, s: r * .4, s1: r * .9, l: rand(.2, .45), a: .8 }); } this.smoke(x, y, z, 9, o.sm || 0x4a4040, r * .85, r * 1.2); this.light(x, y + .5, z, c, 150, 8); if (y < 1.8) { this.decal(x, z, c, r * .75); this.debris(x, .3, z, 11, 5.5, G.arena && G.arena.key === 'top' ? 0x589492 : 0x6b6460, .15); if (G.arena && G.arena.pil) for (const P of G.arena.pil) if (P.hp > 0 && !P.indes && Math.hypot(P.x - x, P.z - z) < r + 1.6) G.arena.breakPillar(P); } SND.play(o.snd || 'boom', o.vol || 1, x); G.shake(o.sh ?? .7); POST.shock(x, y, z, .75); if (r >= 2.5) POST.ca = Math.max(POST.ca, .45); },
   hit(x, y, z, c, pw = 1, dir) { const h = hdr(c, 3.8); this.p(x, y, z, 0, 0, 0, { c: hdr(c, 1.4), s: .85 * pw, s1: 1.85 * pw, l: .11 }); this.p(x, y, z, 0, 0, 0, { c: [3.2, 3.2, 3.2], s: .55 * pw, s1: .08, l: .12 }); for (let i = 0; i < 14 * pw; i++) { const a = rand(TAU), v = rand(3.5, 10) * pw; this.p(x, y, z, Math.cos(a) * v * .6 + (dir ? dir.x * 7.5 : 0), rnds(5) + 1.5, Math.sin(a) * v * .6 + (dir ? dir.z * 7.5 : 0), { k: 2, c: i % 3 ? h : [4.6, 4.2, 3.4], s: rand(.05, .14), s1: .01, l: rand(.15, .4), g: 12, d: 3, b: 1 }); } this.ring(x, y, z, c, 1.05 * pw, .22, [rnds(1.4), 0, rnds(1.4)]); if (pw >= 1.2) { this.ring(x, y, z, 0xffffff, .75 * pw, .16, [rnds(1.6), rand(TAU), rnds(1.6)]); POST.ca = Math.max(POST.ca, .3); } this.light(x, y, z, c, 36 * pw, 13); },
   spike(x, z, h = 1.6, dur = 1.3, lean = 0, ry = 0) { const g = this.spG || (this.spG = (() => { const l = []; const r = seeded(4); for (let i = 0; i < 6; i++) { const c = new THREE.ConeGeometry(i ? .1 : .19, i ? .35 + r() * .4 : 1, 6, 1).toNonIndexed(); c.translate(0, (i ? .35 + r() * .2 : 1) / 2 - .06, 0); if (i) { c.rotateZ(.35 + r() * .4); c.rotateY(i / 5 * TAU + r()); } l.push(c); } const m = THREE.mergeGeometries(l); m.computeVertexNormals(); return m; })()); const m = this.iceM || (this.iceM = new THREE.MeshPhysicalMaterial({ color: 0x9fd8ff, roughness: .1, metalness: 0, transparent: true, opacity: .86, emissive: 0x1c5a90, emissiveIntensity: .55, clearcoat: 1, flatShading: true })); const o = new THREE.Mesh(g, m); o.castShadow = true; o.position.set(x, -.05, z); o.rotation.set(0, ry, lean); this.push(o, dur, (e, u) => { const s = Math.min(1, e.t / .09); o.scale.set(h * .9 * s, h * s * (1 + .08 * Math.sin(Math.min(e.t * 30, PI))), h * .9 * s); if (!e.br && u > .85) { e.br = 1; this.shards(x, h * .4, z, 9); o.visible = false; } }); this.smoke(x, .1, z, 2, 0xd8ecff, .8, 1, .4); },
   shards(x, y, z, n = 14, pw = 4) { for (let i = 0; i < n; i++) this.p(x + rnds(.2), y + rnds(.4), z + rnds(.2), rnds(pw), rand(1, pw), rnds(pw), { k: 4, c: [1, 1.9, 2.8], s: rand(.05, .16), s1: .03, l: rand(.4, .9), g: 11, d: .8, b: 1 }); },
