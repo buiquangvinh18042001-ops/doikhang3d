@@ -5609,21 +5609,21 @@ const _col = new COL();
 const fwd = (f, d) => { const q = f.dir(); return [f.x + q.x * d, f.z + q.z * d]; };
 function kameBeam(f, len = 13, r = .36, dur = .65, dmg = 42, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noSnd = false) {
   if (!noSnd) SND.kame();
-  const q = f.dir(), off = 1.15 + r * 1.45, ox = f.x + q.x * off, oy = f.y + 1.22, oz = f.z + q.z * off;
+  const q = f.dir(), off = 1.45 + r * 1.55, ox = f.x + q.x * off, oy = f.y + 1.22, oz = f.z + q.z * off;
   const g = new THREE.Group(); g.position.set(ox, oy, oz); g.rotation.y = f.ang;
   const coreM = new THREE.MeshBasicMaterial({ color: new COL(coreCol).lerp(new COL(0xffffff), .35).multiplyScalar(1.9), transparent: true, opacity: .95, depthWrite: false });
   const midM = new THREE.MeshBasicMaterial({ color: new COL(coreCol).multiplyScalar(1.6), transparent: true, opacity: .82, blending: THREE.AdditiveBlending, depthWrite: false });
   const glowM = new THREE.MeshBasicMaterial({ color: new COL(glowCol).multiplyScalar(1.4), transparent: true, opacity: .62, blending: THREE.AdditiveBlending, depthWrite: false });
-  const sOrb = new THREE.Mesh(new THREE.SphereGeometry(r * 1.02, 22, 16), coreM);
-  const sGlow = new THREE.Mesh(new THREE.SphereGeometry(r * 1.45, 22, 16), glowM);
+  const sOrb = new THREE.Mesh(new THREE.SphereGeometry(r * .95, 22, 16), coreM);
+  const sGlow = new THREE.Mesh(new THREE.SphereGeometry(r * 1.35, 22, 16), glowM);
   g.add(sOrb, sGlow);
-  const bCore = new THREE.Mesh(new THREE.CylinderGeometry(r * .34, r * .34, 1, 18, 1, true).rotateX(PI / 2).translate(0, 0, .5), coreM);
-  const bMid = new THREE.Mesh(new THREE.CylinderGeometry(r * .58, r * .58, 1, 18, 1, true).rotateX(PI / 2).translate(0, 0, .5), midM);
-  const bGlow = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r * .92, 1, 18, 1, true).rotateX(PI / 2).translate(0, 0, .5), glowM);
+  const bCore = new THREE.Mesh(new THREE.CylinderGeometry(r * .48, r * .48, 1, 20, 1, true).rotateX(PI / 2).translate(0, 0, .5), coreM);
+  const bMid = new THREE.Mesh(new THREE.CylinderGeometry(r * .78, r * .78, 1, 20, 1, true).rotateX(PI / 2).translate(0, 0, .5), midM);
+  const bGlow = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r * 1.15, 1, 20, 1, true).rotateX(PI / 2).translate(0, 0, .5), glowM);
   g.add(bCore, bMid, bGlow);
-  const pts = [], pts2 = []; for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * TAU * 3.0; pts.push(v3(Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1, t)); pts2.push(v3(Math.cos(-a + PI) * r * 1.25, Math.sin(-a + PI) * r * 1.25, t)); }
-  const helix = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, r * .13, 6, false), midM);
-  const helix2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2), 44, r * .09, 6, false), glowM);
+  const pts = [], pts2 = []; for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * TAU * 3.0; pts.push(v3(Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25, t)); pts2.push(v3(Math.cos(-a + PI) * r * 1.4, Math.sin(-a + PI) * r * 1.4, t)); }
+  const helix = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 44, r * .16, 6, false), midM);
+  const helix2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2), 44, r * .11, 6, false), glowM);
   g.add(helix, helix2);
   const rings = [0, 1, 2].map(i => { const rg = new THREE.Mesh(new THREE.TorusGeometry(r * (1.25 + i * .45), r * .07, 8, 28), midM); rg.position.z = .35 + i * .6; g.add(rg); return rg; });
   const head = new THREE.Group();
@@ -5647,7 +5647,7 @@ function kameBeam(f, len = 13, r = .36, dur = .65, dmg = 42, coreCol = 0xe6f9ff,
     FX.light(ox + q.x * L * .5, oy, oz + q.z * L * .5, glowCol, 85 * fade, 12);
     if (Math.random() < dt * 45 && u < .85) { const d = rand(r * 1.1 + .4, L); FX.p(ox + q.x * d + rnds(r), oy + rnds(r), oz + q.z * d + rnds(r), -q.x * 6, rnds(2), -q.z * 6, { k: 2, c: hdr(glowCol, 4), s: r * .28, s1: .02, l: .22 }); }
     tk -= dt;
-    if (tk <= 0 && u < .85) { tk = .18; G.melee(f, { r: L + 1.2, arc: .48, dmg, kb: 4, up: 2, st: .6, heavy: 1, stun: .45, yr: 2.4, snd: 'boom' }); }
+    if (tk <= 0 && u < .85) { tk = .18; G.melee(f, { r: L + 1.5, arc: .65, dmg, kb: 4, up: 2, st: .6, heavy: 1, stun: .45, yr: 3.4, snd: 'boom' }); }
   });
 }
 function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol = 0xe6f9ff, glowCol = 0x38b6ff) {
@@ -5673,7 +5673,7 @@ function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol =
     G.shake(.45 + Math.min(1, c * .2));
     const q = f.dir();
     FX.ring(f.x + q.x * 1.0, 1.15, f.z + q.z * 1.0, 0x1e78ff, 1.8 + c * .5, .4, [PI / 2, f.ang, 0]);
-    kameBeam(f, baseLen * (1.1 + c * .2), baseR * (1.45 + c * .38), 4.0, Math.round(baseDmg * m), 0x3898ff, 0x0055ff, true);
+    kameBeam(f, baseLen * (1.3 + c * .25), baseR * (2.6 + c * .55), 4.0, Math.round(baseDmg * m), 0x3898ff, 0x0055ff, true);
   };
   f.scr = dt => {
     if (fired) return;
