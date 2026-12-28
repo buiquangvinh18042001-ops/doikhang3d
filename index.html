@@ -126,11 +126,13 @@ body.is-mob.playing{cursor:auto}
 #mbS2{right:48px;bottom:142px;width:48px;height:48px}
 #mbUlt{right:2px;bottom:148px;width:56px;height:56px;border-color:rgba(255,205,80,.65)}
 #mbAwk{right:164px;bottom:124px;width:52px;height:52px;border-color:rgba(150,225,255,.6)}
+#uiCutscene{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:999;background:#000;display:none;pointer-events:none}
+#uiCutscene.on{display:block}
 @media(max-height:420px){#joy{width:108px;height:108px;left:14px;bottom:12px}#mBtns{transform:scale(.86);transform-origin:bottom right;right:10px;bottom:8px}}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas><div id="fx"></div>
+<canvas id="cv"></canvas><div id="fx"></div><video id="uiCutscene" src="goku-ui-cutscene.mp4" playsinline preload="auto"></video>
 <div id="hud">
  <div class="ph" id="p0"><div class="face"></div><div><div class="ln"><span class="nm"></span><span class="tt"></span><span class="pips"><i class="pip"></i><i class="pip"></i></span></div><div class="br hp"><u></u><i></i></div><div class="sm"><div class="br en"><i></i></div><div class="br gu"><i></i></div></div><div class="br ra"><i></i></div><div class="br ui"><i></i></div></div><div class="sts"></div><div class="sks"></div></div>
  <div id="tm"><div id="time">99</div></div>
@@ -6708,37 +6710,36 @@ const G = {
   startClash(f, o) { this.clash = { a: f, b: o, t: 0, v: 0, s: 0 }; f.set_('pose'); o.set_('pose'); f.pclip = f.wt === 'fist' ? 'punchR' : 'thrust'; o.pclip = o.wt === 'fist' ? 'punchR' : 'thrust'; f.pt = o.pt = .2; f.ang = f.to(); o.ang = o.to(); const mx = (f.x + o.x) / 2, mz = (f.z + o.z) / 2, q = f.dir(); f.x = mx - q.x * 1.25; f.z = mz - q.z * 1.25; o.x = mx + q.x * 1.25; o.z = mz + q.z * 1.25; f.kx = f.kz = o.kx = o.kz = 0; SND.play('parry', 1); SND.play('heavy', 1); POST.shock(mx, 1.2, mz, 1); FX.sphere(mx, 1.2, mz, 0xffffff, 2.4, .4); this.shake(.9); UI.clash(true); },
   stepClash(dt, Ia, Ib) { const C = this.clash; C.t += dt; const [L, R] = C.a.side === 0 ? [C.a, C.b] : [C.b, C.a]; const pr = (f, I) => f.isAI ? (Math.random() < dt * [4.2, 6.4, 8.4, 10.5][this.diff] ? 1 : 0) : (I.light || I.heavy ? 1 : 0); C.v += (pr(L, Ia) - pr(R, Ib)) * .062; const mx = (L.x + R.x) / 2 , mz = (L.z + R.z) / 2, q = L.dir(); const cx = mx + q.x * C.v * .3, cz = mz + q.z * C.v * .3; C.s -= dt; if (C.s <= 0) { C.s = .05; FX.hit(cx, 1.25, cz, Math.random() < .5 ? L.c : R.c, .8); FX.bolt(v3(cx, 1.25, cz), v3(cx + rnds(2), rand(.2, 3), cz + rnds(2)), Math.random() < .5 ? L.c : R.c, .04, .15); this.shake(.13); if (Math.random() < .5) SND.play('clang', .35, cx); } FX.aura(L, L.c, dt, .7); FX.aura(R, R.c, dt, .7); POST.rb = .35; UI.clashV(C.v); if (Math.abs(C.v) >= 1 || C.t > 3) { const w = C.v >= 0 ? L : R, l = w.opp; this.clash = null; UI.clash(false); w.end(); w.start({ clip: w.wt === 'fist' ? 'punchL' : 'slashA', kind: 'heavy', dur: .4, sp: 1.3, tr: [.03, .3], hits: [], ev: [] }); l.end(); FX.explode((L.x + R.x) / 2, 1.1, (L.z + R.z) / 2, w.c, 3, { sh: 1.2 }); this.dmg(w, l, { dmg: 120, kb: 15, up: 5, heavy: 1, stun: .8, st: 1, proj: 1 }); w.rage = Math.min(100, w.rage + 20); this.slow(.25, .4); this.word('ÁP ĐẢO!', w, 2); } },
   startCine(f) { this.cine = { f, t: 0 }; this.lock = true; f.set_('pose'); f.pclip = 'castUp'; f.pt = 0; f.ang = f.to(); f.inv = 3; f.kx = f.kz = 0; UI.cine(f); SND.play('power', 1.1); SND.play('gong', .7); SND.duckT(.35); },
-  startUICine(f) { this.cine = { f, t: 0, ui: 1, rt: 0, p2: 0, done: 0 }; this.lock = true; f.set_('pose'); f.pclip = 'charge'; f.pt = 0; f.ang = f.to(); f.inv = 6; f.kx = f.kz = 0; f.y = 0; f.vy = 0; SND.uiMusic(true); SND.play('power', 1.45, f.x, .95); SND.play('roar', 1.4, f.x, .92); FX.ring(f.x, .08, f.z, 0xe8f6ff, 5, .7); this.shake(.5); },
+  startUICine(f) { this.cine = { f, t: 0, ui: 1, rt: 0, vOn: 0, vDone: 0, done: 0 }; this.lock = true; f.set_('pose'); f.pclip = 'charge'; f.pt = 0; f.ang = f.to(); f.inv = 25; f.kx = f.kz = 0; f.y = 0; f.vy = 0; SND.play('power', 1.45, f.x, .95); FX.ring(f.x, .08, f.z, 0xe8f6ff, 5, .7); this.shake(.5); },
   stepCine(dt) {
     const C = this.cine; C.t += dt;
     if (C.ui) {
-      const f = C.f, t = C.t; C.rt -= dt;
-      if (C.rt <= 0) { C.rt = .35; FX.ring(f.x, .06, f.z, t < 1.5 ? 0x9fe4ff : 0xffffff, t < 3.3 ? 3.8 : 5.2, .55); }
-      if (t < 1.5) {
+      const f = C.f, t = C.t, v = $('uiCutscene');
+      if (t < .4) {
         f.pclip = 'charge'; f.pt = (t * .8) % .6;
-        FX.aura(f, 0xffd23f, dt, 1.3); FX.aura(f, 0xe8f6ff, dt, 1.1);
-        this.trauma = Math.max(this.trauma, .18);
-      } else if (t < 3.3) {
-        if (!C.p2) { C.p2 = 1; SND.play('thunder', 1.25, f.x); SND.play('power', 1.45, f.x, 1.12); FX.pillar(f.x, f.z, 0xe8f6ff, 2.2, 16, 1.8); }
-        f.pclip = 'castUp'; f.pt = Math.min(.45, (t - 1.5) * .35);
-        f.y = lerp(0, .9, smooth(1.5, 3.2, t));
-        FX.aura(f, 0xffffff, dt, 2.4); FX.aura(f, 0x7fd4ff, dt, 1.4);
-        if (Math.random() < dt * 16) FX.bolt(v3(f.x + rnds(1.2), f.y + rand(.2, 2.4), f.z + rnds(1.2)), v3(f.x + rnds(1.2), f.y + rand(.2, 2.4), f.z + rnds(1.2)), 0xd8f2ff, .06, .18);
-        if (Math.random() < dt * 40) FX.p(f.x + rnds(.9), f.y + rand(.1, 2.1), f.z + rnds(.9), rnds(.4), rand(2.5, 5), rnds(.4), { c: [4.2, 4.7, 5.4], s: rand(.2, .38), l: .6 });
-        this.trauma = Math.max(this.trauma, .38);
-      } else {
-        if (!C.done) {
-          C.done = 1; f.awk = 30; f.uiDodge = 50; f.uiBar = 100; f.setUI(true);
-          FX.pillar(f.x, f.z, 0xe8f6ff, 2.8, 18, 1.6); FX.explode(f.x, f.y + 1, f.z, 0xe8f6ff, 4.8, { sh: 1.4, vol: 1.45 }); FX.ring(f.x, .08, f.z, 0xffffff, 11, 1.0);
-          POST.flash(0xffffff, 1.1); POST.shock(f.x, f.y + 1, f.z, 1.2); POST.rb = 1.2; this.shake(1.1);
-          SND.play('boom', 1.45, f.x); SND.play('gong', 1.15, f.x); SND.play('thunder', 1.1, f.x);
-          this.banner('BẢN NĂNG VÔ CỰC', 'Goku · Thần (30s)', 0xe8f6ff);
-        }
-        f.pclip = 'idle'; f.pt = (t - 3.3) * .8; f.y = lerp(.9, 0, smooth(3.3, 4.6, t));
-        FX.aura(f, 0xffffff, dt, 2.6); FX.aura(f, 0x7fd4ff, dt, 1.3);
-        if (Math.random() < dt * 35) FX.p(f.x + rnds(.7), f.y + rand(.1, 2.0), f.z + rnds(.7), rnds(.3), rand(1.8, 3.6), rnds(.3), { c: [4.2, 4.6, 5.2], s: rand(.18, .34), l: .52 });
+        FX.aura(f, 0xffd23f, dt, 1.5); FX.aura(f, 0xe8f6ff, dt, 1.3);
+        this.trauma = Math.max(this.trauma, .22);
+        return;
       }
-      if (t >= 5.0) {
+      if (!C.vOn) {
+        C.vOn = 1;
+        if (v) {
+          v.muted = false; v.volume = SND.vol.sfx > 0 ? 1 : 0;
+          v.currentTime = 0; v.classList.add('on');
+          v.onended = () => { C.vDone = 1; };
+          v.onerror = () => { C.vDone = 1; };
+          const p = v.play(); if (p && p.catch) p.catch(() => { C.vDone = 1; });
+        } else C.vDone = 1;
+      }
+      if (!C.vDone && !(v && v.ended) && t < 20) return;
+      if (v) { v.pause(); v.classList.remove('on'); v.onended = v.onerror = null; }
+      if (!C.done) {
+        C.done = 1; f.awk = 30; f.uiDodge = 50; f.uiBar = 100; f.setUI(true);
+        SND.uiMusic(true);
+        FX.pillar(f.x, f.z, 0xe8f6ff, 2.8, 18, 1.6); FX.explode(f.x, f.y + 1, f.z, 0xe8f6ff, 4.8, { sh: 1.4, vol: 1.45 }); FX.ring(f.x, .08, f.z, 0xffffff, 11, 1.0);
+        POST.flash(0xffffff, 1.1); POST.shock(f.x, f.y + 1, f.z, 1.2); POST.rb = 1.2; this.shake(1.1);
+        SND.play('boom', 1.45, f.x); SND.play('gong', 1.15, f.x); SND.play('thunder', 1.1, f.x);
+        this.banner('BẢN NĂNG VÔ CỰC', 'Goku · Thần (30s)', 0xe8f6ff);
         this.cine = null; this.lock = false; f.y = 0; f.vy = 0; f.en = 100; f.guard = 100; f.inv = 1.2; f.end();
         if (f.dist < 4.5) { const o = f.opp, a = f.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; }
       }
@@ -6750,7 +6751,7 @@ const G = {
   endRound(w) { if (this.state !== 'fight') return; this.state = 'ko'; this.stT = 0; this.winner = w; if (w) { this.wins[w.side]++; this.slow(.16, 1.5); POST.flash(0xffffff, 1.2); POST.rb = 1.3; this.shake(1.2); SND.play('gong', 1); SND.play('boom', 1); UI.big('HẠ GỤC', w.c); } else UI.big('HẾT GIỜ', 0xffffff); SND.uiMusic(false); SND.topMusic(false); SND.music(null); UI.pips(); },
   // --- bắt đầu ---
   setArena(k) { if (this.arena && this.arena.key === k) return; if (this.arena) this.arena.dispose(); this.arenaKey = k; this.arena = new Arena(k); this.scene.add(this.arena.g); const T = this.arena.T; this.scene.environment = this.arena.env; this.scene.environmentIntensity = T.env; this.scene.fog = new THREE.FogExp2(T.fog, T.fogD); if (this.fs) this.fs.forEach(f => f.lit()); POST.bloom.strength = T.bloom; SND.amb(T.amb); },
-  resetRound() { SND.uiMusic(false); this.list = []; this.projs.forEach(p => p.mesh && p.mesh.removeFromParent()); this.projs = []; this.zones = []; this.orbs.forEach(o => o.m.removeFromParent()); this.orbs = []; this.clash = this.cine = this.ultCam = null; this.lock = false; this.push.x = this.push.z = 0; this.ts = 1; this.hs = 0; this.haz = rand(12, 18); this.orbT = 9; this.time = 99; this.pull = this.ultT = 0; POST.des = 0; FX.clear(); this.arena.resetPillars(); for (const f of this.fs) { f.scr = null; f.slam = 0; f.reset(); f.rig.cloth.forEach(c => c.init = false); } this.state = 'fight'; UI.clash(false); UI.cine(null); UI.pips(); this.lastSec = -1; },
+  resetRound() { SND.uiMusic(false); const uv = $('uiCutscene'); if (uv) { uv.pause(); uv.classList.remove('on'); } this.list = []; this.projs.forEach(p => p.mesh && p.mesh.removeFromParent()); this.projs = []; this.zones = []; this.orbs.forEach(o => o.m.removeFromParent()); this.orbs = []; this.clash = this.cine = this.ultCam = null; this.lock = false; this.push.x = this.push.z = 0; this.ts = 1; this.hs = 0; this.haz = rand(12, 18); this.orbT = 9; this.time = 99; this.pull = this.ultT = 0; POST.des = 0; FX.clear(); this.arena.resetPillars(); for (const f of this.fs) { f.scr = null; f.slam = 0; f.reset(); f.rig.cloth.forEach(c => c.init = false); } this.state = 'fight'; UI.clash(false); UI.cine(null); UI.pips(); this.lastSec = -1; },
   startMatch() { this.dm = this.mode === 'ai' || this.mode === 'arcade' ? [1, [.6, .85, 1, 1.2][this.diff]] : [1, 1]; this.train = this.mode === 'train'; this.fs[0].isAI = this.mode === 'demo'; this.fs[1].isAI = this.mode !== 'pvp'; this.round = 1; this.wins = [0, 0]; this.startRound(); },
   startRound() { this.resetRound(); if (this.round > 1 && this.kr) this.fs.forEach((f, i) => f.rage = this.kr[i]); this.state = 'intro'; this.stT = 0; this.lock = true; UI.hud(true); UI.sync(); UI.big(this.train ? 'LUYỆN TẬP' : `HIỆP ${this.round}`, 0xffd27a); SND.play('gong', .8); SND.music('fight'); SND.topMusic(this.arenaKey === 'top'); },
   demo() { this.mode = 'demo'; this.train = false; this.dm = [.6, .6]; this.diff0 = this.diff; this.fs[0].isAI = this.fs[1].isAI = true; this.resetRound(); UI.hud(false); SND.topMusic(false); SND.music('menu'); },
