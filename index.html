@@ -5673,7 +5673,7 @@ function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol =
     const held = f.isAI ? ch < aiHold : (f.inp && f.inp.skH && f.inp.skH[idx]);
     if ((!held && ch >= .16) || ch >= maxCh) {
       fired = 1; f.scr = null; f.at = .26; f.A.dur = 4.15;
-      if (ks) ks.loop = false;
+      if (ks) { ks.loop = false; ks.pause(); ks.currentTime = 0; }
       const c = Math.min(5.0, ch), m = 1 + c * .45;
       SND.play('boom', 1.1, f.x, isSuper ? .9 : 1.05);
       if (isSuper || c > 1) { SND.play('thunder', .7, f.x); POST.flash(0x0099ff, .35 + Math.min(.5, c * .12)); }
