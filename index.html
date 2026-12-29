@@ -4509,6 +4509,25 @@ const WEAPONS = {
 const LOOKS = {
   viem: { bare: S_.box(0, 1.48, 0, 1, .5, 1), scale: 1.04, weapon: 'fist', skin: 0xefc0a0, eye: 0x1e1b18, build() {
     const B = bodySDF({ m: 1.15 });
+    const baseHair = S_.un(.009,
+      hairCap(.016, 1.765),
+      // Đỉnh đầu & bên trái (3 chỏm cong lớn đặc trưng của Goku dạng thường)
+      strand([.01, 1.84, -.015, .048], [-.01, 1.97, -.03, .04], [-.04, 2.08, -.05, .014], [-.06, 2.12, -.06, .003]),
+      strand([-.02, 1.83, -.01, .048], [-.08, 1.94, -.02, .042], [-.15, 2.02, -.03, .016], [-.21, 2.04, -.04, .003]),
+      strand([-.055, 1.79, -.015, .046], [-.15, 1.84, -.03, .038], [-.23, 1.86, -.04, .014], [-.27, 1.85, -.05, .003]),
+      strand([-.06, 1.75, -.025, .04], [-.14, 1.75, -.045, .032], [-.21, 1.73, -.06, .012], [-.24, 1.71, -.07, .003]),
+      // Bên phải (3 chỏm ngắn hơn xòe sang ngang)
+      strand([.045, 1.81, -.015, .042], [.12, 1.85, -.03, .034], [.19, 1.86, -.045, .012], [.22, 1.84, -.05, .003]),
+      strand([.06, 1.77, -.02, .038], [.14, 1.78, -.04, .03], [.21, 1.77, -.055, .01], [.235, 1.75, -.06, .003]),
+      strand([.055, 1.735, -.03, .034], [.12, 1.715, -.055, .026], [.17, 1.69, -.075, .009], [.19, 1.67, -.08, .003]),
+      // Chỏm tóc sau gáy
+      strand([0, 1.78, -.07, .044], [0, 1.74, -.15, .034], [0, 1.68, -.21, .004]),
+      S_.mir(strand([.04, 1.77, -.06, .038], [.08, 1.72, -.14, .028], [.11, 1.66, -.19, .004])),
+      // 3 lọn tóc mái rủ trước trán
+      strand([.018, 1.81, .062, .024], [.012, 1.765, .098, .015], [.005, 1.725, .105, .003]),
+      strand([-.015, 1.81, .062, .022], [-.022, 1.768, .096, .014], [-.028, 1.732, .10, .003]),
+      strand([.042, 1.8, .055, .02], [.052, 1.755, .088, .012], [.056, 1.72, .088, .002])
+    );
     const ssjHair = S_.un(.008,
       hairCap(.016, 1.765),
       // Đỉnh đầu & chỏm tóc dựng đứng (SSJ2)
@@ -4543,31 +4562,30 @@ const LOOKS = {
       strand([.006, 1.805, .068, .024], [-.01, 1.735, .118, .014], [-.022, 1.665, .112, .002])
     );
     return { B, jaw: 1.08, parts: [
-      // Quần võ phục cam thụng (gọn gàng vùng háng, không bị cấn/gồ giữa hai đùi)
-      ['cloth', 0xe86408, S_.un(.03, pants(.104, .084, .33), S_.ell(0, .92, -.005, .145, .095, .112)), .013],
+      // Quần võ phục cam rực có nếp gấp ngang đặc trưng
+      ['cloth', 0xf26419, S_.disp(S_.un(.03, pants(.108, .088, .33), S_.ell(0, .92, -.005, .148, .096, .114)), fold(.004, 42)), .013],
       // Vạt áo võ phục cam phủ nhẹ qua hông dưới đai lưng
-      ['cloth', 0xe86408, S_.int(S_.off(B, .022), S_.box(0, .94, 0, .21, .065, .18)), .011, ['hips', 'spine']],
-      // Áo lót xanh đậm (cổ tròn khoét nhẹ lộ cơ ngực)
-      ['cloth', 0x162a4a, S_.int(S_.off(B, .012), S_.sub(S_.box(0, 1.24, 0, .21, .25, .25), S_.ell(0, 1.49, .085, .08, .085, .1), .01)), .011, ['chest', 'spine', 'hips']],
+      ['cloth', 0xf26419, S_.int(S_.off(B, .022), S_.box(0, .94, 0, .21, .065, .18)), .011, ['hips', 'spine']],
+      // Áo lót xanh dương (cổ tròn khoét nhẹ lộ cơ ngực + tay áo ngắn xanh dương)
+      ['cloth', 0x164a9a, S_.un(.008, S_.int(S_.off(B, .012), S_.sub(S_.box(0, 1.24, 0, .21, .25, .25), S_.ell(0, 1.49, .085, .08, .085, .1), .01)), S_.mir(S_.int(S_.off(B, .018), S_.box(.215, 1.43, 0, .06, .055, .12)))), .011, ['chest', 'spine', 'hips', 'uaR', 'uaL']],
       // Áo võ phục cam không tay cổ chữ V
-      ['cloth', 0xeb680a, S_.disp(S_.int(S_.off(B, .019), S_.sub(S_.box(0, 1.24, 0, .225, .255, .25), S_.un(.01, S_.ell(0, 1.48, .11, .095, .14, .11), S_.box(0, 1.5, .1, .052, .11, .09)), .01)), fold(.003, 50)), .011, ['chest', 'spine', 'hips']],
+      ['cloth', 0xf26419, S_.disp(S_.int(S_.off(B, .019), S_.sub(S_.box(0, 1.24, 0, .225, .255, .25), S_.un(.01, S_.ell(0, 1.48, .11, .095, .14, .11), S_.box(0, 1.5, .1, .052, .11, .09)), .01)), fold(.003, 50)), .011, ['chest', 'spine', 'hips']],
       // Vai áo cam ngắn
-      ['cloth', 0xeb680a, S_.mir(S_.int(S_.off(B, .02), S_.box(.195, 1.45, 0, .055, .055, .12))), .01, ['chest', 'uaR', 'uaL']],
-      // Đai lưng & băng cổ tay xanh đậm
-      ['cloth', 0x162a4a, S_.uni(beltY(B, 1.0, .058, .032), S_.int(alongArm(.78, .95, .048, .042), S_.box(0, 1.2, 0, 1, 1, 1))), .009],
-      // Ủng võ sĩ xanh đậm + đế đỏ + viền vàng
-      ['leather', 0x162844, boots(.37, .064), .01],
-      ['leather', 0xc9261c, S_.sub(S_.mir(S_.cap(.1, .022, -.045, .1, .018, .135, .047, .044)), S_.box(0, -.1, 0, 1, .1, 1, .001), .005), .009, ['ftR', 'ftL']],
-      ['cloth', 0xe6a828, S_.mir(S_.un(.005, S_.cap(.1, .35, .055, .1, .09, .052, .011, .009), S_.int(S_.cap(.1, .15, 0, .1, .12, 0, .068, .068), S_.box(.1, .135, 0, .1, .015, .1)))), .008, ['shR', 'shL', 'ftR', 'ftL']],
+      ['cloth', 0xf26419, S_.mir(S_.int(S_.off(B, .02), S_.box(.195, 1.45, 0, .055, .055, .12))), .01, ['chest', 'uaR', 'uaL']],
+      // Đai lưng & băng cổ tay xanh dương
+      ['cloth', 0x164a9a, S_.uni(beltY(B, 1.0, .062, .034), S_.int(alongArm(.78, .95, .05, .044), S_.box(0, 1.2, 0, 1, 1, 1))), .009],
+      // Ủng võ sĩ xanh dương + dây buộc đỏ cổ chân + viền & đế vàng
+      ['leather', 0x164a9a, boots(.37, .064), .01],
+      ['leather', 0xd42626, S_.mir(S_.int(S_.cap(.1, .14, 0, .1, .115, 0, .07, .07), S_.box(.1, .132, 0, .12, .016, .12))), .008, ['shR', 'shL', 'ftR', 'ftL']],
+      ['cloth', 0xf5c828, S_.mir(S_.un(.005, S_.cap(.1, .35, .056, .1, .03, .054, .011, .009), S_.int(S_.cap(.1, .375, 0, .1, .35, 0, .069, .069), S_.box(.1, .368, 0, .12, .016, .12)), S_.sub(S_.cap(.1, .02, -.045, .1, .016, .135, .047, .044), S_.box(0, -.1, 0, 1, .1, 1, .001), .004))), .008, ['shR', 'shL', 'ftR', 'ftL']],
       // Bàn tay trần
-      ['skin', 0xefc0a0, 'hand', .006],
-      // Tóc & lông mày đen đặc trưng của Goku + tóc dài SSJ3
+      ['skin', 0xf2bfa0, 'hand', .006],
+      // Tóc Goku dạng 1 + tóc SSJ/SSG/SSB + tóc dài SSJ3 + lông mày đen
+      ['hair', 0x16171b, baseHair, .006, HB],
       ['hair', 0x141418, ssjHair, .006, HB],
       ['hair', 0xf7cf36, ssj3Hair, .008, HB],
       ['hair', 0x141418, brows, .004, HB]],
-      cloth: [
-        { bone: 'hips', a: v3(-.06, 1.0, .145), b: v3(.02, 1.0, .145), len: .32, nx: 4, ny: 6, flare: 1.2, color: 0xffffff, map: clothMap('plain', 0x162a4a, 0x223e6b) }
-      ] }; } },
+      cloth: [] }; } },
   loi: { scale: .99, weapon: 'fist', skin: 0xefc0a0, eye: 0x26e8b8, build() {
     const B = bodySDF({ m: 1.12 });
     // Tóc Vegeta dựng thẳng hình ngọn lửa + đỉnh trán chữ M
@@ -4783,7 +4801,7 @@ class Rig {
     this.root = new THREE.Group(); this.root.scale.setScalar(L.scale);
     this.bones = BN.map(n => { const b = new THREE.Bone(); b.position.copy(J[n]); this.root.add(b); return b; });
     this.skel = new THREE.Skeleton(this.bones, BN.map(n => new THREE.Matrix4().makeTranslation(-J[n].x, -J[n].y, -J[n].z)));
-    this.meshes = G.parts.map(p => { const m = new THREE.SkinnedMesh(p.geo, p.mat.userData.isGlow ? p.mat.clone() : p.mat); if (p.mat.userData.isGlow) m.material.userData = { ...p.mat.userData }; m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; if (m.material.color.getHex() === 0xf7cf36) { m.visible = false; m.userData._ssj3 = 1; } this.root.add(m); return m; });
+    this.meshes = G.parts.map(p => { const m = new THREE.SkinnedMesh(p.geo, p.mat.userData.isGlow ? p.mat.clone() : p.mat); if (p.mat.userData.isGlow) m.material.userData = { ...p.mat.userData }; m.bind(this.skel, new THREE.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; if (m.material.color.getHex() === 0xf7cf36) { m.visible = false; m.userData._ssj3 = 1; } if (key === 'viem' && m.material.color.getHex() === 0x16171b) { m.userData._baseH = 1; } if (key === 'viem' && m.material.color.getHex() === 0x141418) { m.geometry.computeBoundingBox(); if (m.geometry.boundingBox.max.y >= 1.76) { m.visible = false; m.userData._ssjH = 1; } } this.root.add(m); return m; });
     this.glows = this.meshes.filter(m => m.material.userData.isGlow).map(m => m.material); this.uGlow = { value: new COL(0, 0, 0) };
     this.meshes = this.meshes.map(m => { if (!m.material.userData.isGlow) { const o = m.material, n = o.clone(); n.onBeforeCompile = s => { o.onBeforeCompile(s); s.uniforms.uGlow = this.uGlow; }; n.customProgramCacheKey = o.customProgramCacheKey; m.material = n; } return m; });
     this.eyes = [-1, 1].map(x => { const m = L.eyeGlow ? MATS.glow(L.eye, 9) : new THREE.MeshPhysicalMaterial({ map: eyeTexture(L.eye), roughness: .08, clearcoat: 1, emissive: L.eye, emissiveIntensity: 0 }); const e = new THREE.Mesh(new THREE.SphereGeometry(L.eyeGlow ? .011 : .0165, 20, 14), m); e.position.set(x * .032 - J.head.x, 1.7115 - J.head.y, (L.eyeGlow ? .083 : .0705) - J.head.z); this.bones[BI.head].add(e); return e; });
@@ -5380,13 +5398,13 @@ class Fighter {
   setGokuForm(form) {
     if (this.key !== 'viem' || !this.rig) return;
     const cfg = {
-      base:   { h: 0x141418, e: 0x1e1b18, s3: false, br: true,  sh: false, sc: [1, 1, 1], ult: this.H.ult, sk: this.H.sk.map(s => s[0]) },
-      ssj2:   { h: 0xf7d038, e: 0x26e8b8, s3: false, br: true,  sh: false, sc: [1, 1, 1], ult: 'Siêu Long Quyền', sk: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] },
-      ssj3:   { h: 0xfad038, e: 0x26e8b8, s3: true,  br: false, sh: false, sc: [1, 1, 1], ult: 'Siêu Long Quyền', sk: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'] },
-      ssg:    { h: 0xe81e2c, e: 0xff2a3a, s3: false, br: true,  sh: false, sc: [.98, 1.01, .98], ult: 'Thần Hỏa Bạo Phá', sk: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'] },
-      ssb:    { h: 0x18a8ff, e: 0x38d4ff, s3: false, br: true,  sh: false, sc: [1.02, 1.01, 1.02], ult: 'Kaioken Lam Thần Pháo', sk: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'] },
-      uisign: { h: 0x181b24, e: 0xd8f0ff, s3: false, br: true,  sh: false, sc: [1.03, 1.01, 1.03], ult: 'Bản Năng Phá Giới', sk: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'] },
-      ui:     { h: 0xeaf4ff, e: 0xd8f0ff, s3: false, br: true,  sh: true,  sc: [1.07, 1.03, 1.08], ult: 'Vô Cực Đại', sk: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'] }
+      base:   { h: 0x16171b, e: 0x1e1b18, s3: false, bh: true,  br: true,  sh: false, sc: [1, 1, 1], ult: this.H.ult, sk: this.H.sk.map(s => s[0]) },
+      ssj2:   { h: 0xf7d038, e: 0x26e8b8, s3: false, bh: false, br: true,  sh: false, sc: [1, 1, 1], ult: 'Siêu Long Quyền', sk: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] },
+      ssj3:   { h: 0xfad038, e: 0x26e8b8, s3: true,  bh: false, br: false, sh: false, sc: [1, 1, 1], ult: 'Siêu Long Quyền', sk: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'] },
+      ssg:    { h: 0xe81e2c, e: 0xff2a3a, s3: false, bh: false, br: true,  sh: false, sc: [.98, 1.01, .98], ult: 'Thần Hỏa Bạo Phá', sk: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'] },
+      ssb:    { h: 0x18a8ff, e: 0x38d4ff, s3: false, bh: false, br: true,  sh: false, sc: [1.02, 1.01, 1.02], ult: 'Kaioken Lam Thần Pháo', sk: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'] },
+      uisign: { h: 0x181b24, e: 0xd8f0ff, s3: false, bh: true,  br: true,  sh: false, sc: [1.03, 1.01, 1.03], ult: 'Bản Năng Phá Giới', sk: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'] },
+      ui:     { h: 0xeaf4ff, e: 0xd8f0ff, s3: false, bh: true,  br: true,  sh: true,  sc: [1.07, 1.03, 1.08], ult: 'Vô Cực Đại', sk: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'] }
     }[form] || {};
     const sc = this.rig.look.scale;
     this.rig.root.scale.set(sc * cfg.sc[0], sc * cfg.sc[1], sc * cfg.sc[2]);
@@ -5394,9 +5412,10 @@ class Fighter {
       const col = m.material.color.getHex();
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
       if (m.userData._ssj3) { m.visible = cfg.s3; if (cfg.s3) m.material.color.setHex(cfg.h); return; }
-      if (m.geometry.boundingBox.max.y < 1.76 && (col === 0x141418 || m.userData._uiH)) { m.visible = cfg.br; m.userData._brow = 1; }
-      if (m.userData._uiH || col === 0x141418) { m.material.color.setHex(cfg.h); m.userData._uiH = 1; }
-      else if (col === 0xeb680a || (col === 0x162a4a && m.geometry.boundingBox.max.y > 1.25)) m.visible = !cfg.sh;
+      if (m.userData._baseH) { m.visible = cfg.bh; m.material.color.setHex(cfg.h); return; }
+      if (m.userData._ssjH) { m.visible = !cfg.s3 && !cfg.bh; m.material.color.setHex(cfg.h); return; }
+      if (m.geometry.boundingBox.max.y < 1.76 && (col === 0x141418 || m.userData._uiH)) { m.visible = cfg.br; m.material.color.setHex(cfg.h); m.userData._uiH = 1; }
+      else if (col === 0xf26419 || (col === 0x164a9a && m.geometry.boundingBox.max.y > 1.25)) m.visible = !cfg.sh;
     });
     this.rig.eyes.forEach(e => { e.material.color.setHex(cfg.e); e.material.emissive.setHex(cfg.e); });
     if (this.dom && this.dom.sk) {
