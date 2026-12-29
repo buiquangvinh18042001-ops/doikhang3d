@@ -5555,9 +5555,9 @@ class Fighter {
       if (this.dom.sk[3]) this.dom.sk[3].querySelector('span').textContent = mode === 'full' ? 'Mũi Tên Indra' : this.H.ult;
     }
   }
-  awaken(force = false) { const isGoku = this.key === 'viem', isSasuke = this.key === 'uminh'; if (this.awkU || G.cine || (!force && ((!isGoku && !isSasuke && this.hp > this.max * .42) || (isGoku && this.hp > this.max * .42 && this.uiBar < 100) || (isSasuke && this.hp > this.max * .42 && this.rage < 50))) || !(this.canAct || this.state === 'hit' || this.state === 'charge')) return; this.awkU = true; if (isGoku) { G.startUICine(this); return; } this.awk = isSasuke ? 30 : 14; if (isSasuke) { this.setSusanoo('rib'); this.armT = 30; } this.en = 100; this.guard = 100; this.inv = 1.1; this.set_('cineA', .85); G.slow(.35, .5); const ac = isSasuke ? 0x8a38ff : this.c; FX.pillar(this.x, this.z, ac, 2.2, 13, 1.5); FX.explode(this.x, .9, this.z, ac, 3.8); FX.ring(this.x, .08, this.z, ac, 9, .9); SND.play('power', 1, this.x); SND.play('thunder', .6, this.x); G.banner(isSasuke ? 'SUSANOO · DẠNG CUNG' : 'THỨC TỈNH', isSasuke ? 'Sasuke · Cung Tiễn' : this.H.name, ac); POST.rb = 1; if (this.dist < 4.5) { const o = this.opp, a = this.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; } }
+  awaken(force = false) { const isGoku = this.key === 'viem', isSasuke = this.key === 'uminh'; if (this.awkU || G.cine || (!force && ((!isGoku && !isSasuke && this.hp > this.max * .42) || (isGoku && this.hp > this.max * .42 && this.uiBar < 100) || (isSasuke && this.hp > this.max * .42 && this.rage < 50))) || !(this.canAct || this.state === 'hit' || this.state === 'charge')) return; this.awkU = true; if (G.mode === 'online' && NET.role === 'host') NET.send({ t: 'awk', side: this.side }); if (isGoku) { G.startUICine(this); return; } this.awk = isSasuke ? 30 : 14; if (isSasuke) { this.setSusanoo('rib'); this.armT = 30; } this.en = 100; this.guard = 100; this.inv = 1.1; this.set_('cineA', .85); G.slow(.35, .5); const ac = isSasuke ? 0x8a38ff : this.c; FX.pillar(this.x, this.z, ac, 2.2, 13, 1.5); FX.explode(this.x, .9, this.z, ac, 3.8); FX.ring(this.x, .08, this.z, ac, 9, .9); SND.play('power', 1, this.x); SND.play('thunder', .6, this.x); G.banner(isSasuke ? 'SUSANOO · DẠNG CUNG' : 'THỨC TỈNH', isSasuke ? 'Sasuke · Cung Tiễn' : this.H.name, ac); POST.rb = 1; if (this.dist < 4.5) { const o = this.opp, a = this.to(); o.kx = Math.sin(a) * 14; o.kz = Math.cos(a) * 14; o.vy = 5; o.set_('air'); o.launchT = 0; } }
   skill(i) { if (this.state === 'atk' ? !(this.A.kind !== 'skill' && this.A.kind !== 'ult' && this.at > (this.A.hits[0] || { t: .1 }).t + .02) : !this.canAct && this.state !== 'dash') return false; const S = this.H.sk[i]; if (this.cds[i] > 0 || this.en < S[1] || G.lock) { if (!this.isAI) SND.play('tick', .25, undefined, .6, 0); return false; } if (!this.grounded && this.y > 1.6) return false; this.en -= S[1]; this.cds[i] = S[2]; this.y = 0; this.vy = 0; const form = this.key === 'uminh' ? (this.susanoo === 'full' ? 'uminhSusanooFull' : this.susanoo === 'rib' ? 'uminhSusanooRib' : 'uminh') : this.key !== 'viem' ? this.key : this.awk > 0 ? 'viemUI' : this.uiSign ? 'viemUISign' : this.ssb ? 'viemSSB' : this.ssg ? 'viemSSG' : this.ssj3 ? 'viemSSJ3' : this.ssj2 ? 'viemSSJ2' : 'viem'; const NM = { uminhSusanooFull: ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'], uminhSusanooRib: ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'], viemUI: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'], viemUISign: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'], viemSSB: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'], viemSSG: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'], viemSSJ3: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'], viemSSJ2: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] }; G.skillName(NM[form] ? NM[form][i] : S[0], this); SKILLS[form][i](this, this.opp); if (G.mode === 'online' && NET.role === 'host') NET.send({ t: 'sk', side: this.side, i }); return true; }
-  ult() { if (this.rage < 100 || !this.canAct || !this.grounded || G.cine || this.opp.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; if (this.key === 'uminh' && this.susanoo === 'full') { ULTS.uminhFull(this, this.opp); return true; } G.startCine(this); return true; }
+  ult() { if (this.rage < 100 || !this.canAct || !this.grounded || G.cine || this.opp.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; if (G.mode === 'online' && NET.role === 'host') NET.send({ t: 'ult', side: this.side }); if (this.key === 'uminh' && this.susanoo === 'full') { ULTS.uminhFull(this, this.opp); return true; } G.startCine(this); return true; }
   // ---- cập nhật ----
   update(dt, I) {
     this.inp = I; const o = this.opp; this.t -= dt; for (let i = 0; i < 3; i++) this.cds[i] = Math.max(0, this.cds[i] - dt * (this.awk > 0 ? 1.6 : 1)); for (const k of ['cT', 'inv', 'armT', 'absShield', 'blackBurn', 'dcd', 'burst', 'slow', 'awk', 'bufT', 'counter', 'flash']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); this.launchT += dt; this.hitT += dt; if (this.hitT > 1.1 && !['hit', 'air', 'stun', 'frozen', 'down'].includes(this.state)) { this.hits = 0; this.hitDmg = 0; } this.en = Math.min(100, this.en + dt * (this.awk > 0 ? 13 : 5.5)); if (this.state !== 'block') this.guard = Math.min(100, this.guard + dt * 14); this.hpS = this.hitT > .5 ? damp(this.hpS, this.hp, 5, dt) : this.hpS; if (this.chill > 0) this.chill = Math.max(0, this.chill - dt * .28); if (this.shock > 0) this.shock = Math.max(0, this.shock - dt * .25); if (this.aura && (this.aura.t -= dt) <= 0) this.aura = null; if (this.inf && (this.inf.t -= dt) <= 0) this.inf = null; if ((this.key === 'viem' && this.awk > 0) || this.absShield > 0) { this.burn = 0; this.blackBurn = 0; this.slow = 0; } if (this.burn > 0) { this.burn -= dt; G.dot(this, 11 * dt); if (Math.random() < dt * 26) FX.flame(this.x + rnds(.25), this.y + rand(.3, 1.4), this.z + rnds(.25), 1, .1, [4, 1.2, .2], .5, 1.6); } if (this.blackBurn > 0) { G.dot(this, 26 * dt); if (Math.random() < dt * 36) FX.p(this.x + rnds(.35), this.y + rand(.2, 1.5), this.z + rnds(.35), rnds(.4), rand(1.4, 3.2), rnds(.4), { smoke: 1, k: 1, c: Math.random() < .7 ? [.03, .01, .05] : [2.4, .45, 4.2], s: .42, s1: .95, l: .55, a: .9 }); }
@@ -6986,7 +6986,16 @@ const NET = {
     else if (m.t === 'sk' && this.role === 'guest') {
       const f = G.fs[m.side]; if (!f) return;
       const form = f.key === 'uminh' ? (f.susanoo === 'full' ? 'uminhSusanooFull' : f.susanoo === 'rib' ? 'uminhSusanooRib' : 'uminh') : f.key !== 'viem' ? f.key : f.awk > 0 ? 'viemUI' : f.uiSign ? 'viemUISign' : f.ssb ? 'viemSSB' : f.ssg ? 'viemSSG' : f.ssj3 ? 'viemSSJ3' : f.ssj2 ? 'viemSSJ2' : 'viem';
+      const NM = { uminhSusanooFull: ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'], uminhSusanooRib: ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'], viemUI: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'], viemUISign: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'], viemSSB: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'], viemSSG: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'], viemSSJ3: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'], viemSSJ2: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] };
+      G.skillName(NM[form] ? NM[form][m.i] : f.H.sk[m.i][0], f);
       SKILLS[form][m.i](f, f.opp);
+    }
+    else if (m.t === 'ult' && this.role === 'guest') {
+      const f = G.fs[m.side]; if (!f) return;
+      if (f.key === 'uminh' && f.susanoo === 'full') ULTS.uminhFull(f, f.opp); else G.startCine(f);
+    }
+    else if (m.t === 'awk' && this.role === 'guest') {
+      const f = G.fs[m.side]; if (!f) return; f.awkU = false; f.awaken(true);
     }
     else if (m.t === 'st' && this.role === 'guest') this.applyState(m);
   },
@@ -7004,7 +7013,7 @@ const NET = {
     this.send({ t: 'in', d: { x: +Ib.x.toFixed(3), z: +Ib.z.toFixed(3), jump: Ib.jump, dash: Ib.dash, light: Ib.light, heavy: Ib.heavy, block: Ib.block, charge: Ib.charge, s0: Ib.s0, s1: Ib.s1, s2: Ib.s2, ult: Ib.ult, awk: Ib.awk, skH: Ib.skH, ultH: Ib.ultH, jumpH: Ib.jumpH } });
   },
   pack(f) {
-    return { x: +f.x.toFixed(3), y: +f.y.toFixed(3), z: +f.z.toFixed(3), vx: +f.vx.toFixed(2), vz: +f.vz.toFixed(2), ang: +f.ang.toFixed(3), hp: Math.round(f.hp), en: Math.round(f.en), rg: Math.round(f.rage), gu: Math.round(f.guard), st: f.state, at: +f.at.toFixed(3), cl: f.A ? f.A.clip : '', pc: f.pclip || '', pt: +(f.pt || 0).toFixed(3), cds: f.cds.map(v => +v.toFixed(2)), awk: +f.awk.toFixed(1), uib: Math.round(f.uiBar), uid: f.uiDodge, f2: f.ssj2 ? 1 : 0, f3: f.ssj3 ? 1 : 0, fg: f.ssg ? 1 : 0, fb: f.ssb ? 1 : 0, fs: f.uiSign ? 1 : 0, fu: f.uiOn ? 1 : 0, su: f.susanoo || 0, ab: +f.absShield.toFixed(1), bb: +f.blackBurn.toFixed(1), br: +f.burn.toFixed(1), fr: f.frz ? 1 : 0 };
+    return { x: +f.x.toFixed(3), y: +f.y.toFixed(3), z: +f.z.toFixed(3), vx: +f.vx.toFixed(2), vz: +f.vz.toFixed(2), ang: +f.ang.toFixed(3), hp: Math.round(f.hp), en: Math.round(f.en), rg: Math.round(f.rage), gu: Math.round(f.guard), st: f.state, at: +f.at.toFixed(3), cl: f.A ? f.A.clip : '', pc: f.pclip || '', pt: +(f.pt || 0).toFixed(3), cds: f.cds.map(v => +v.toFixed(2)), awk: +f.awk.toFixed(1), uib: Math.round(f.uiBar), uid: f.uiDodge, f2: f.ssj2 ? 1 : 0, f3: f.ssj3 ? 1 : 0, fg: f.ssg ? 1 : 0, fb: f.ssb ? 1 : 0, fs: f.uiSign ? 1 : 0, fu: f.uiOn ? 1 : 0, su: f.susanoo || 0, ab: +f.absShield.toFixed(1), bb: +f.blackBurn.toFixed(1), br: +f.burn.toFixed(1), fr: f.frz ? 1 : 0, skH: f.inp && f.inp.skH ? f.inp.skH.map(v => v ? 1 : 0) : [0, 0, 0] };
   },
   tickHost(dt) {
     this.stT -= dt; if (this.stT > 0) return; this.stT = .033;
@@ -7023,7 +7032,7 @@ const NET = {
       const f = G.fs[i]; if (!f) return;
       if (s.hp < f.hp - 2) { FX.hit(f.x, f.y + 1.1, f.z, f.opp.c, 1); SND.play('hit', .8, f.x); UI.num(f, f.hp - s.hp, f.opp.c); }
       f._nx = s.x; f._ny = s.y; f._nz = s.z; f._nang = s.ang; f.vx = s.vx; f.vz = s.vz;
-      f.hp = s.hp; f.en = s.en; f.rage = s.rg; f.guard = s.gu; f.cds = s.cds;
+      f.hp = s.hp; f.en = s.en; f.rage = s.rg; f.guard = s.gu; f.cds = s.cds; f.inp = { skH: s.skH || [0, 0, 0] };
       f.awk = s.awk; f.uiBar = s.uib; f.uiDodge = s.uid; f.absShield = s.ab; f.blackBurn = s.bb; f.burn = s.br; f.frz = !!s.fr;
       if (f.key === 'viem') {
         if (s.fu !== (f.uiOn ? 1 : 0)) f.setUI(!!s.fu);
@@ -7033,20 +7042,47 @@ const NET = {
         else if (s.f3 !== (f.ssj3 ? 1 : 0)) f.setSSJ3(!!s.f3);
         else if (s.f2 !== (f.ssj2 ? 1 : 0)) f.setSSJ2(!!s.f2);
       } else if (f.key === 'uminh' && s.su !== (f.susanoo || 0)) f.setSusanoo(s.su || false);
-      if (s.st !== f.state || (s.cl && (!f.A || f.A.clip !== s.cl))) {
-        f.state = s.st; f.pclip = s.pc;
-        if (s.cl) f.A = { clip: s.cl, kind: 'net', dur: clipLen(s.cl), hits: [], ev: [] }; else f.A = null;
+      if (s.st !== 'atk') {
+        f.state = s.st; f.pclip = s.pc; f.A = null; f.scr = null; f.at = s.at;
+      } else if (!(f.A && f.A.kind !== 'net')) {
+        if (s.st !== f.state || (s.cl && (!f.A || f.A.clip !== s.cl))) {
+          f.state = s.st; f.pclip = s.pc;
+          f.A = s.cl ? { clip: s.cl, kind: 'net', dur: clipLen(s.cl), hits: [], ev: [] } : null;
+        }
+        f.at = s.at;
       }
-      f.at = s.at; f.pt = s.pt; f.spd = Math.hypot(s.vx, s.vz);
+      f.pt = s.pt; f.spd = Math.hypot(s.vx, s.vz);
     });
   },
   stepGuest(dt) {
+    for (let i = 0; i < G.list.length; i++) { const e = G.list[i]; e.t -= dt; if (e.t <= 0) { G.list.splice(i--, 1); e.fn(); } }
+    for (let i = G.projs.length - 1; i >= 0; i--) {
+      const p = G.projs[i], o = p.f.opp; p.life -= dt; p.vy -= (p.g || 0) * dt;
+      if (p.up) p.up(p, dt);
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.mesh && !p.abs) p.mesh.position.set(p.x, p.y, p.z);
+      p.cd -= dt;
+      const hitO = p.cd <= 0 && Math.hypot(p.x - o.x, p.z - o.z) < p.r + .35 && Math.abs(p.y - o.y - 1) < (p.yr || 1.35);
+      if (hitO && p.pierce) p.cd = p.pierce;
+      if (p.life <= 0 || p.y < -.1 || Math.hypot(p.x, p.z) > AR + 1.5 || (hitO && !p.pierce)) {
+        if (p.end) p.end(p); if (p.mesh) p.mesh.removeFromParent(); G.projs.splice(i, 1);
+      }
+    }
     for (const f of G.fs) {
       if (f._nx === undefined) continue;
       const e = Math.min(1, dt * 18);
       f.x = lerp(f.x, f._nx, e); f.y = lerp(f.y, f._ny, e); f.z = lerp(f.z, f._nz, e);
       f.ang += angDiff(f.ang, f._nang) * e;
-      if (f.state === 'atk' && f.A) f.at += dt;
+      if (f.scr) f.scr(dt);
+      const A = f.A;
+      if (A && f.state === 'atk') {
+        f.at += dt * (f.sp || 1);
+        while (f.A === A && A.ev && f.ev < A.ev.length && f.at >= A.ev[f.ev][0]) A.ev[f.ev++][1](f, f.opp);
+        if (f.A === A && A.tr && f.at > A.tr[0] && f.at < A.tr[1]) f.rig.trails.forEach(t => t.on = .03);
+        if (f.A === A && A.kind !== 'net' && f.at >= A.dur && !f.scr) f.A = null;
+      }
+      if (f.state === 'charge') FX.aura(f, f.c, dt, 1);
+      if (f.awk > 0) FX.aura(f, f.key === 'viem' ? 0xe8f6ff : f.c, dt, 1.4);
     }
   }
 };
