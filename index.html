@@ -131,12 +131,44 @@ body.is-mob.playing{cursor:auto}
 #uiCutscene.on{display:block}
 #fpsBadge{position:fixed;top:8px;left:10px;z-index:60;padding:2px 8px;border-radius:6px;background:rgba(10,12,18,.58);border:1px solid rgba(255,210,122,.28);color:#d8f2ff;font:600 11px/1.4 'BC',sans-serif;letter-spacing:.4px;pointer-events:none;user-select:none}
 #creditBadge{position:fixed;bottom:8px;right:12px;z-index:60;padding:2px 9px;border-radius:6px;background:rgba(10,12,18,.52);border:1px solid rgba(255,210,122,.25);color:#ffd27a;font:700 12px/1.4 'BC',sans-serif;letter-spacing:.6px;pointer-events:none;user-select:none}
-#online .olb{display:grid;gap:12px;margin:14px 0}
-#online .olc{background:rgba(255,255,255,.04);border:1px solid rgba(255,210,122,.25);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
-#online .olr{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-#online input{background:rgba(8,10,16,.85);border:1px solid rgba(255,210,122,.4);color:#fff;padding:8px 12px;border-radius:8px;font:600 15px/1.2 'BC',sans-serif;text-align:center;letter-spacing:1.5px;text-transform:uppercase;width:160px}
-#olCode{font:700 22px/1.2 'DG',sans-serif;color:#ffd27a;letter-spacing:3px}
-#olStat{font-size:14px;color:#8fdcff;min-height:20px}
+#online{z-index:30;background:linear-gradient(180deg,rgba(8,14,24,.68) 0%,rgba(8,14,24,.18) 45%,rgba(6,10,18,.84) 100%);display:none;flex-direction:column;justify-content:space-between;padding:14px 20px}
+#online.on{display:flex}
+.ol-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ol-tl{display:flex;align-items:center;gap:12px}
+.ol-bk{background:linear-gradient(180deg,#d8aa5a,#8c6428);color:#140e06;border:1px solid #ffe2a6;border-radius:6px;padding:5px 12px;font:800 15px/1 'BC',sans-serif;cursor:pointer}
+.ol-title{font:700 clamp(18px,2.4vw,26px)/1.1 'BC',sans-serif;color:#f5ebd6;text-shadow:0 2px 8px #000}
+.ol-tr{display:flex;align-items:center;gap:10px}
+.ol-id{background:rgba(14,22,36,.78);border:1px solid rgba(215,175,105,.4);border-radius:20px;padding:5px 14px;font:600 13px/1.2 'BC',sans-serif;color:#d6e2f0;cursor:pointer}
+.ol-id b{color:#ffd27a;letter-spacing:1.2px}
+.ol-sig{display:flex;align-items:flex-end;gap:2px;height:14px}
+.ol-sig i{width:3px;background:#59e368;border-radius:1px;display:block}
+.ol-mid{flex:1;display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:center;min-height:0;padding:10px 0}
+.ol-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative}
+.ol-slots{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,68px);flex-wrap:wrap}
+.ol-slot{display:flex;flex-direction:column;align-items:center;gap:8px;width:128px;text-align:center}
+.ol-ava{width:92px;height:92px;border-radius:10px;background:rgba(18,26,42,.72);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font:700 38px/1 'DG',sans-serif;color:rgba(255,255,255,.45);background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer;position:relative;transition:transform .15s,border-color .15s}
+.ol-ava:hover{transform:scale(1.04);border-color:#ffd27a}
+.ol-ava.on{border:3px solid #d44232;box-shadow:0 0 0 2px #ffd27a,0 10px 26px rgba(0,0,0,.65);color:transparent}
+.ol-snm{font:700 14px/1.2 'BC',sans-serif;color:#f5ebd6;text-shadow:0 2px 6px #000}
+.ol-srk{font:600 12px/1.2 'BC',sans-serif;color:#7ec8ff;text-shadow:0 1px 4px #000}
+.ol-side{background:rgba(10,16,28,.84);border:1px solid rgba(140,180,235,.28);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(8px);max-height:100%;overflow:auto}
+.ol-stabs{display:flex;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:8px;justify-content:space-between;align-items:center;font:700 14px/1 'BC',sans-serif;color:#ffd27a}
+.ol-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px;display:grid;gap:7px}
+.ol-card b{font-size:13px;color:#dce8f5}
+.ol-row{display:flex;gap:6px;align-items:center}
+.ol-row input{flex:1;min-width:0;background:rgba(6,10,18,.9);border:1px solid rgba(215,175,105,.4);color:#fff;padding:7px 8px;border-radius:6px;font:700 13px/1 'BC',sans-serif;text-align:center;letter-spacing:1.5px;text-transform:uppercase}
+.ol-btn{background:rgba(38,56,86,.85);border:1px solid rgba(130,180,245,.38);color:#e8f2ff;padding:7px 10px;border-radius:6px;font:700 12px/1.1 'BC',sans-serif;cursor:pointer;white-space:nowrap}
+.ol-btn:hover{background:rgba(58,84,126,.95);border-color:#ffd27a}
+#olStat{font-size:12px;color:#8fdcff;line-height:1.35;min-height:32px}
+#olChatLog{width:min(420px,90%);max-height:76px;overflow:auto;font:600 12px/1.35 'BC',sans-serif;color:#e8f2ff;text-shadow:0 1px 4px #000;display:grid;gap:2px}
+.ol-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1)}
+.ol-chat{display:flex;align-items:center;gap:6px;flex:1;max-width:440px}
+.ol-chat select,.ol-chat input{background:rgba(12,18,30,.85);border:1px solid rgba(255,255,255,.2);color:#e8f2ff;border-radius:6px;padding:7px 9px;font:600 13px/1.1 'BC',sans-serif}
+.ol-chat input{flex:1;min-width:0}
+.ol-ready{background:linear-gradient(180deg,#e9c278,#b48136);border:1px solid #ffe4a8;color:#1b1205;font:800 18px/1 'BC',sans-serif;padding:12px 34px;border-radius:6px;cursor:pointer;box-shadow:0 4px 18px rgba(212,158,64,.4);min-width:190px;text-align:center}
+.ol-ready:hover{filter:brightness(1.08)}
+.ol-ready:disabled{opacity:.6;cursor:default}
+@media(max-width:760px){.ol-mid{grid-template-columns:1fr;gap:10px}.ol-ava{width:70px;height:70px}.ol-ready{padding:10px 20px;min-width:140px;font-size:15px}}
 @media(max-height:420px){#joy{width:108px;height:108px;left:14px;bottom:12px}#mBtns{transform:scale(.86);transform-origin:bottom right;right:10px;bottom:8px}}
 </style>
 </head>
@@ -174,14 +206,34 @@ body.is-mob.playing{cursor:auto}
 <div class="screen" id="select"><header><h2 class="dg" id="selT"></h2><button class="lk" id="selB">Quay lại</button></header><div class="infs"><div class="inf" id="inf0"></div><div class="inf" id="inf1"></div></div>
  <div class="bot"><div><div id="seat"></div><div id="hg"></div></div><div class="rgt"><div id="dfw"><div id="dfs"></div></div><div id="ars"></div><button class="go" id="selG">Khai chiến</button></div></div></div>
 <div class="screen pn" id="pause"><div><h2>Tạm dừng</h2><div class="rw"><button class="m" id="paR">Tiếp tục</button><button id="paA">Đấu lại</button><button id="paH">Cách chơi</button><button id="paS">Đổi võ sĩ</button><button id="paM">Về sảnh chính</button></div></div></div>
-<div class="screen pn" id="online"><div><h2>Chơi Cùng Bạn Bè</h2>
- <div class="olb">
-  <div class="olc"><b>Tạo phòng (Chủ phòng · P1)</b><div class="olr"><button class="m" id="olHost">Tạo phòng mới</button><span id="olCode">------</span></div><div class="olr" id="olShare" style="display:none"><button class="m" id="olCpCode">Sao chép mã</button><button class="m" id="olCpLink">Sao chép link mời</button></div></div>
-  <div class="olc"><b>Vào phòng bạn bè (P2)</b><div class="olr"><input id="olJoinIn" maxlength="8" placeholder="NHẬP MÃ"><button class="m" id="olJoin">Vào phòng</button></div></div>
+<div class="screen" id="online">
+ <div class="ol-top">
+  <div class="ol-tl"><button class="ol-bk" id="olB">←</button><span class="ol-title">Đấu đối kháng tổ hợp</span><button class="ol-btn" id="olHome">⌂</button></div>
+  <div class="ol-tr"><div class="ol-id" id="olCpCode" title="Bấm để sao chép ID phòng">ID phòng: <b id="olCode">------</b></div><div class="ol-sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></div></div>
  </div>
- <p id="olStat">Tạo phòng mới hoặc nhập mã phòng để chơi online cùng bạn bè.</p>
- <div class="rw"><button class="m" id="olB">Quay lại</button></div>
-</div></div>
+ <div class="ol-mid">
+  <div class="ol-stage">
+   <div class="ol-slots">
+    <div class="ol-slot"><div class="ol-ava on" id="olAva0"></div><div class="ol-snm" id="olNm0">Chủ phòng (P1)</div><div class="ol-srk" id="olRk0">Sẵn sàng</div></div>
+    <div class="ol-slot"><div class="ol-ava" id="olAva1" title="Bấm để sao chép link mời bạn bè">?</div><div class="ol-snm" id="olNm1">Đang chờ bạn...</div><div class="ol-srk" id="olRk1">Bấm ? để mời</div></div>
+   </div>
+   <div id="olChatLog"></div>
+  </div>
+  <div class="ol-side">
+   <div class="ol-stabs"><span>Phòng bạn bè Online</span><button class="ol-btn" id="olHost">Tạo phòng</button></div>
+   <div class="ol-card"><b>Mời bạn bè vào phòng</b><div class="ol-row" id="olShare" style="display:none"><button class="ol-btn" style="flex:1" id="olCpLink">✉ Mời bạn (Link)</button></div><div id="olStat">Bấm "Tạo phòng" hoặc nhập ID phòng để vào chơi cùng bạn bè.</div></div>
+   <div class="ol-card"><b>Vào phòng bằng ID</b><div class="ol-row"><input id="olJoinIn" maxlength="8" placeholder="NHẬP ID"><button class="ol-btn" id="olJoin">+</button></div></div>
+  </div>
+ </div>
+ <div class="ol-bot">
+  <div class="ol-chat">
+   <select id="olQuick"><option value="">Chat lẹ</option><option value="Vào chiến thôi!">Vào chiến thôi!</option><option value="Chờ chút nhé!">Chờ chút nhé!</option><option value="Chọn nhân vật đi!">Chọn nhân vật đi!</option><option value="Đánh hết mình nhé!">Đánh hết mình nhé!</option></select>
+   <input id="olChatIn" maxlength="60" placeholder="Nhắn tin cho bạn bè...">
+   <button class="ol-btn" id="olChatSend">Gửi</button>
+  </div>
+  <button class="ol-ready" id="olReady">Sẵn sàng</button>
+ </div>
+</div>
 <div class="screen pn" id="res"><div><h2 id="rt"></h2><table id="rs"></table><div class="rw"><button class="m" id="rn"></button><button id="reS">Đổi võ sĩ</button><button id="reM">Về sảnh chính</button></div></div></div>
 <div class="screen pn" id="help"><div><h2>Cách chơi</h2><table id="ktb"></table><div class="c">
 <p><b>Combo:</b> bấm đánh thường 5 lần. Chen đòn mạnh hoặc kỹ năng giữa chuỗi để nối dài.</p>
@@ -6953,17 +7005,39 @@ const DIFFS = ['Tập sự', 'Cao thủ', 'Tông sư', 'Ma thần'];
 const NET = {
   peer: null, conn: null, role: null, code: '', stT: 0, inT: 0, gIn: null, gEdge: {}, lastGs: '',
   stat(t) { const e = $('olStat'); if (e) e.textContent = t; },
-  close() { try { this.conn && this.conn.close(); } catch (e) {} try { this.peer && this.peer.destroy(); } catch (e) {} this.peer = this.conn = this.role = null; this.code = ''; this.gIn = null; this.gEdge = {}; $('olCode') && ($('olCode').textContent = '------'); $('olShare') && ($('olShare').style.display = 'none'); },
+  syncLobby() {
+    const a0 = $('olAva0'), a1 = $('olAva1'), r = $('olReady');
+    if (a0 && UI.por) a0.style.backgroundImage = `url(${UI.por[G.fs[0].key]})`;
+    const ok = !!(this.conn && this.conn.open);
+    if (a1) {
+      a1.classList.toggle('on', ok);
+      a1.textContent = ok ? '' : '?';
+      a1.style.backgroundImage = ok && UI.por ? `url(${UI.por[G.fs[1].key]})` : '';
+      $('olNm1').textContent = ok ? 'Bạn bè (P2)' : 'Đang chờ bạn...';
+      $('olRk1').textContent = ok ? 'Đã vào phòng' : 'Bấm ? để mời';
+    }
+    if (r) {
+      r.textContent = ok ? 'Chọn võ sĩ & Đấu' : (this.role === 'host' ? 'Đang chờ bạn...' : 'Sẵn sàng (Tạo phòng)');
+      r.disabled = this.role === 'host' && !ok;
+    }
+  },
+  chat(from, msg) {
+    const lg = $('olChatLog'); if (!lg || !msg) return;
+    const d = document.createElement('div');
+    d.innerHTML = `<b style="color:#ffd27a">${from}:</b> ${msg.replace(/</g, '&lt;')}`;
+    lg.append(d); lg.scrollTop = lg.scrollHeight;
+  },
+  close() { try { this.conn && this.conn.close(); } catch (e) {} try { this.peer && this.peer.destroy(); } catch (e) {} this.peer = this.conn = this.role = null; this.code = ''; this.gIn = null; this.gEdge = {}; $('olCode') && ($('olCode').textContent = '------'); $('olShare') && ($('olShare').style.display = 'none'); $('olChatLog') && ($('olChatLog').innerHTML = ''); this.syncLobby(); },
   send(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) {} },
   bindConn(c) {
     this.conn = c;
     c.on('open', () => {
-      this.stat('Đã kết nối! Đang vào phòng chọn võ sĩ...');
+      this.stat('Đã kết nối! Bấm "Chọn võ sĩ & Đấu" hoặc chờ chủ phòng.');
       if (this.role === 'host') this.send({ t: 'welcome', h0: G.fs[0].key, h1: G.fs[1].key });
-      setTimeout(() => UI.select('online'), 250);
+      this.syncLobby();
     });
     c.on('data', m => this.onData(m));
-    c.on('close', () => { if (G.mode === 'online') { UI.toast('Bạn bè đã ngắt kết nối', 0xff6a4a); UI.menu(); } });
+    c.on('close', () => { if (G.mode === 'online' || UI.scr === 'online') { UI.toast('Bạn bè đã ngắt kết nối', 0xff6a4a); UI.menu(); } });
     c.on('error', () => this.stat('Lỗi kết nối P2P! Hãy thử lại.'));
   },
   host() {
@@ -6971,7 +7045,7 @@ const NET = {
     this.close(); this.role = 'host';
     this.code = Math.random().toString(36).slice(2, 8).toUpperCase();
     $('olCode').textContent = this.code; $('olShare').style.display = 'flex';
-    this.stat('Đang tạo phòng ' + this.code + '...');
+    this.stat('Đang tạo phòng ' + this.code + '...'); this.syncLobby();
     this.peer = new Peer('dk3d-' + this.code);
     this.peer.on('open', () => this.stat(`Phòng ${this.code} sẵn sàng! Gửi mã hoặc link cho bạn bè.`));
     this.peer.on('connection', c => { if (this.conn && this.conn.open) { c.close(); return; } this.bindConn(c); });
@@ -6989,7 +7063,9 @@ const NET = {
   },
   onData(m) {
     if (!m || !m.t) return;
-    if (m.t === 'welcome') { G.fs[0].set(m.h0); G.fs[1].set(m.h1); }
+    if (m.t === 'welcome') { G.fs[0].set(m.h0); G.fs[1].set(m.h1); this.syncLobby(); }
+    else if (m.t === 'sel') { UI.select('online'); }
+    else if (m.t === 'chat') { this.chat(m.from, m.msg); SND.play('tick', .4); }
     else if (m.t === 'hero') { UI.pickH(m.k, m.side); }
     else if (m.t === 'go') { G.fs[0].set(m.h0); G.fs[1].set(m.h1); UI.show(null); G.fs.forEach(f => f.hide = 0); G.startMatch(); }
     else if (m.t === 'in' && this.role === 'host') {
@@ -7139,7 +7215,7 @@ if (isMob) {
 }
 addEventListener('resize', () => { checkOrient(); renderer && G.camera && POST.comp && Q.apply(); });
 addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Tab'].includes(e.code) && !UI.scr) e.preventDefault(); if (e.repeat) return; Input.k[e.code] = 1; Input.e[e.code] = 1; if (e.code === 'KeyT' && !UI.scr && G.state === 'fight' && !G.lock && G.fs) { const f = G.fs[0]; if (f && f.key === 'viem' && !f.isAI && !f.ssj2 && !f.ssj3 && !f.ssg && !f.ssb && !f.uiSign && f.awk <= 0 && f.cds[1] <= 0 && f.en >= f.H.sk[1][1] && (f.grounded || f.y <= 1.6) && (f.state === 'atk' ? (f.A.kind !== 'skill' && f.A.kind !== 'ult' && f.at > (f.A.hits[0] || { t: .1 }).t + .02) : (f.canAct || f.state === 'dash'))) { SND.gokuT(); f._gtPlayed = 1; } } if (e.code === 'Escape') UI.scr === 'help' ? $('helpB').click() : UI.pause(); if (e.code === 'KeyC' && G.mode !== 'pvp' && !UI.scr) { G.camMode ^= 1; G.cq = undefined; } }); addEventListener('keyup', e => { Input.k[e.code] = 0; }); addEventListener('blur', () => { Input.k = {}; if (G.state === 'fight' && G.mode !== 'demo') UI.pause(); });
-{ const on = (id, f) => $(id).onclick = () => { SND.play('ok', .6); f(); }; on('mAi', () => UI.select('ai')); on('mAr', () => UI.select('arcade')); on('mPv', () => UI.select('pvp')); on('mOl', () => { NET.close(); UI.show('online'); }); on('olHost', () => NET.host()); on('olJoin', () => NET.join($('olJoinIn').value)); on('olCpCode', () => { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép mã phòng: ' + NET.code); }); on('olCpLink', () => { const u = location.origin + location.pathname + '?room=' + NET.code; navigator.clipboard && navigator.clipboard.writeText(u); UI.toast('Đã sao chép link mời bạn bè!'); }); on('olB', () => UI.menu()); on('mTr', () => UI.select('train')); let bk; const help = b => { bk = b; UI.show('help'); }; on('mHe', () => help('menu')); on('paH', () => help('pause')); on('helpB', () => UI.show(bk)); on('selB', () => UI.menu()); on('selG', () => { lockLand(); UI.go(); }); on('paR', () => UI.pause()); on('paA', () => { UI.show(null); G.startMatch(); }); on('paM', () => { SND.topMusic(false); UI.menu(); }); on('paS', () => { SND.topMusic(false); UI.select(G.mode); }); on('reS', () => UI.select(G.mode)); on('reM', () => UI.menu()); const q = $('qual'); q.innerHTML = QL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); q.value = Q.mode; q.onchange = () => { Q.mode = +q.value; localStorage.setItem('game_qual', Q.mode); Q.apply(); }; const fs = $('fpsSel'); fs.innerHTML = FPSL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); fs.value = Q.fps; fs.onchange = () => { Q.fps = +fs.value; localStorage.setItem('game_fps', Q.fps); }; $('vs').oninput = e => { SND.vol.sfx = +e.target.value; if (SND.sfx) SND.sfx.gain.value = SND.vol.sfx; }; $('vm').oninput = e => { SND.vol.mus = +e.target.value; if (SND.mus) SND.mus.gain.value = (SND.uiOn || SND.topOn || SND.song === 'menu') ? 0 : SND.vol.mus; const u = $('uiBGM'), t = $('topBGM'), m = $('menuBGM'); if (u) u.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.9, SND.vol.mus * 1.8)) : 0; if (t) t.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; if (m) m.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; };
+{ const on = (id, f) => $(id).onclick = () => { SND.play('ok', .6); f(); }; on('mAi', () => UI.select('ai')); on('mAr', () => UI.select('arcade')); on('mPv', () => UI.select('pvp')); on('mOl', () => { NET.close(); UI.show('online'); NET.host(); }); on('olHost', () => NET.host()); on('olJoin', () => NET.join($('olJoinIn').value)); on('olCpCode', () => { if (NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); const cpLk = () => { if (!NET.code) return; const u = location.origin + location.pathname + '?room=' + NET.code; navigator.clipboard && navigator.clipboard.writeText(u); UI.toast('Đã sao chép link mời bạn bè!'); }; on('olCpLink', cpLk); on('olAva1', () => { if (!NET.conn || !NET.conn.open) cpLk(); }); on('olReady', () => { if (!NET.role) { NET.host(); return; } if (NET.conn && NET.conn.open) { NET.send({ t: 'sel' }); UI.select('online'); } }); on('olChatSend', () => { const i = $('olChatIn'), v = i.value.trim(); if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); i.value = ''; }); $('olQuick').onchange = e => { const v = e.target.value; if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); e.target.value = ''; }; on('olB', () => UI.menu()); on('olHome', () => UI.menu()); on('mTr', () => UI.select('train')); let bk; const help = b => { bk = b; UI.show('help'); }; on('mHe', () => help('menu')); on('paH', () => help('pause')); on('helpB', () => UI.show(bk)); on('selB', () => UI.menu()); on('selG', () => { lockLand(); UI.go(); }); on('paR', () => UI.pause()); on('paA', () => { UI.show(null); G.startMatch(); }); on('paM', () => { SND.topMusic(false); UI.menu(); }); on('paS', () => { SND.topMusic(false); UI.select(G.mode); }); on('reS', () => UI.select(G.mode)); on('reM', () => UI.menu()); const q = $('qual'); q.innerHTML = QL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); q.value = Q.mode; q.onchange = () => { Q.mode = +q.value; localStorage.setItem('game_qual', Q.mode); Q.apply(); }; const fs = $('fpsSel'); fs.innerHTML = FPSL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); fs.value = Q.fps; fs.onchange = () => { Q.fps = +fs.value; localStorage.setItem('game_fps', Q.fps); }; $('vs').oninput = e => { SND.vol.sfx = +e.target.value; if (SND.sfx) SND.sfx.gain.value = SND.vol.sfx; }; $('vm').oninput = e => { SND.vol.mus = +e.target.value; if (SND.mus) SND.mus.gain.value = (SND.uiOn || SND.topOn || SND.song === 'menu') ? 0 : SND.vol.mus; const u = $('uiBGM'), t = $('topBGM'), m = $('menuBGM'); if (u) u.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.9, SND.vol.mus * 1.8)) : 0; if (t) t.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; if (m) m.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; };
   const row = (n, k) => `<tr><td>${n}</td><td>${KN(KEYS1[k])}</td><td>${KN(KEYS2A[k])}</td><td>${KN(KEYS2B[k])}</td><td>${{ jump: 'A', dash: 'B', light: 'X', heavy: 'Y', block: 'LT', s0: 'LB', s1: 'RB', s2: 'RT', ult: 'R3', awk: 'L3', charge: '–' }[k]}</td></tr>`; $('ktb').innerHTML = `<tr><th></th><th>1 người</th><th>P1 (2 người)</th><th>P2 (2 người)</th><th>Tay cầm</th></tr><tr><td>Di chuyển</td><td>W A S D</td><td>W A S D</td><td>← ↑ ↓ →</td><td>Cần trái</td></tr>` + [['Đánh thường', 'light'], ['Đòn mạnh / hất tung', 'heavy'], ['Đỡ / phản đòn', 'block'], ['Lướt né', 'dash'], ['Nhảy', 'jump'], ['Kỹ năng 1', 's0'], ['Kỹ năng 2', 's1'], ['Kỹ năng 3', 's2'], ['Tuyệt kỹ', 'ult'], ['Thức tỉnh', 'awk'], ['Vận khí (giữ)', 'charge']].map(r => row(...r)).join(''); }
 
 boot();
