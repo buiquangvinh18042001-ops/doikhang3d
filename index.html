@@ -65,7 +65,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #toast{position:absolute;top:92px;left:0;right:0;text-align:center;font-weight:800;font-size:22px;color:var(--c);opacity:0;text-shadow:0 2px 10px #000}
 #big{position:fixed;top:34%;left:0;right:0;text-align:center;font:400 clamp(64px,13vw,190px)/1 'DG';color:var(--bone);opacity:0;pointer-events:none;z-index:8;text-shadow:0 0 60px var(--c),0 6px 0 rgba(0,0,0,.6)}#big.go{animation:bg 1.5s cubic-bezier(.1,.9,.2,1)}@keyframes bg{0%{opacity:0;transform:scale(2.3)}14%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(.97)}100%{opacity:0;transform:scale(.9)}}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}.num{position:absolute;left:0;top:0;font:400 23px/1 'DG';text-shadow:0 2px 0 #000,0 0 9px #000;white-space:nowrap}.num.big{font-size:32px}.wd{font-size:20px}.wd.k2{font-size:29px}
-.mobhp{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;display:grid;gap:2px;justify-items:center;min-width:74px}
+.mobhp{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;display:grid;gap:2px;justify-items:center;min-width:74px;padding:2px 4px;border-radius:6px;transition:transform .1s}
+.mobhp:hover{background:rgba(255,210,122,.16)}
+.mobhp.pin{background:rgba(255,190,40,.22);box-shadow:0 0 0 1.5px #ffd27a,0 0 12px rgba(255,210,80,.65)}
+.mobhp.pin b:before{content:'🎯 ';color:#ffd27a}
 .mobhp b{font:700 11px/1 'BC',sans-serif;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}
 .mobhp.boss b{font-size:13px;color:#ffd27a}
 .mobhp i{display:block;width:68px;height:6px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.35);border-radius:4px;overflow:hidden}
@@ -5416,7 +5419,7 @@ class Fighter {
   lit() { if (!G.arena) return; this.rig.root.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.userData.isGlow) { o.material.envMap = G.arena.env; o.material.envMapIntensity = G.arena.T.env * G.arena.T.hero; o.material.needsUpdate = true; } }); this.rig.cloth.forEach(c => { c.mat.envMap = G.arena.env; c.mat.envMapIntensity = G.arena.T.env * G.arena.T.hero; c.mat.needsUpdate = true; }); }
   reset() { const s = this.side; Object.assign(this, { x: s ? 4 : -4, y: 0, z: 0, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, ang: s ? -PI / 2 : PI / 2, hp: this.H.hp * 1.4, hpS: this.H.hp * 1.4, en: 60, rage: this.rage && G.keepRage ? this.rage : 0, guard: 100, state: 'free', t: 0, A: null, at: 0, combo: 0, cT: 0, inv: 0, armT: 0, absShield: 0, blackBurn: 0, cds: [0, 0, 0], dcd: 0, ph: 0, spd: 0, hits: 0, hitT: 0, hitDmg: 0, aura: null, chill: 0, shock: 0, burn: 0, slow: 0, inf: null, awk: 0, uiDodge: 0, uiBar: 0, uiUltUsed: false, airSmashUsed: false, ssj2: false, ssj3: false, ssg: false, ssb: false, uiSign: false, uiOn: false, susanoo: false, awkU: false, blockT: 0, stunT: 0, airHits: 0, burst: 0, bounced: 0, launchT: 9, flash: 0, buf: null, bufT: 0, ai: { t: 0 }, hide: 0, counter: 0, stepS: 0, max: this.H.hp * 1.4, frz: false, dmgTaken: 0 }); this.stat = { dmg: 0, maxC: 0, parry: 0, react: 0 }; if (this.rig) { this.rig.setVisible(true); if (this.key === 'viem') this.setGokuForm('base'); if (this.key === 'uminh') this.setSusanoo(false); } }
   get c() { return this.H.color; } get grounded() { return this.y <= .001; } get dist() { return Math.hypot(this.opp.x - this.x, this.opp.z - this.z); } get busy() { return this.state !== 'free'; } get canAct() { return (this.state === 'free' || this.state === 'block' || this.state === 'charge') && !G.lock; }
-  to(o = this.opp) { return Math.atan2(o.x - this.x, o.z - this.z); } dir(a = this.ang) { return { x: Math.sin(a), z: Math.cos(a) }; }
+  to(o) { if (!o) { if (G.coop) o = MOBS.getTarget(this); o = o || this.opp; } return Math.atan2(o.x - this.x, o.z - this.z); } dir(a = this.ang) { return { x: Math.sin(a), z: Math.cos(a) }; }
   set_(s, t = 0) { this.state = s; this.t = t; this.A = null; lerpPose(this.cur, this.cur, 0, this.from); }
   start(A) { if (!A.noface) this.ang = this.to(); this.set_('atk'); this.A = A; this.at = 0; this.ev = 0; this.hi = 0; this.sp = (A.sp || 1) * (A.kind === 'light' ? this.H.asp : 1) * (this.awk > 0 ? 1.12 : 1); if (A.tr) A.tr.done = 0; this.trOn = false; if (A.start) A.start(this); }
   end() { this.state = 'free'; this.A = null; this.counter = 0; }
@@ -6951,7 +6954,7 @@ const G = {
     else if (this.mode === 'demo') { const q = now * .16; P.set(m.x + Math.sin(q) * (5 + sep * .5), 1.5 + my * .5 + Math.sin(now * .3) * .5, m.z + Math.cos(q) * (5 + sep * .5)); L.set(m.x, 1.1 + my * .4, m.z); k = 2.5; }
     else if (this.state === 'intro' && !this.train && this.stT < 1.9) { const t = this.stT, f = t < .95 ? a : b, u = (t % .95) / .95, q = f.ang + (f === a ? 1 : -1) * lerp(.9, .35, u); P.set(f.x + Math.sin(q) * lerp(2.1, 2.9, u), lerp(.6, 1.5, u), f.z + Math.cos(q) * lerp(2.1, 2.9, u)); L.set(f.x, 1.3, f.z); k = 30; if (!this.iC || this.iC !== f) { this.iC = f; this.camP.copy(P); this.camL.copy(L); } }
     else if (this.state === 'ko' && this.won && this.winner) { const w = this.winner, q = w.ang + Math.sin(now * .4) * .35; P.set(w.x + Math.sin(q) * 3.1 * wide, .95, w.z + Math.cos(q) * 3.1 * wide); L.set(w.x, 1.35, w.z); k = 3.2; }
-    else if (this.camMode === 1 || this.mode === 'online') { const me = (this.mode === 'online' && NET.role === 'guest') ? b : a; let en = me === a ? b : a; if (this.coop && MOBS.list.length) { let bd = 1e9; for (const mb of MOBS.list) if (!mb.dead && mb.hp > 0) { const d = Math.hypot(mb.x - me.x, mb.z - me.z); if (d < bd) { bd = d; en = mb; } } } const q = Math.atan2(en.x - me.x, en.z - me.z); this.cq = this.cq === undefined ? q : this.cq + angDiff(this.cq, q) * Math.min(1, dt * 5); const su = me.susanoo === 'full' ? 1 : 0, dist = this.mode === 'online' && this.camMode === 0 ? 5.2 : 4.3, hY = this.mode === 'online' && this.camMode === 0 ? 2.65 : 2.35; P.set(me.x - Math.sin(this.cq) * (dist + su * 4.5) + Math.cos(this.cq) * 1.05, hY + me.y * .8 + su * 4.2, me.z - Math.cos(this.cq) * (dist + su * 4.5) - Math.sin(this.cq) * 1.05); L.set(lerp(me.x, en.x, .55), 1.15 + Math.max(me.y, en.y || 0) * .35 + su * 2.5, lerp(me.z, en.z, .55)); fov = 48; k = 9; }
+    else if (this.camMode === 1 || this.mode === 'online') { const me = (this.mode === 'online' && NET.role === 'guest') ? b : a; let en = me === a ? b : a; if (this.coop && MOBS.list.length) { en = MOBS.getTarget(me) || en; } const q = Math.atan2(en.x - me.x, en.z - me.z); this.cq = this.cq === undefined ? q : this.cq + angDiff(this.cq, q) * Math.min(1, dt * 5); const su = me.susanoo === 'full' ? 1 : 0, dist = this.mode === 'online' && this.camMode === 0 ? 5.2 : 4.3, hY = this.mode === 'online' && this.camMode === 0 ? 2.65 : 2.35; P.set(me.x - Math.sin(this.cq) * (dist + su * 4.5) + Math.cos(this.cq) * 1.05, hY + me.y * .8 + su * 4.2, me.z - Math.cos(this.cq) * (dist + su * 4.5) - Math.sin(this.cq) * 1.05); L.set(lerp(me.x, en.x, .55), 1.15 + Math.max(me.y, en.y || 0) * .35 + su * 2.5, lerp(me.z, en.z, .55)); fov = 48; k = 9; }
     else { const ax = Math.atan2(b.x - a.x, b.z - a.z), c1 = ax + PI / 2, c2 = ax - PI / 2; const t = Math.abs(angDiff(this.camA, c1)) < Math.abs(angDiff(this.camA, c2)) ? c1 : c2; if (sep > .9) this.camA += angDiff(this.camA, t) * Math.min(1, dt * 1.7); const su = a.susanoo === 'full' || b.susanoo === 'full' ? 1 : 0, r = (3.7 + sep * .74 + my * .55) * wide * (su ? 1.55 : 1); P.set(m.x + Math.sin(this.camA) * r, 1.35 + sep * .13 + my * .4 + (su ? 3.8 : 0), m.z + Math.cos(this.camA) * r); const rr = Math.hypot(P.x, P.z); if (rr > AR + 2) { P.y += (rr - AR - 2) * .3; } L.set(m.x, 1.05 + my * .5 + sep * .015 + (su ? 2.4 : 0), m.z); k = 5.5; if (this.ultT > 0) { this.ultT -= dt; P.y += .5; P.lerp(L, -.22); } if (this.clash) P.lerp(L, .22); if (this.pull > 0) { this.pull -= dt; const y = P.y; P.lerp(L, -.5); P.y = y * .8; L.y += 2.1; k = 3.5; fov = 46; } }
     { const r = Math.hypot(P.x, P.z), M = AR + 2; if (r > M) { P.x *= M / r; P.z *= M / r; P.y += (r - M) * .35; } } const e = 1 - Math.exp(-k * dt); this.camP.lerp(P, e); this.camL.lerp(L, Math.min(1, e * 1.25)); this.trauma = Math.max(0, this.trauma - dt * 1.7); const s = this.trauma ** 2, n = i => Math.sin(now * (31 + i * 7) + i * 9) * Math.cos(now * (23 + i * 5)); cam.position.copy(this.camP); cam.position.x += n(1) * s * .22; cam.position.y = Math.max(.35, cam.position.y + n(2) * s * .22); cam.position.z += n(3) * s * .22; cam.lookAt(this.camL); cam.rotateZ(n(4) * s * .035); const F = fov - s * 1.5; if (Math.abs(cam.fov - F) > .01) { cam.fov = damp(cam.fov, F, 8, dt); cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); this.focus.lerp(m, e); this.arena.update(sd || dt * .4, this.focus, cam); POST.render(cam, dt);
   }
@@ -7011,13 +7014,45 @@ const UI = {
 };
 const DIFFS = ['Tập sự', 'Cao thủ', 'Tông sư', 'Ma thần'];
 const MOBS = {
-  list: [], nextId: 1, clearing: 0,
+  list: [], nextId: 1, clearing: 0, pinRing: null,
+  getTarget(f) {
+    const alive = this.list.filter(m => !m.dead && m.hp > 0);
+    if (!alive.length) return null;
+    if (f && f.pinId) {
+      const p = alive.find(m => m.id === f.pinId);
+      if (p) return p;
+      f.pinId = 0;
+    }
+    let best = alive[0], bd = 1e9;
+    for (const m of alive) { const d = Math.hypot(m.x - f.x, m.z - f.z); if (d < bd) { bd = d; best = m; } }
+    return best;
+  },
+  pin(f, id) {
+    if (!f) return;
+    f.pinId = f.pinId === id ? 0 : id;
+    const m = f.pinId ? this.list.find(x => x.id === f.pinId && !x.dead) : null;
+    UI.toast(m ? `🎯 Đã ghim: ${m.name}` : 'Đã bỏ ghim mục tiêu', 0xffd27a);
+    SND.play('tick', .6);
+    if (G.mode === 'online') NET.send({ t: 'pin', side: f.side, id: f.pinId || 0 });
+  },
+  cyclePin(f) {
+    const alive = this.list.filter(m => !m.dead && m.hp > 0);
+    if (!alive.length || !f) return;
+    const idx = alive.findIndex(m => m.id === f.pinId);
+    const next = alive[(idx + 1) % alive.length];
+    f.pinId = next.id;
+    UI.toast(`🎯 Đã ghim: ${next.name}`, 0xffd27a);
+    SND.play('tick', .6);
+    if (G.mode === 'online') NET.send({ t: 'pin', side: f.side, id: f.pinId });
+  },
   clear() {
     for (const m of this.list) {
       if (m.rig) m.rig.remove();
       else if (m.mesh) m.mesh.removeFromParent();
       if (m.hpEl) m.hpEl.remove();
     }
+    if (this.pinRing) { this.pinRing.removeFromParent(); this.pinRing = null; }
+    for (const p of G.fs) p.pinId = 0;
     this.list = []; this.clearing = 0;
   },
   makeMesh(tp) {
@@ -7042,10 +7077,12 @@ const MOBS = {
     G.scene.add(g);
     return { rig: null, mesh: g, h: isZ ? 1.9 : 2.05 };
   },
-  makeHpEl(tp, name) {
+  makeHpEl(tp, name, id) {
     const d = document.createElement('div');
     d.className = 'mobhp ' + (tp === 'boss' ? 'boss' : tp === 'zombie' ? 'zomb' : '');
     d.innerHTML = `<b>${name}</b><i><u></u></i>`;
+    d.title = 'Bấm để ghim / bỏ ghim mục tiêu';
+    d.onclick = e => { e.stopPropagation(); const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0]; MOBS.pin(me, id); };
     $('fx').append(d);
     return d;
   },
@@ -7054,7 +7091,8 @@ const MOBS = {
     const baseHp = tp === 'boss' ? 1850 : tp === 'zombie' ? 190 : 240;
     const max = Math.round(baseHp * dm);
     const name = tp === 'boss' ? 'BOSS SASUKE' : tp === 'zombie' ? 'Zombie' : 'Quái Vật';
-    const m = { id: id || this.nextId++, tp, name, x, y: 0, z, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, ang: 0, hp: max, max, h, rig, mesh, hpEl: this.makeHpEl(tp, name), cd: rand(.4, 1.1), skCd: 2.5, ph: rand(6), st: 'walk', side: 2 };
+    const mid = id || this.nextId++;
+    const m = { id: mid, tp, name, x, y: 0, z, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, ang: 0, hp: max, max, h, rig, mesh, hpEl: this.makeHpEl(tp, name, mid), cd: rand(.4, 1.1), skCd: 2.5, ph: rand(6), st: 'walk', side: 2 };
     m.mesh.position.set(x, 0, z);
     this.list.push(m);
     return m;
@@ -7185,6 +7223,8 @@ const MOBS = {
         m.mesh.rotation.z = Math.sin(m.ph) * .06;
       }
       if (m.hpEl) {
+        const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0];
+        m.hpEl.classList.toggle('pin', !!(me && me.pinId === m.id));
         _a.set(m.x, m.y + m.h + .45, m.z).project(G.camera);
         if (_a.z > 1) m.hpEl.style.display = 'none';
         else {
@@ -7194,6 +7234,18 @@ const MOBS = {
         }
       }
     }
+    const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0];
+    const pm = me && me.pinId ? this.list.find(x => x.id === me.pinId && !x.dead && x.hp > 0) : null;
+    if (pm) {
+      if (!this.pinRing) {
+        this.pinRing = new THREE.Mesh(new THREE.RingGeometry(.75, .98, 28).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .88, side: THREE.DoubleSide }));
+        G.scene.add(this.pinRing);
+      }
+      this.pinRing.visible = true;
+      this.pinRing.position.set(pm.x, .06, pm.z);
+      this.pinRing.rotation.z += dt * 3;
+      this.pinRing.scale.setScalar((pm.tp === 'boss' ? 1.45 : 1) * (1 + Math.sin(performance.now() * .008) * .08));
+    } else if (this.pinRing) this.pinRing.visible = false;
   },
   pack() { return this.list.filter(m => !m.dead).map(m => ({ id: m.id, tp: m.tp, x: +m.x.toFixed(2), y: +m.y.toFixed(2), z: +m.z.toFixed(2), ang: +m.ang.toFixed(2), hp: m.hp, max: m.max, st: m.st })); },
   apply(arr) {
@@ -7296,6 +7348,7 @@ const NET = {
     else if (m.t === 'awk' && this.role === 'guest') {
       const f = G.fs[m.side]; if (!f) return; f.awkU = false; f.awaken(true);
     }
+    else if (m.t === 'pin') { const f = G.fs[m.side]; if (f) f.pinId = m.id || 0; }
     else if (m.t === 'st' && this.role === 'guest') this.applyState(m);
   },
   pullGuestInput(b) {
@@ -7425,7 +7478,7 @@ if (isMob) {
   $('mbFs').onclick = () => { const d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen, ex = document.exitFullscreen || document.webkitExitFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) { if (ex) ex.call(document); } else if (req) { Promise.resolve(req.call(d)).catch(() => {}); } else if (isIOS) { UI.toast('iPhone: bấm Chia sẻ → Thêm vào MH chính để toàn màn hình'); } };
 }
 addEventListener('resize', () => { checkOrient(); renderer && G.camera && POST.comp && Q.apply(); });
-addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Tab'].includes(e.code) && !UI.scr) e.preventDefault(); if (e.repeat) return; Input.k[e.code] = 1; Input.e[e.code] = 1; if (e.code === 'KeyT' && !UI.scr && G.state === 'fight' && !G.lock && G.fs) { const f = G.fs[0]; if (f && f.key === 'viem' && !f.isAI && !f.ssj2 && !f.ssj3 && !f.ssg && !f.ssb && !f.uiSign && f.awk <= 0 && f.cds[1] <= 0 && f.en >= f.H.sk[1][1] && (f.grounded || f.y <= 1.6) && (f.state === 'atk' ? (f.A.kind !== 'skill' && f.A.kind !== 'ult' && f.at > (f.A.hits[0] || { t: .1 }).t + .02) : (f.canAct || f.state === 'dash'))) { SND.gokuT(); f._gtPlayed = 1; } } if (e.code === 'Escape') UI.scr === 'help' ? $('helpB').click() : UI.pause(); if (e.code === 'KeyC' && G.mode !== 'pvp' && !UI.scr) { G.camMode ^= 1; G.cq = undefined; } }); addEventListener('keyup', e => { Input.k[e.code] = 0; }); addEventListener('blur', () => { Input.k = {}; if (G.state === 'fight' && G.mode !== 'demo') UI.pause(); });
+addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Tab'].includes(e.code) && !UI.scr) e.preventDefault(); if (e.repeat) return; Input.k[e.code] = 1; Input.e[e.code] = 1; if (e.code === 'KeyT' && !UI.scr && G.state === 'fight' && !G.lock && G.fs) { const f = G.fs[0]; if (f && f.key === 'viem' && !f.isAI && !f.ssj2 && !f.ssj3 && !f.ssg && !f.ssb && !f.uiSign && f.awk <= 0 && f.cds[1] <= 0 && f.en >= f.H.sk[1][1] && (f.grounded || f.y <= 1.6) && (f.state === 'atk' ? (f.A.kind !== 'skill' && f.A.kind !== 'ult' && f.at > (f.A.hits[0] || { t: .1 }).t + .02) : (f.canAct || f.state === 'dash'))) { SND.gokuT(); f._gtPlayed = 1; } } if (e.code === 'Escape') UI.scr === 'help' ? $('helpB').click() : UI.pause(); if ((e.code === 'Tab' || e.code === 'KeyV') && G.coop && G.state === 'fight' && !UI.scr) { const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0]; MOBS.cyclePin(me); } if (e.code === 'KeyC' && !UI.scr) { G.camMode ^= 1; G.cq = undefined; } }); addEventListener('keyup', e => { Input.k[e.code] = 0; }); addEventListener('blur', () => { Input.k = {}; if (G.state === 'fight' && G.mode !== 'demo') UI.pause(); });
 { const on = (id, f) => $(id).onclick = () => { SND.play('ok', .6); f(); }; on('mAi', () => UI.select('ai')); on('mAr', () => UI.select('arcade')); on('mCoop', () => { NET.close(); NET.coop = false; G.coopDiff = G.coopDiff || 0; UI.select('coop'); }); on('mOl', () => { NET.close(); NET.coop = false; UI.show('online'); NET.host(); }); on('olModeBtn', () => { NET.coop = !NET.coop; NET.syncLobby(); if (NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: G.coopDiff || 0 }); }); document.querySelectorAll('.ol-df').forEach(b => b.onclick = () => { G.coopDiff = +b.dataset.d; SND.play('tick', .5); NET.syncLobby(); if (NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: G.coopDiff }); }); on('olHost', () => NET.host()); on('olJoin', () => NET.join($('olJoinIn').value)); on('olCpCode', () => { if (NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); on('olAva1', () => { if ((!NET.conn || !NET.conn.open) && NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); on('olReady', () => { if (!NET.role) { NET.host(); return; } if (NET.conn && NET.conn.open) { NET.send({ t: 'sel', coop: NET.coop ? 1 : 0, d: G.coopDiff || 0 }); UI.select('online'); } else if (NET.coop && NET.role === 'host') { UI.select('coop'); } }); on('olChatSend', () => { const i = $('olChatIn'), v = i.value.trim(); if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); i.value = ''; }); $('olQuick').onchange = e => { const v = e.target.value; if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); e.target.value = ''; }; on('olB', () => UI.menu()); on('olHome', () => UI.menu()); on('mTr', () => UI.select('train')); let bk; const help = b => { bk = b; UI.show('help'); }; on('mHe', () => help('menu')); on('paH', () => help('pause')); on('helpB', () => UI.show(bk)); on('selB', () => UI.menu()); on('selG', () => { lockLand(); UI.go(); }); on('paR', () => UI.pause()); on('paA', () => { UI.show(null); G.startMatch(); }); on('paM', () => { SND.topMusic(false); UI.menu(); }); on('paS', () => { SND.topMusic(false); UI.select(G.mode); }); on('reS', () => UI.select(G.mode)); on('reM', () => UI.menu()); const q = $('qual'); q.innerHTML = QL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); q.value = Q.mode; q.onchange = () => { Q.mode = +q.value; localStorage.setItem('game_qual', Q.mode); Q.apply(); }; const fs = $('fpsSel'); fs.innerHTML = FPSL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); fs.value = Q.fps; fs.onchange = () => { Q.fps = +fs.value; localStorage.setItem('game_fps', Q.fps); }; $('vs').oninput = e => { SND.vol.sfx = +e.target.value; if (SND.sfx) SND.sfx.gain.value = SND.vol.sfx; }; $('vm').oninput = e => { SND.vol.mus = +e.target.value; if (SND.mus) SND.mus.gain.value = (SND.uiOn || SND.topOn || SND.song === 'menu') ? 0 : SND.vol.mus; const u = $('uiBGM'), t = $('topBGM'), m = $('menuBGM'); if (u) u.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.9, SND.vol.mus * 1.8)) : 0; if (t) t.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; if (m) m.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; };
   const row = (n, k) => `<tr><td>${n}</td><td>${KN(KEYS1[k])}</td><td>${KN(KEYS2A[k])}</td><td>${KN(KEYS2B[k])}</td><td>${{ jump: 'A', dash: 'B', light: 'X', heavy: 'Y', block: 'LT', s0: 'LB', s1: 'RB', s2: 'RT', ult: 'R3', awk: 'L3', charge: '–' }[k]}</td></tr>`; $('ktb').innerHTML = `<tr><th></th><th>1 người</th><th>P1 (2 người)</th><th>P2 (2 người)</th><th>Tay cầm</th></tr><tr><td>Di chuyển</td><td>W A S D</td><td>W A S D</td><td>← ↑ ↓ →</td><td>Cần trái</td></tr>` + [['Đánh thường', 'light'], ['Đòn mạnh / hất tung', 'heavy'], ['Đỡ / phản đòn', 'block'], ['Lướt né', 'dash'], ['Nhảy', 'jump'], ['Kỹ năng 1', 's0'], ['Kỹ năng 2', 's1'], ['Kỹ năng 3', 's2'], ['Tuyệt kỹ', 'ult'], ['Thức tỉnh', 'awk'], ['Vận khí (giữ)', 'charge']].map(r => row(...r)).join(''); }
 
