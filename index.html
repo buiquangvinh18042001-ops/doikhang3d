@@ -5419,7 +5419,7 @@ class Fighter {
   lit() { if (!G.arena) return; this.rig.root.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.userData.isGlow) { o.material.envMap = G.arena.env; o.material.envMapIntensity = G.arena.T.env * G.arena.T.hero; o.material.needsUpdate = true; } }); this.rig.cloth.forEach(c => { c.mat.envMap = G.arena.env; c.mat.envMapIntensity = G.arena.T.env * G.arena.T.hero; c.mat.needsUpdate = true; }); }
   reset() { const s = this.side; Object.assign(this, { x: s ? 4 : -4, y: 0, z: 0, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, ang: s ? -PI / 2 : PI / 2, hp: this.H.hp * 1.4, hpS: this.H.hp * 1.4, en: 60, rage: this.rage && G.keepRage ? this.rage : 0, guard: 100, state: 'free', t: 0, A: null, at: 0, combo: 0, cT: 0, inv: 0, armT: 0, absShield: 0, blackBurn: 0, cds: [0, 0, 0], dcd: 0, ph: 0, spd: 0, hits: 0, hitT: 0, hitDmg: 0, aura: null, chill: 0, shock: 0, burn: 0, slow: 0, inf: null, awk: 0, uiDodge: 0, uiBar: 0, uiUltUsed: false, airSmashUsed: false, ssj2: false, ssj3: false, ssg: false, ssb: false, uiSign: false, uiOn: false, susanoo: false, awkU: false, blockT: 0, stunT: 0, airHits: 0, burst: 0, bounced: 0, launchT: 9, flash: 0, buf: null, bufT: 0, ai: { t: 0 }, hide: 0, counter: 0, stepS: 0, max: this.H.hp * 1.4, frz: false, dmgTaken: 0 }); this.stat = { dmg: 0, maxC: 0, parry: 0, react: 0 }; if (this.rig) { this.rig.setVisible(true); if (this.key === 'viem') this.setGokuForm('base'); if (this.key === 'uminh') this.setSusanoo(false); } }
   get c() { return this.H.color; } get grounded() { return this.y <= .001; } get target() { return (G.coop && this.side !== 2) ? (MOBS.getTarget(this) || this.opp) : this.opp; } get dist() { const o = this.target; return Math.hypot(o.x - this.x, o.z - this.z); } get busy() { return this.state !== 'free'; } get canAct() { return (this.state === 'free' || this.state === 'block' || this.state === 'charge') && !G.lock; }
-  to(o) { if (!o) { if (G.coop) o = MOBS.getTarget(this); o = o || this.opp; } return Math.atan2(o.x - this.x, o.z - this.z); } dir(a = this.ang) { return { x: Math.sin(a), z: Math.cos(a) }; }
+  to(o) { if (!o) { if (G.coop && this.side !== 2) o = MOBS.getTarget(this); o = o || this.opp; } return Math.atan2(o.x - this.x, o.z - this.z); } dir(a = this.ang) { return { x: Math.sin(a), z: Math.cos(a) }; }
   set_(s, t = 0) { this.state = s; this.t = t; this.A = null; lerpPose(this.cur, this.cur, 0, this.from); }
   start(A) { if (!A.noface) this.ang = this.to(); this.set_('atk'); this.A = A; this.at = 0; this.ev = 0; this.hi = 0; this.sp = (A.sp || 1) * (A.kind === 'light' ? this.H.asp : 1) * (this.awk > 0 ? 1.12 : 1); if (A.tr) A.tr.done = 0; this.trOn = false; if (A.start) A.start(this); }
   end() { this.state = 'free'; this.A = null; this.counter = 0; }
@@ -6932,7 +6932,7 @@ const G = {
   step(dt, Ia, Ib) {
     for (let i = 0; i < this.list.length; i++) { const e = this.list[i]; e.t -= dt; if (e.t <= 0) { this.list.splice(i--, 1); e.fn(); } } const [a, b] = this.fs; if (this.clash) { this.stepClash(dt, Ia, Ib); return; }
     a.update(dt, Ia); b.update(dt, Ib); const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || .01, mn = .95; if (d < mn && Math.abs(a.y - b.y) < 1.4 && !a.scr && !b.scr && !(a.A && a.A.pass) && !(b.A && b.A.pass) && a.state !== 'down' && b.state !== 'down') { const p = (mn - d) * .5, wa = a.key === 'thach' ? .6 : 1, wb = b.key === 'thach' ? .6 : 1; a.x -= dx / d * p * wa; a.z -= dz / d * p * wa; b.x += dx / d * p * wb; b.z += dz / d * p * wb; }
-    if (this.coop) for (const f of [a, b]) { if (f.hide > 0 || f.hp <= 0 || f.scr || (f.A && f.A.pass) || f.state === 'down') continue; for (const m of MOBS.list) { if (m.dead || m.hp <= 0 || Math.abs(f.y - m.y) >= 1.4) continue; const mdx = m.x - f.x, mdz = m.z - f.z, md = Math.hypot(mdx, mdz) || .01, mmn = m.tp === 'boss' ? 1.15 : .95; if (md < mmn) { const mp = mmn - md; f.x -= mdx / md * mp * .75; f.z -= mdz / md * mp * .75; m.x += mdx / md * mp * .25; m.z += mdz / md * mp * .25; } } }
+    if (this.coop) for (const f of [a, b]) { if (f.hide > 0 || f.hp <= 0 || f.scr || (f.A && f.A.pass) || f.state === 'down') continue; for (const m of MOBS.list) { if (m.dead || m.hp <= 0 || Math.abs(f.y - m.y) >= 1.4) continue; const mdx = m.x - f.x, mdz = m.z - f.z, md = Math.hypot(mdx, mdz) || .01, mmn = m.tp === 'big' ? 1.35 : m.tp === 'boss' ? 1.15 : .95; if (md < mmn) { const mp = mmn - md; f.x -= mdx / md * mp * .75; f.z -= mdz / md * mp * .75; m.x += mdx / md * mp * .25; m.z += mdz / md * mp * .25; } } }
     for (let i = this.projs.length - 1; i >= 0; i--) { const p = this.projs[i], o = p.f.opp; p.life -= dt; p.vy -= (p.g || 0) * dt; if (this.coop && p.f && p.f.side !== 2 && !p.noHome) { const pm = MOBS.getTarget(p.f); if (pm && !pm.dead && pm.hp > 0) { const sp = Math.hypot(p.vx, p.vz); if (sp > .5) { const dx = pm.x - p.x, dz = pm.z - p.z, dl = Math.hypot(dx, dz) || 1; p.vx = lerp(p.vx, dx / dl * sp, Math.min(1, dt * 8)); p.vz = lerp(p.vz, dz / dl * sp, Math.min(1, dt * 8)); } } } if (p.up) p.up(p, dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.mesh && !p.abs) p.mesh.position.set(p.x, p.y, p.z); p.cd -= dt; let die = p.life <= 0 || p.y < -.1 || Math.hypot(p.x, p.z) > AR + 1.5; if (!die && this.arena && this.arena.pil) for (const P of this.arena.pil) if (P.hp > 0 && !P.indes && Math.hypot(P.x - p.x, P.z - p.z) < p.r + 1.0 && p.y >= 0 && p.y < (P.hB || 3.5) + .8) { this.arena.breakPillar(P); if (!p.pierce) { die = 1; break; } } if (!die && this.coop && MOBS.hitProj(p)) { if (!p.pierce) die = 1; } if (!die && !(this.coop && p.f.side !== 2 && o.side !== 2) && p.cd <= 0 && Math.hypot(p.x - o.x, p.z - o.z) < p.r + .35 && Math.abs(p.y - o.y - 1) < (p.yr || 1.35)) { const r = this.dmg(p.f, o, { ...p.h, proj: 1, pj: 1, from: { x: p.x - p.vx * .05, z: p.z - p.vz * .05 } }); if (r === 3) { p.f = o; p.vx *= -1.3; p.vz *= -1.3; p.vy = Math.abs(p.vy) * .3; p.life = Math.max(p.life, 1); p.cd = .1; if (p.abs) die = 1; } else if (r) { if (p.pierce) p.cd = p.pierce; else die = 1; } } for (const q of this.projs) if (!die && q !== p && q.f !== p.f && Math.hypot(q.x - p.x, q.z - p.z) < q.r + p.r && Math.abs(q.y - p.y) < 1.2) { q.life = 0; die = 1; FX.explode(p.x, p.y, p.z, p.f.c, 2.2, { vol: .7 }); this.word('TRIỆT TIÊU', p.f, 1); } if (die) { if (p.end) p.end(p); if (p.mesh) p.mesh.removeFromParent(); this.projs.splice(i, 1); } }
     for (let i = this.zones.length - 1; i >= 0; i--) { const z = this.zones[i]; z.t += dt; z.up(z, dt); if (z.dead || z.t > z.dur) this.zones.splice(i, 1); }
     for (let i = this.orbs.length - 1; i >= 0; i--) { const o = this.orbs[i]; o.t += dt; o.m.position.y = 1 + Math.sin(o.t * 2.4) * .13; o.m.userData.m.uniforms.t.value = o.t; if (Math.random() < dt * 20) FX.p(o.m.position.x + rnds(.4), rand(.3, 1.5), o.m.position.z + rnds(.4), 0, 1, 0, { c: hdr(EL[o.el].c, 2.5), s: .12, l: .7 }); for (const f of this.fs) if (Math.hypot(f.x - o.m.position.x, f.z - o.m.position.z) < .95 && f.y < 1.8 && !['down', 'air', 'frozen'].includes(f.state)) { f.inf = { el: o.el, t: 11 }; f.en = Math.min(100, f.en + 30); f.heal(30); SND.play('power', .8, f.x, 1.5); FX.sphere(f.x, 1, f.z, EL[o.el].c, 1.8, .4); this.word(`CƯỜNG HÓA ${EL[o.el].n.toUpperCase()}`, f, 2); o.t = 99; break; } if (o.t > 13) { o.m.removeFromParent(); this.orbs.splice(i, 1); } }
@@ -6941,7 +6941,7 @@ const G = {
   frame(dt) { // dt thật
     SND.tick(); UI.tick(dt); if (this.state === 'pause' || this.state === 'load') { this.view(0, dt); return; }
     if (this.tsT > 0) { this.tsT -= dt; if (this.tsT <= 0) this.ts = 1; } let sd = Math.min(dt, .05) * this.ts; if (this.hs > 0) { this.hs -= dt; sd *= .04; }
-    if (this.cine) { const cf = this.cine.f; this.stepCine(dt); FX.step(dt * .8); for (const f of this.fs) f.visual(f === cf ? dt : 0); this.view(0, dt, 1); return; }
+    if (this.cine) { const cf = this.cine.f; this.stepCine(dt); FX.step(dt * .8); for (const f of this.fs) f.visual(f === cf ? dt : 0); if (this.coop) for (const m of MOBS.list) if (m.isBoss) m.visual(m === cf ? dt : 0); this.view(0, dt, 1); return; }
     this.acc = (this.acc || 0) + sd; const H = 1 / 60; const [Ia, Ib] = Input.read(this); if (this.mode === 'online' && NET.role === 'guest') { this.acc = 0; NET.sendGuestInput(Ib); NET.stepGuest(sd); Input.consume(); } else { while (this.acc >= 1 / 240) { const h = Math.min(H, this.acc); this.acc -= h; if (this.state !== 'select') this.step(h, Ia, Ib); Input.consume(); if (h < H || this.cine) break; } if (this.mode === 'online' && NET.role === 'host') NET.tickHost(dt); }
     this.stT = (this.stT || 0) + dt; if (this.state === 'intro' && this.stT > (this.train ? 1 : 2.3)) { this.state = 'fight'; this.lock = false; if (!this.train) { UI.big('CHIẾN!', 0xff4a2a); SND.play('heavy', 1); SND.play('taiko', 1); } }
     if (this.state === 'ko') { if (this.stT > 2.2 && !this.won) { this.won = 1; const w = this.winner; if (w) { w.scr = null; w.y = 0; w.set_('win'); w.ang = Math.atan2(this.camera.position.x - w.x, this.camera.position.z - w.z); if (w.opp.hp > 0) w.opp.set_('kneel'); } this.lock = true; } if (this.stT > 5) { this.won = 0; this.kr = this.fs.map(f => f.rage); if (Math.max(...this.wins) >= 2) UI.result(); else { this.round++; this.startRound(); } } }
@@ -7000,7 +7000,7 @@ const UI = {
   num(o, d, c, big) { if (G.mode === 'demo' || d < 1) return; if (this.nums.length > 26) this.nums.shift().el.remove(); const e = document.createElement('div'); e.className = 'num' + (big ? ' big' : ''); e.textContent = Math.round(d); e.style.color = hex(c); $('fx').append(e); this.nums.push({ el: e, p: v3(o.x + rnds(.35), o.y + 1.8 + rand(.3), o.z + rnds(.3)), t: 0, d: big ? .95 : .7, s: big ? 1.35 : 1, dx: rnds(.8) }); },
   word(t, f, k) { if (G.mode === 'demo') return; const e = document.createElement('div'); e.className = 'num wd k' + k; e.textContent = t; e.style.color = hex(f.c); $('fx').append(e); this.nums.push({ el: e, p: v3(f.x, f.y + 2.25, f.z), t: 0, d: 1.15, s: 1, dx: 0 }); },
   combo(f, n, d) { if (n < 2 || G.mode === 'demo') return; const el = $('cb' + f.side); if (!el) return; el.innerHTML = `<b>${n}</b><span>LIÊN KÍCH<small>${Math.round(d)} sát thương</small></span>`; el.style.setProperty('--c', hex(f.c)); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('on', 'hit'); if (this.cb && this.cb.el !== el) this.cb.el.classList.remove('on'); this.cb = { el, t: 1.3 }; },
-  skill(n, f) { if (G.mode === 'demo') return; const e = $('sn' + f.side); e.textContent = n; e.style.setProperty('--c', hex(f.c)); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
+  skill(n, f) { if (G.mode === 'demo') return; const e = $('sn' + f.side); if (!e) { UI.toast(`⚡ ${f.H.name}: ${n}`, f.c); return; } e.textContent = n; e.style.setProperty('--c', hex(f.c)); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
   big(t, c) { const e = $('big'); e.textContent = t; e.style.setProperty('--c', hex(c)); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }, banner(a, b, c) { if (G.mode !== 'demo') this.big(a, c); }, toast(t, c = 0xffd27a) { const e = $('toast'); e.textContent = t; e.style.setProperty('--c', hex(c)); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
   cine(f) { const e = $('cine'); $('hud').style.opacity = f && G.mode !== 'demo' ? 0 : ''; if (!f || G.mode === 'demo') { e.classList.remove('on'); return; } e.style.setProperty('--c', hex(f.c)); e.classList.toggle('r', f.side === 1); e.querySelector('h2').textContent = f.key !== 'viem' ? f.H.ult : f.awk > 0 ? 'Vô Cực Đại' : f.uiSign ? 'Bản Năng Phá Giới' : f.ssb ? 'Kaioken Lam Thần Pháo' : f.ssg ? 'Thần Hỏa Bạo Phá' : (f.ssj2 || f.ssj3) ? 'Siêu Long Quyền' : f.H.ult; e.querySelector('p').textContent = f.H.name; e.classList.add('on'); },
   clash(v) { $('clash').classList.toggle('on', v); if (v) { $('clash').style.setProperty('--a', hex(G.fs[0].c)); $('clash').style.setProperty('--b', hex(G.fs[1].c)); $('clk').textContent = G.mode === 'pvp' ? 'P1: F · P2: J' : 'F'; } }, clashV(v) { $('clb').style.width = `${50 + v * 50}%`; }, pips() { G.wins.forEach((w, i) => { $('p' + i).querySelectorAll('.pip').forEach((p, j) => p.classList.toggle('on', j < w)); }); },
@@ -7059,26 +7059,35 @@ const MOBS = {
     this.list = []; this.clearing = 0;
   },
   makeMesh(tp) {
-    if (tp === 'boss') {
-      const rig = new Rig('uminh'); rig.addTo(G.scene); rig.root.scale.setScalar(1.25);
-      return { rig, mesh: rig.root, h: 2.5 };
-    }
     const g = new THREE.Group();
-    const isZ = tp === 'zombie';
-    const skin = MATS.stone(isZ ? 0x4d7047 : 0x8a1e1e);
-    const body = MATS.stone(isZ ? 0x262e26 : 0x3b1218);
-    const eyeM = MATS.glow(isZ ? 0x7aff4a : 0xff2a18, 4.5);
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(.54, .74, .32), body); torso.position.y = 1.05; torso.castShadow = true; g.add(torso);
-    const hd = new THREE.Mesh(new THREE.SphereGeometry(.22, 14, 10), skin); hd.position.y = 1.62; hd.castShadow = true; g.add(hd);
-    for (const s of [-1, 1]) {
-      const ey = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), eyeM); ey.position.set(s * .075, 1.64, .19); g.add(ey);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(.16, .62, .16), skin);
-      arm.position.set(s * .38, isZ ? 1.25 : 1.05, isZ ? .25 : .05); arm.rotation.x = isZ ? -1.25 : -.35; arm.castShadow = true; g.add(arm);
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(.18, .66, .2), body); leg.position.set(s * .14, .33, 0); leg.castShadow = true; g.add(leg);
-      if (!isZ) { const hr = new THREE.Mesh(new THREE.ConeGeometry(.055, .28, 6), MATS.stone(0x1a1214)); hr.position.set(s * .14, 1.85, .02); hr.rotation.z = -s * .45; g.add(hr); }
+    const isZ = tp === 'zombie', isBig = tp === 'big';
+    const skin = MATS.stone(isZ ? 0x527a4c : isBig ? 0x5a1828 : 0x8e2222);
+    const body = MATS.stone(isZ ? 0x283328 : isBig ? 0x240c16 : 0x3a141a);
+    const dark = MATS.stone(0x161014);
+    const eyeM = MATS.glow(isZ ? 0x7aff4a : isBig ? 0xff9a18 : 0xff2a18, 4.5);
+    const bodyG = new THREE.Group(); bodyG.position.y = .72; g.add(bodyG);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(.52, .68, .30), body); torso.position.y = .36; torso.castShadow = true; bodyG.add(torso);
+    if (isBig) {
+      const shPad = new THREE.Mesh(new THREE.BoxGeometry(.76, .22, .36), dark); shPad.position.y = .62; shPad.castShadow = true; bodyG.add(shPad);
     }
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(.21, 14, 10), skin); hd.position.y = .88; hd.castShadow = true; bodyG.add(hd);
+    for (const s of [-1, 1]) {
+      const ey = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), eyeM); ey.position.set(s * .075, .90, .18); bodyG.add(ey);
+      if (!isZ) {
+        const hr = new THREE.Mesh(new THREE.ConeGeometry(isBig ? .075 : .052, isBig ? .42 : .26, 6), dark);
+        hr.position.set(s * .14, isBig ? 1.12 : 1.09, .02); hr.rotation.z = -s * .45; bodyG.add(hr);
+      }
+      const armG = new THREE.Group(); armG.position.set(s * .36, .64, 0); bodyG.add(armG);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.16, .58, .16), skin); arm.position.y = -.24; arm.castShadow = true; armG.add(arm);
+      const claw = new THREE.Mesh(new THREE.BoxGeometry(.18, .14, .22), dark); claw.position.set(0, -.52, .03); armG.add(claw);
+      const legG = new THREE.Group(); legG.position.set(s * .14, .72, 0); g.add(legG);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(.18, .64, .20), body); leg.position.y = -.32; leg.castShadow = true; legG.add(leg);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(.20, .12, .28), dark); foot.position.set(0, -.66, .04); foot.castShadow = true; legG.add(foot);
+      if (s === -1) { var armL = armG, legL = legG; } else { var armR = armG, legR = legG; }
+    }
+    if (isBig) g.scale.setScalar(1.65);
     G.scene.add(g);
-    return { rig: null, mesh: g, h: isZ ? 1.9 : 2.05 };
+    return { rig: null, mesh: g, h: isBig ? 3.25 : isZ ? 1.9 : 2.05, parts: { bodyG, armL, armR, legL, legR } };
   },
   makeHpEl(tp, name, id) {
     const d = document.createElement('div');
@@ -7090,25 +7099,37 @@ const MOBS = {
     return d;
   },
   spawn(tp, x, z, dm, id) {
-    const { rig, mesh, h } = this.makeMesh(tp);
-    const baseHp = tp === 'boss' ? 1850 : tp === 'zombie' ? 190 : 240;
-    const max = Math.round(baseHp * dm);
-    const name = tp === 'boss' ? 'BOSS SASUKE' : tp === 'zombie' ? 'Zombie' : 'Quái Vật';
     const mid = id || this.nextId++;
-    const col = tp === 'boss' ? 0xff2444 : tp === 'zombie' ? 0x6aff4a : 0xff3b2f;
-    const st0 = rig ? STANCE[rig.look.weapon] : null;
+    if (tp === 'boss') {
+      const m = new Fighter('uminh', 2);
+      m.reset();
+      m.id = mid; m.tp = 'boss'; m.name = 'BOSS SASUKE';
+      m.x = x; m.z = z; m.h = 2.5;
+      m.hp = m.max = m.hpS = Math.round(1850 * dm);
+      m.H = { ...HEROES.uminh, pow: dm };
+      m.isAI = true; m.isBoss = true;
+      m.rig.root.scale.setScalar(1.25);
+      m.rig.root.position.set(x, 0, z);
+      m.hpEl = this.makeHpEl('boss', m.name, mid);
+      this.list.push(m);
+      return m;
+    }
+    const { rig, mesh, h, parts } = this.makeMesh(tp);
+    const baseHp = tp === 'big' ? 540 : tp === 'zombie' ? 190 : 240;
+    const max = Math.round(baseHp * dm);
+    const name = tp === 'big' ? 'Quái Khổng Lồ' : tp === 'zombie' ? 'Zombie' : 'Quái Vật';
+    const col = tp === 'big' ? 0xff7a18 : tp === 'zombie' ? 0x6aff4a : 0xff3b2f;
     const m = {
-      id: mid, tp, name, x, y: 0, z, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, ang: 0, hp: max, max, h, rig, mesh,
-      hpEl: this.makeHpEl(tp, name, mid), cd: rand(.4, 1.1), skCd: 2.2, ph: rand(6), st: 'walk', side: 2,
-      key: tp === 'boss' ? 'uminh' : tp, wt: tp === 'boss' ? 'sword' : 'fist',
-      c: col, el: tp === 'boss' ? 'am' : null, opp: null, inv: 0, scr: null,
-      state: 'free', A: null, at: 0, ev: 0, hi: 0, sp: 1, st0, from: st0 ? clonePose(st0) : null,
-      H: tp === 'boss' ? { ...HEROES.uminh, pow: dm } : { pow: 1, reach: 1.5, asp: 1, color: col },
+      id: mid, tp, name, x, y: 0, z, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, ang: 0, hp: max, max, h, rig, mesh, parts,
+      hpEl: this.makeHpEl(tp, name, mid), cd: rand(.4, 1.1), ph: rand(6), st: 'walk', side: 2,
+      key: tp, wt: 'fist', c: col, el: null, opp: null, inv: 0, scr: null,
+      state: 'free', A: null, at: 0, ev: 0, hi: 0, sp: 1,
+      H: { pow: 1, reach: tp === 'big' ? 2.0 : 1.5, asp: 1, color: col },
       stat: { dmg: 0, maxC: 0, parry: 0, react: 0 },
       dir(a = this.ang) { return { x: Math.sin(a), z: Math.cos(a) }; },
       to(o) { o = o || this.opp; return o ? Math.atan2(o.x - this.x, o.z - this.z) : this.ang; },
       get dist() { return this.opp ? Math.hypot(this.opp.x - this.x, this.opp.z - this.z) : 99; },
-      start(A) { if (!A.noface) this.ang = this.to(); this.state = 'atk'; this.st = 'atk'; this.A = A; this.at = 0; this.ev = 0; this.hi = 0; this.sp = A.sp || 1; if (this.st0) lerpPose(this.st0, this.st0, 0, this.from); if (A.start) A.start(this); },
+      start(A) { if (!A.noface) this.ang = this.to(); this.state = 'atk'; this.st = 'atk'; this.A = A; this.at = 0; this.ev = 0; this.hi = 0; this.sp = A.sp || 1; if (A.start) A.start(this); },
       set_(s, t = 0) { if (s === 'stun' || s === 'hit') { this.st = 'stun'; this.cd = Math.max(this.cd, t || .5); } else if (s === 'air') { this.st = 'air'; } },
       end() { this.state = 'free'; this.st = 'walk'; this.A = null; this.scr = null; }
     };
@@ -7125,11 +7146,11 @@ const MOBS = {
         this.spawn(tp, Math.cos(a) * r, Math.sin(a) * r - 3, dm);
       }
     };
-    if (st === 1) addWave('monster', 4, 9);
-    else if (st === 2) { addWave('monster', 3, 10); addWave('zombie', 3, 12); }
-    else if (st === 3) { addWave('monster', 3, 10); addWave('zombie', 5, 13); }
-    else if (st === 4) { addWave('monster', 4, 11); addWave('zombie', 6, 14); }
-    else { this.spawn('boss', 0, -9, dm); addWave('zombie', 3, 11); }
+    if (st === 1) addWave('monster', 2, 9);
+    else if (st === 2) { addWave('monster', 2, 10); addWave('zombie', 2, 11); }
+    else if (st === 3) addWave('big', 2, 10);
+    else if (st === 4) { addWave('big', 1, 10); addWave('monster', 2, 11); addWave('zombie', 1, 12); }
+    else this.spawn('boss', 0, -9, dm);
   },
   damage(m, dmg, f, kb = 4, up = 2, dir) {
     if (!m || m.hp <= 0) return;
@@ -7197,41 +7218,30 @@ const MOBS = {
       let tgt = targets[0], bd = 1e9;
       for (const p of targets) { const d = Math.hypot(p.x - m.x, p.z - m.z); if (d < bd) { bd = d; tgt = p; } }
       m.opp = tgt;
+      if (m.isBoss) {
+        const lv = [1, 2, 3][G.coopDiff || 0];
+        m.update(dt, aiThink(m, dt, lv));
+        if (m.hp <= 0 && !m.dead) {
+          FX.explode(m.x, m.y + 1, m.z, 0x8a38ff, 3.5);
+          m.rig.remove();
+          if (m.hpEl) m.hpEl.remove();
+          m.dead = 1;
+        }
+        continue;
+      }
       if (m.inv > 0) m.inv = Math.max(0, m.inv - dt);
       const dx = tgt.x - m.x, dz = tgt.z - m.z, d = Math.hypot(dx, dz) || 1;
-      if (m.state === 'atk' && m.A) {
-        m.vx = m.vz = 0;
-        const A = m.A;
-        m.at += dt * (m.sp || 1);
-        if (A.track && m.at < A.track) m.ang += angDiff(m.ang, m.to()) * Math.min(1, dt * 12);
-        while (m.A === A && m.ev < A.ev.length && m.at >= A.ev[m.ev][0]) A.ev[m.ev++][1](m, tgt);
-        while (m.A === A && m.hi < A.hits.length && m.at >= A.hits[m.hi].t) G.melee(m, A.hits[m.hi++]);
-        if (m.scr) m.scr(dt);
-        if (m.A === A && m.at >= A.dur) m.end();
-      } else {
-        m.ang = Math.atan2(dx, dz);
-        const sp = m.tp === 'boss' ? 4.6 : m.tp === 'zombie' ? 2.5 : 3.4;
-        if (d > (m.tp === 'boss' ? 2.1 : 1.35)) { m.vx = dx / d * sp; m.vz = dz / d * sp; m.st = 'walk'; }
-        else {
-          m.vx = m.vz = 0; m.st = 'atk'; m.cd -= dt;
-          if (m.cd <= 0) {
-            m.cd = m.tp === 'boss' ? .85 : 1.25;
-            const dmg = (m.tp === 'boss' ? 48 : m.tp === 'zombie' ? 18 : 24) * dm;
-            SND.play(m.tp === 'boss' ? 'zap' : 'whoosh', .6, m.x);
-            G.dmg(m, tgt, { dmg, kb: m.tp === 'boss' ? 7 : 3, up: m.tp === 'boss' ? 3 : 0, stun: .25, from: m });
-          }
-        }
-        if (m.tp === 'boss') {
-          m.skCd -= dt;
-          if (m.skCd <= 0) {
-            m.skCd = rand(2.2, 3.6);
-            const pool = [1];
-            if (d < 9.5) pool.push(0);
-            if (d < 13.5) pool.push(2);
-            const si = pick(pool);
-            UI.toast(`⚡ BOSS SASUKE: ${HEROES.uminh.sk[si][0].toUpperCase()}!`, 0xff2444);
-            SKILLS.uminh[si](m, tgt);
-          }
+      m.ang = Math.atan2(dx, dz);
+      const sp = m.tp === 'big' ? 2.9 : m.tp === 'zombie' ? 2.5 : 3.4;
+      const reach = m.tp === 'big' ? 1.85 : 1.35;
+      if (d > reach) { m.vx = dx / d * sp; m.vz = dz / d * sp; m.st = 'walk'; }
+      else {
+        m.vx = m.vz = 0; m.st = 'atk'; m.cd -= dt;
+        if (m.cd <= 0) {
+          m.cd = m.tp === 'big' ? 1.35 : 1.25;
+          const dmg = (m.tp === 'big' ? 36 : m.tp === 'zombie' ? 18 : 24) * dm;
+          SND.play(m.tp === 'big' ? 'heavy' : 'whoosh', .6, m.x);
+          G.dmg(m, tgt, { dmg, kb: m.tp === 'big' ? 5.5 : 3, up: m.tp === 'big' ? 2 : 0, stun: .25, from: m });
         }
       }
       m.x += (m.vx + m.kx) * dt; m.z += (m.vz + m.kz) * dt;
@@ -7245,17 +7255,38 @@ const MOBS = {
       if (m.dead) continue;
       if (m._nx !== undefined) { const e = Math.min(1, dt * 16); m.x = lerp(m.x, m._nx, e); m.y = lerp(m.y, m._ny, e); m.z = lerp(m.z, m._nz, e); m.ang += angDiff(m.ang, m._nang) * e; }
       m.ph += dt * (m.st === 'walk' ? 6 : 10);
-      if (m.rig) {
-        m.rig.root.position.set(m.x, m.y, m.z); m.rig.root.rotation.y = m.ang;
-        const ps = clonePose(STANCE[m.rig.look.weapon]);
-        if (m.state === 'atk' && m.A && m.st0 && m.from) sampleClip(m.st0, m.A.clip, Math.min(m.at, clipLen(m.A.clip)), m.from, ps, m.rig.look.weapon);
-        else if (m.st === 'walk') runPose(ps, m.ph * .25, .8, ps);
-        m.rig.apply(ps, dt); m.rig.sim(dt, v3());
-        if (Math.random() < dt * 20) FX.p(m.x + rnds(.5), m.y + rand(.2, 2.1), m.z + rnds(.5), 0, 1.8, 0, { c: [2.8, .8, 4.8], s: .24, l: .4 });
-      } else if (m.mesh) {
-        m.mesh.position.set(m.x, m.y + Math.abs(Math.sin(m.ph)) * .06, m.z);
+      if (m.isBoss) {
+        m.visual(dt);
+      } else if (m.mesh && m.parts) {
+        const { bodyG, armL, armR, legL, legR } = m.parts;
+        const isZ = m.tp === 'zombie';
+        m.mesh.position.set(m.x, m.y, m.z);
         m.mesh.rotation.y = m.ang;
-        m.mesh.rotation.z = Math.sin(m.ph) * .06;
+        if (m.st === 'walk') {
+          const p = m.ph * 1.15, sw = Math.sin(p), bob = Math.abs(Math.cos(p)) * .07;
+          bodyG.position.y = .72 + bob;
+          bodyG.rotation.x = isZ ? .24 : .16;
+          bodyG.rotation.y = sw * .1;
+          bodyG.rotation.z = Math.cos(p) * .04;
+          legL.rotation.x = sw * .68;
+          legR.rotation.x = -sw * .68;
+          if (isZ) { armL.rotation.x = -1.15 + Math.sin(p + .4) * .18; armR.rotation.x = -1.15 - Math.sin(p + .4) * .18; }
+          else { armL.rotation.x = -sw * .58; armR.rotation.x = sw * .58; }
+        } else if (m.st === 'atk') {
+          const p = m.ph * 1.8, sw = Math.sin(p);
+          bodyG.position.y = .72;
+          bodyG.rotation.x = .22 + Math.max(0, sw) * .15;
+          bodyG.rotation.y = sw * .25;
+          bodyG.rotation.z = 0;
+          legL.rotation.x = -.25; legR.rotation.x = .25;
+          armR.rotation.x = -1.35 + sw * .95; armL.rotation.x = -.5 - sw * .45;
+        } else {
+          bodyG.position.y = .72;
+          bodyG.rotation.x = m.st === 'stun' ? -.15 : .05;
+          bodyG.rotation.y = 0;
+          bodyG.rotation.z = m.st === 'stun' ? Math.sin(m.ph * 2) * .12 : 0;
+          legL.rotation.x = 0; legR.rotation.x = 0; armL.rotation.x = -.15; armR.rotation.x = -.15;
+        }
       }
       if (m.hpEl) {
         const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0];
@@ -7279,7 +7310,7 @@ const MOBS = {
       this.pinRing.visible = true;
       this.pinRing.position.set(pm.x, .06, pm.z);
       this.pinRing.rotation.z = 0;
-      this.pinRing.scale.setScalar(pm.tp === 'boss' ? 1.45 : 1);
+      this.pinRing.scale.setScalar(pm.tp === 'big' ? 1.55 : pm.tp === 'boss' ? 1.45 : 1);
     } else if (this.pinRing) this.pinRing.visible = false;
   },
   pack() { return this.list.filter(m => !m.dead).map(m => ({ id: m.id, tp: m.tp, x: +m.x.toFixed(2), y: +m.y.toFixed(2), z: +m.z.toFixed(2), ang: +m.ang.toFixed(2), hp: m.hp, max: m.max, st: m.st })); },
