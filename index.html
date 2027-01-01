@@ -2935,6 +2935,39 @@ LÀM
     #gachaClose:hover {
       filter: brightness(1.12)
     }
+
+    #gachaSkip {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 210, 122, .5);
+      background: rgba(255, 255, 255, .1);
+      color: #ffe9b8;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    #gachaSkip:hover {
+      background: rgba(255, 175, 45, .28)
+    }
+
+    #gachaStepRow {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      min-height: 26px
+    }
+
+    .gc-mini {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 210, 122, .4);
+      color: #ffe9a8
+    }
   </style>
 </head>
 
@@ -3192,6 +3225,8 @@ LÀM
         <div class="gacha-ptr"></div>
         <div id="gachaTrack"></div>
       </div>
+      <div id="gachaStepRow"></div>
+      <button type="button" id="gachaSkip">Bỏ qua ⏭</button>
     </div>
     <div id="gachaReveal">
       <div id="gachaRays"></div>
@@ -10936,65 +10971,90 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         this.renderUser();
         this.renderEvents();
 
-        // Pick rarest/featured drop to land on in the spinner
         let featured = list[0];
         for (const d of list) {
           if (this.rarityOf(d.hero).rank > this.rarityOf(featured.hero).rank) featured = d;
         }
-        const WIN_IDX = 38, TOTAL = 48;
+
         const track = $('gachaTrack'), ov = $('gachaOverlay'), sw = $('gachaSpinWrap'), rev = $('gachaReveal');
+        const titleEl = $('gachaSpinTitle'), stepRow = $('gachaStepRow');
         const poolKeys = this.GACHA_POOL.map(x => x.hero);
-        let html = '';
-        for (let i = 0; i < TOTAL; i++) {
-          if (i === WIN_IDX) html += this.cardHtml(featured.hero, featured.qty);
-          else {
-            const rk = poolKeys[Math.floor(Math.random() * poolKeys.length)];
-            const rq = (rk === 'viem' || rk === 'uminh') ? 2 : (1 + Math.floor(Math.random() * 2));
-            html += this.cardHtml(rk, rq);
-          }
-        }
-        track.innerHTML = html;
+        stepRow.innerHTML = '';
         sw.style.display = 'flex';
         rev.classList.remove('on');
         ov.classList.add('on');
 
-        const boxW = $('gachaTrackBox').clientWidth || 720;
-        const step = 122; // 112px card + 10px gap
-        const startX = 0;
-        const jitter = (Math.random() - .5) * 34;
-        const targetX = -(10 + WIN_IDX * step + 56 - boxW / 2 + jitter);
-        track.style.transform = `translateX(${startX}px)`;
-
-        let lastStep = -1;
-        const t0 = performance.now(), dur = 3100;
-        const anim = now => {
-          const u = Math.min(1, (now - t0) / dur);
-          const ease = 1 - Math.pow(1 - u, 3.6);
-          const curX = startX + (targetX - startX) * ease;
-          track.style.transform = `translateX(${curX}px)`;
-          const curIdx = Math.floor((-curX + boxW / 2) / step);
-          if (curIdx !== lastStep) { lastStep = curIdx; SND.play('tick', .22); }
-          if (u < 1) requestAnimationFrame(anim);
-          else {
-            SND.play('ok', .85);
-            setTimeout(() => {
-              sw.style.display = 'none';
-              const r = this.rarityOf(featured.hero);
-              $('gachaRays').style.setProperty('--rc', r.ray);
-              $('gachaRevHead').textContent = count === 1 ? `${HEROES[featured.hero].name} (+${featured.qty} Mảnh)` : `TRIỆU HỒI x10 THÀNH CÔNG!`;
-              const grid = $('gachaRevGrid');
-              grid.classList.toggle('single', count === 1);
-              grid.innerHTML = list.map(d => this.cardHtml(d.hero, d.qty)).join('');
-              rev.classList.add('on');
-              const resEl = $('evRes');
-              if (resEl) {
-                resEl.innerHTML = Object.entries(drops).map(([k, q]) => `<div class="ev-drop"><img src="${UI.por[k] || ''}" alt=""><span>${HEROES[k].name}: <b>+${q} mảnh</b></span></div>`).join('');
-                resEl.classList.add('on');
-              }
-            }, 460);
+        let rafId = 0, tmId = 0, skipped = false;
+        const showReveal = () => {
+          if (skipped) return;
+          skipped = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          if (tmId) clearTimeout(tmId);
+          sw.style.display = 'none';
+          const r = this.rarityOf(featured.hero);
+          $('gachaRays').style.setProperty('--rc', r.ray);
+          $('gachaRevHead').textContent = count === 1 ? `${HEROES[featured.hero].name} (+${featured.qty} Mảnh)` : `TRIỆU HỒI x10 THÀNH CÔNG!`;
+          const grid = $('gachaRevGrid');
+          grid.classList.toggle('single', count === 1);
+          grid.innerHTML = list.map(d => this.cardHtml(d.hero, d.qty)).join('');
+          rev.classList.add('on');
+          SND.play('ok', .85);
+          const resEl = $('evRes');
+          if (resEl) {
+            resEl.innerHTML = Object.entries(drops).map(([k, q]) => `<div class="ev-drop"><img src="${UI.por[k] || ''}" alt=""><span>${HEROES[k].name}: <b>+${q} mảnh</b></span></div>`).join('');
+            resEl.classList.add('on');
           }
         };
-        requestAnimationFrame(anim);
+
+        $('gachaSkip').onclick = () => showReveal();
+
+        const runStep = idx => {
+          if (skipped) return;
+          if (idx >= list.length) { showReveal(); return; }
+          const cur = list[idx];
+          titleEl.textContent = count > 1 ? `Vòng quay mùa 1 (${idx + 1} / ${count})` : 'Vòng quay mùa 1';
+          const WIN_IDX = count > 1 ? 24 : 38, TOTAL = count > 1 ? 32 : 48;
+          let html = '';
+          for (let i = 0; i < TOTAL; i++) {
+            if (i === WIN_IDX) html += this.cardHtml(cur.hero, cur.qty);
+            else {
+              const rk = poolKeys[Math.floor(Math.random() * poolKeys.length)];
+              const rq = (rk === 'viem' || rk === 'uminh') ? 2 : (1 + Math.floor(Math.random() * 2));
+              html += this.cardHtml(rk, rq);
+            }
+          }
+          track.innerHTML = html;
+          const boxW = $('gachaTrackBox').clientWidth || 720;
+          const step = 122;
+          const jitter = (Math.random() - .5) * 30;
+          const targetX = -(10 + WIN_IDX * step + 56 - boxW / 2 + jitter);
+          track.style.transform = 'translateX(0px)';
+
+          let lastStep = -1;
+          const t0 = performance.now(), dur = count > 1 ? 1150 : 3000;
+          const anim = now => {
+            if (skipped) return;
+            const u = Math.min(1, (now - t0) / dur);
+            const ease = 1 - Math.pow(1 - u, 3.4);
+            const curX = targetX * ease;
+            track.style.transform = `translateX(${curX}px)`;
+            const curIdx = Math.floor((-curX + boxW / 2) / step);
+            if (curIdx !== lastStep) { lastStep = curIdx; SND.play('tick', .2); }
+            if (u < 1) rafId = requestAnimationFrame(anim);
+            else {
+              SND.play('ok', .65);
+              if (count > 1) {
+                const pill = document.createElement('span');
+                pill.className = 'gc-mini';
+                pill.textContent = `${HEROES[cur.hero].name} +${cur.qty}`;
+                stepRow.append(pill);
+              }
+              tmId = setTimeout(() => runStep(idx + 1), count > 1 ? 260 : 420);
+            }
+          };
+          rafId = requestAnimationFrame(anim);
+        };
+        runStep(0);
       },
       exchangeHero(k) {
         if (this.hasHero(k)) return;
