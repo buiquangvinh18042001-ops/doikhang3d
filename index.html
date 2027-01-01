@@ -7572,8 +7572,8 @@ float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+1.7
         sk: [['Tam Cầu Khí Vàng', 20, 5, 4, 13], ['Dịch Chuyển Tức Thời', 25, 7, 0, 10], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Quả Cầu Kênh Khi'
       },
       loi: {
-        name: 'Vegeta', title: 'Hoàng Tử Saiyan', el: 'loi', color: 0x4fc8ff, hp: 920, spd: 6.7, pow: .96, reach: 1.75, asp: 1.22, desc: 'Hoàng tử Saiyan dồn ép bằng Galick Gun, Big Bang Attack và Final Flash.', st: [3, 5, 2],
-        sk: [['Galick Gun', 20, 5, 4, 13], ['Big Bang Attack', 25, 7, 3, 12], ['Mưa Đạn Khí', 25, 8, 3, 12]], ult: 'Final Flash'
+        name: 'Vegeta', title: 'Hoàng Tử Saiyan', el: 'loi', color: 0x4fc8ff, hp: 920, spd: 6.7, pow: .96, reach: 1.75, asp: 1.22, desc: 'Hoàng tử Saiyan dồn ép bằng Mưa Đạn Khí, Big Bang Attack, Siêu Kamehameha và Final Flash.', st: [3, 5, 2],
+        sk: [['Mưa Đạn Khí', 20, 6, 3, 12], ['Big Bang Attack', 25, 7, 3, 12], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Final Flash'
       },
       han: {
         name: 'Piccolo', title: 'Chiến Binh Namek', el: 'bang', color: 0x56d848, hp: 950, spd: 6, pow: 1, reach: 2, asp: 1.08, desc: 'Chiến binh Namek với Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e và Masenko.', st: [3, 4, 3],
@@ -9167,11 +9167,11 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         (f, o) => f.start({ clip: 'tpPunch', kind: 'skill', heavy: 1, pass: 1, dur: 1.04, hits: [], start: () => { if (!f._gtPlayed) SND.gokuT(); f._gtPlayed = 0; }, ev: [[.04, f => { f.inv = .92; f.rig.ghost(0xffd23f, .35); FX.ring(f.x, 1.3, f.z, 0xffd23f, 1.4, .22); }], [.7, f => { const a = o.ang + PI; f.x = o.x + Math.sin(a) * 1.35; f.z = o.z + Math.cos(a) * 1.35; const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; } f.ang = f.to(); f.rig.ghost(0xffd23f, .4); FX.ring(f.x, 1.1, f.z, 0xffd23f, 1.8, .3); SND.play('zap', .7, f.x, 1.3); }], [.87, f => { SND.play('whoosh', .85, f.x, 1.35); G.melee(f, { r: 2.5, arc: 2.2, dmg: 86, kb: 8, up: 5, st: 1, heavy: 1, stun: .65 }); }]] }),
         f => chargeKame(f, 2, 15, .48, .72, 20, true)
       ],
-      // VEGETA (loi): Galick Gun, Big Bang Attack, Mưa Đạn Khí
+      // VEGETA (loi): Mưa Đạn Khí (R), Big Bang Attack (T), Siêu Kamehameha (Y)
       loi: [
-        f => f.start({ clip: 'castF', kind: 'skill', heavy: 1, dur: .64, hits: [], ev: [[.05, f => { SND.play('power', .8, f.x, 1.4); FX.sphere(f.x, 1.15, f.z, 0xb84dff, .55, .25); }], [.28, f => { const q = f.dir(), m = FX.orbMesh(0xb84dff, .38); SND.play('zap', 1, f.x); G.shake(.4); G.proj({ f, x: f.x + q.x * 1.1, y: 1.15, z: f.z + q.z * 1.1, vx: q.x * 21, vz: q.z * 21, r: .95, life: .75, mesh: m, h: { dmg: 96, kb: 8, up: 4, st: 1, heavy: 1, stun: .6, snd: 'boom' }, up(p) { FX.p(p.x, p.y, p.z, rnds(.7), rnds(.7), rnds(.7), { c: [2.8, .6, 4.5], s: .5, s1: .1, l: .25 }); FX.light(p.x, p.y, p.z, 0xb84dff, 60, 9); }, end(p) { FX.explode(p.x, p.y, p.z, 0xb84dff, 2.1, { sh: .5 }); } }); }]] }),
+        f => f.start({ clip: 'punchR', kind: 'skill', dur: .78, sp: 1.1, hits: [], ev: [0, 1, 2, 3, 4].map(i => [.12 + i * .12, (f, o) => { const a = f.to() + rnds(.12), m = FX.orbMesh(0xffd23f, .18); SND.play('zap', .5, f.x, 1.5); G.proj({ f, x: f.x + Math.sin(a) * .9, y: 1.2 + rnds(.2), z: f.z + Math.cos(a) * .9, vx: Math.sin(a) * 20, vz: Math.cos(a) * 20, r: .5, life: .8, mesh: m, h: { dmg: 22, kb: 1.8, st: .4, stun: .3, snd: 'hit' }, up(p) { FX.p(p.x, p.y, p.z, 0, 0, 0, { c: [4, 3, .6], s: .2, l: .15 }); } }); }]) }),
         f => f.start({ clip: 'castUp', kind: 'skill', heavy: 1, dur: .72, hits: [], ev: [[.08, f => { SND.play('power', .7, f.x, 1.5); FX.sphere(f.x, 1.4, f.z, 0x4fc8ff, .5, .28); }], [.34, (f, o) => { const a = f.to(), m = FX.orbMesh(0x4fc8ff, .52); SND.play('boom', .8, f.x, 1.2); G.proj({ f, x: f.x + Math.sin(a), y: 1.35, z: f.z + Math.cos(a), vx: Math.sin(a) * 14, vz: Math.cos(a) * 14, r: 1.1, life: 1.1, mesh: m, h: { dmg: 112, kb: 10, up: 7, st: 1, heavy: 1, stun: .75, snd: 'boom' }, up(p) { FX.p(p.x, p.y, p.z, rnds(1), rnds(1), rnds(1), { c: [.7, 2.4, 4.5], s: .4, l: .25 }); }, end(p) { FX.explode(p.x, Math.max(.5, p.y), p.z, 0x4fc8ff, 3.2, { sh: 1 }); POST.shock(p.x, .5, p.z, .8); } }); }]] }),
-        f => f.start({ clip: 'punchR', kind: 'skill', dur: .78, sp: 1.1, hits: [], ev: [0, 1, 2, 3, 4].map(i => [.12 + i * .12, (f, o) => { const a = f.to() + rnds(.12), m = FX.orbMesh(0xffd23f, .18); SND.play('zap', .5, f.x, 1.5); G.proj({ f, x: f.x + Math.sin(a) * .9, y: 1.2 + rnds(.2), z: f.z + Math.cos(a) * .9, vx: Math.sin(a) * 20, vz: Math.cos(a) * 20, r: .5, life: .8, mesh: m, h: { dmg: 22, kb: 1.8, st: .4, stun: .3, snd: 'hit' }, up(p) { FX.p(p.x, p.y, p.z, 0, 0, 0, { c: [4, 3, .6], s: .2, l: .15 }); } }); }]) })
+        f => chargeKame(f, 2, 17, .56, .78, 28, true)
       ],
       // PICCOLO (han): Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e, Ma Thiểm
       han: [
