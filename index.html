@@ -1171,6 +1171,35 @@ LÀM
       text-shadow: 0 1px 6px #000
     }
 
+    #clashTapBtn {
+      display: none;
+      width: 96px;
+      height: 96px;
+      margin: 12px auto 0;
+      border-radius: 50%;
+      border: 3px solid #ffd27a;
+      background: radial-gradient(circle at 35% 30%, #ff8a24, #b81d18 75%);
+      color: #fff8ea;
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      box-shadow: 0 0 26px rgba(255, 140, 40, .75), inset 0 2px 8px rgba(255, 255, 255, .35);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none
+    }
+
+    body.is-mob #clashTapBtn {
+      display: grid;
+      place-items: center
+    }
+
+    #clashTapBtn:active {
+      transform: scale(.9);
+      filter: brightness(1.2)
+    }
+
     /* bảng phụ */
     .pn {
       background: rgba(8, 6, 10, .8);
@@ -3031,7 +3060,8 @@ LÀM
     <div class="t">
       <div id="clb"></div>
     </div>
-    <p>Bấm liên tục <b id="clk">J</b></p>
+    <p>Bấm liên tục <b id="clk">PHÍM CÁCH (SPACE)</b></p>
+    <button type="button" id="clashTapBtn">BẤM!</button>
   </div>
   <div id="mob">
     <div id="mTop"><button id="mbCam">Góc nhìn</button><button id="mbFs">⛶</button><button id="mbPause">❚❚</button>
@@ -3074,7 +3104,7 @@ LÀM
     </div>
     <div>
       <h1>Đấu Kháng<br>3D</h1>
-      <nav><button id="mAi">Đấu với máy</button><button id="mAr">Tháp vô cực<small>Sáu tầng, sáu đối
+      <nav><button id="mAi">Đấu với máy</button><button id="mPvp">Đấu 2 người<small>P1 vs P2 · Cùng 1 bàn phím</small></button><button id="mAr">Tháp vô cực<small>Sáu tầng, sáu đối
             thủ</small></button><button id="mCoop">Đánh Quái & Zombie<small>Chơi 1 mình · 5 màn · Boss
             Sasuke</small></button><button id="mOl">Chơi cùng bạn bè<small>Tạo phòng & nhập ID</small></button><button
           id="mTr">Luyện tập</button><button id="mHe">Cách chơi</button></nav>
@@ -7572,8 +7602,8 @@ float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+1.7
         sk: [['Tam Cầu Khí Vàng', 20, 5, 4, 13], ['Dịch Chuyển Tức Thời', 25, 7, 0, 10], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Quả Cầu Kênh Khi'
       },
       loi: {
-        name: 'Vegeta', title: 'Hoàng Tử Saiyan', el: 'loi', color: 0x4fc8ff, hp: 920, spd: 6.7, pow: .96, reach: 1.75, asp: 1.22, desc: 'Hoàng tử Saiyan dồn ép bằng Mưa Đạn Khí, Big Bang Attack, Siêu Kamehameha và Final Flash.', st: [3, 5, 2],
-        sk: [['Mưa Đạn Khí', 20, 6, 3, 12], ['Big Bang Attack', 25, 7, 3, 12], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Final Flash'
+        name: 'Vegeta', title: 'Hoàng Tử Saiyan', el: 'loi', color: 0x4fc8ff, hp: 920, spd: 6.7, pow: .96, reach: 1.75, asp: 1.22, desc: 'Hoàng tử Saiyan dồn ép bằng Mưa Đạn Khí, Tốc Biến Kamehameha, Siêu Kamehameha và Final Flash.', st: [3, 5, 2],
+        sk: [['Mưa Đạn Khí', 20, 6, 3, 12], ['Tốc Biến Kamehameha', 25, 7, 0, 12], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Final Flash'
       },
       han: {
         name: 'Piccolo', title: 'Chiến Binh Namek', el: 'bang', color: 0x56d848, hp: 950, spd: 6, pow: 1, reach: 2, asp: 1.08, desc: 'Chiến binh Namek với Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e và Masenko.', st: [3, 4, 3],
@@ -9001,7 +9031,17 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
     // KỸ NĂNG — mỗi hàm nhận (f: người dùng, o: đối thủ)
     // ============================================================
     const fwd = (f, d) => { const q = f.dir(); return [f.x + q.x * d, f.z + q.z * d]; };
-    function kameBeam(f, len = 13, r = .36, dur = .65, dmg = 42, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noSnd = false) {
+    function kameBeam(f, len = 13, r = .36, dur = .65, dmg = 42, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noSnd = false, noClash = false) {
+      if (!noClash && G.mode !== 'demo' && !G.clash && !G.cine && f.hp > 0) {
+        G.activeBeams = (G.activeBeams || []).filter(b => b.fx && !b.fx.dead && b.f && b.f.hp > 0);
+        const other = G.activeBeams.find(b => b.f !== f && (b.f.opp === f || f.opp === b.f));
+        if (other) {
+          other.fx.dead = 1;
+          G.activeBeams = G.activeBeams.filter(b => b !== other);
+          G.startBeamClash(other.f, f, other, { f, r, dmg, coreCol, glowCol });
+          return;
+        }
+      }
       if (!noSnd) SND.kame();
       const q = f.dir(), off = 1.45 + r * 1.55, ox = f.x + q.x * off, oy = f.y + 1.22, oz = f.z + q.z * off;
       const g = new THREE.Group(); g.position.set(ox, oy, oz); g.rotation.y = f.ang;
@@ -9030,7 +9070,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       }
       g.add(head);
       let tk = 0;
-      FX.push(g, dur, (e, u, dt) => {
+      const fx = FX.push(g, dur, (e, u, dt) => {
         const ext = Math.min(1, e.t * 4.2), fade = Math.min(1, (1 - u) * 4.2), L = len * ext, p = 1 + Math.sin(e.t * 45) * .06;
         bCore.scale.set(fade * p, fade * p, L); bMid.scale.set(fade * p, fade * p, L); bGlow.scale.set(fade, fade, L);
         helix.scale.set(fade, fade, L); helix.rotation.z += dt * 18;
@@ -9043,6 +9083,10 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         tk -= dt;
         if (tk <= 0 && u < .85) { tk = .18; G.melee(f, { r: L + 1.5, arc: .65, dmg, kb: 4, up: 2, st: .6, heavy: 1, stun: .45, yr: 3.4, snd: 'boom' }); }
       });
+      if (!noClash) {
+        G.activeBeams = G.activeBeams || [];
+        G.activeBeams.push({ f, r, dmg, coreCol, glowCol, fx });
+      }
     }
     function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noKameSnd = false) {
       let ch = 0, fired = 0, rel = 0, relT = 0; const maxCh = 10.0, aiHold = f.isAI ? rand(.45, 1.2) : 0;
@@ -9168,10 +9212,10 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         (f, o) => f.start({ clip: 'tpPunch', kind: 'skill', heavy: 1, pass: 1, dur: 1.04, hits: [], start: () => { if (!f._gtPlayed) SND.gokuT(); f._gtPlayed = 0; }, ev: [[.04, f => { f.inv = .92; f.rig.ghost(0xffd23f, .35); FX.ring(f.x, 1.3, f.z, 0xffd23f, 1.4, .22); }], [.7, f => { const a = o.ang + PI; f.x = o.x + Math.sin(a) * 1.35; f.z = o.z + Math.cos(a) * 1.35; const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; } f.ang = f.to(); f.rig.ghost(0xffd23f, .4); FX.ring(f.x, 1.1, f.z, 0xffd23f, 1.8, .3); SND.play('zap', .7, f.x, 1.3); }], [.87, f => { SND.play('whoosh', .85, f.x, 1.35); G.melee(f, { r: 2.5, arc: 2.2, dmg: 86, kb: 8, up: 5, st: 1, heavy: 1, stun: .65 }); }]] }),
         f => chargeKame(f, 2, 15, .48, .72, 20, true)
       ],
-      // VEGETA (loi): Mưa Đạn Khí (R), Big Bang Attack (T), Siêu Kamehameha (Y)
+      // VEGETA (loi): Mưa Đạn Khí (R), Tốc Biến Kamehameha (T), Siêu Kamehameha (Y)
       loi: [
         f => f.start({ clip: 'punchR', kind: 'skill', dur: .78, sp: 1.1, hits: [], ev: [0, 1, 2, 3, 4].map(i => [.12 + i * .12, (f, o) => { const a = f.to() + rnds(.12), m = FX.orbMesh(0xffd23f, .18); SND.play('zap', .5, f.x, 1.5); G.proj({ f, x: f.x + Math.sin(a) * .9, y: 1.2 + rnds(.2), z: f.z + Math.cos(a) * .9, vx: Math.sin(a) * 20, vz: Math.cos(a) * 20, r: .5, life: .8, mesh: m, h: { dmg: 22, kb: 1.8, st: .4, stun: .3, snd: 'hit' }, up(p) { FX.p(p.x, p.y, p.z, 0, 0, 0, { c: [4, 3, .6], s: .2, l: .15 }); } }); }]) }),
-        f => f.start({ clip: 'castUp', kind: 'skill', heavy: 1, dur: .72, hits: [], ev: [[.08, f => { SND.play('power', .7, f.x, 1.5); FX.sphere(f.x, 1.4, f.z, 0x4fc8ff, .5, .28); }], [.34, (f, o) => { const a = f.to(), m = FX.orbMesh(0x4fc8ff, .52); SND.play('boom', .8, f.x, 1.2); G.proj({ f, x: f.x + Math.sin(a), y: 1.35, z: f.z + Math.cos(a), vx: Math.sin(a) * 14, vz: Math.cos(a) * 14, r: 1.1, life: 1.1, mesh: m, h: { dmg: 112, kb: 10, up: 7, st: 1, heavy: 1, stun: .75, snd: 'boom' }, up(p) { FX.p(p.x, p.y, p.z, rnds(1), rnds(1), rnds(1), { c: [.7, 2.4, 4.5], s: .4, l: .25 }); }, end(p) { FX.explode(p.x, Math.max(.5, p.y), p.z, 0x4fc8ff, 3.2, { sh: 1 }); POST.shock(p.x, .5, p.z, .8); } }); }]] }),
+        (f, o) => f.start({ clip: 'tpPunch', kind: 'skill', heavy: 1, pass: 1, dur: .95, hits: [], ev: [[.04, f => { f.inv = .65; f.rig.ghost(0xffd23f, .35); FX.ring(f.x, 1.3, f.z, 0xffd23f, 1.4, .22); SND.play('zap', .7, f.x, 1.3); }], [.42, f => { const a = o.ang + PI; f.x = o.x + Math.sin(a) * 1.85; f.z = o.z + Math.cos(a) * 1.85; const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; } f.y = o.y; f.ang = f.to(); f.rig.ghost(0xffd23f, .4); FX.ring(f.x, 1.1, f.z, 0xffd23f, 1.8, .28); SND.play('zap', .8, f.x, 1.4); }], [.56, f => { SND.play('boom', .8, f.x, 1.25); G.shake(.35); kameBeam(f, 8.5, .42, .55, 58, 0xfff4a8, 0xffd23f, true); }]] }),
         f => chargeKame(f, 2, 12, .32, .72, 22, true, 0xfff4a8, 0xffd23f, true)
       ],
       // PICCOLO (han): Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e, Ma Thiểm
@@ -10164,8 +10208,92 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         const s = h.st || (h.light ? .34 : .5); if (o.aura && o.aura.el !== el) { const k = REACT[o.aura.el + '+' + el] || REACT[el + '+' + o.aura.el] || ['NGUYỀN HUYẾT', 70, 'drain']; const A = o.aura; o.aura = null; f.stat.react++; this.word(k[0] + '!', f, 2); FX.sphere(o.x, o.y + 1, o.z, EL[A.el].c, 2.4, .5); FX.sphere(o.x, o.y + 1, o.z, EL[el].c, 1.7, .4); FX.burst(o.x, o.y + 1, o.z, hdr(EL[A.el].c, 3), 20, 8); this.shake(.5); SND.play('boom', .5, o.x, 1.3); this.raw(o, k[1] * .8, f, 1); const w = k[2]; if (w === 'boom') { FX.explode(o.x, 1, o.z, 0xff8a3a, 2, { vol: .7 }); o.vy = 7; o.y = Math.max(.02, o.y); o.set_('air'); } if (w === 'guard') o.guard = Math.max(5, o.guard - 60); if (w === 'burn') o.burn = 5; if (w === 'freeze') this.later(.05, () => o.hp > 0 && o.freeze(1.3)); if (w === 'stun') this.later(.05, () => o.hp > 0 && o.grounded && o.set_('stun', 1.1)); if (w === 'bolt') for (let i = 0; i < 3; i++) this.later(.15 + i * .2, () => { FX.strikeBolt(o.x, o.z); this.raw(o, 18, f, 1); }); if (w === 'drain') { f.heal(45); o.en = Math.max(0, o.en - 30); } return; }
         o.aura = { el, t: 5 }; if (el === 'hoa' && s >= 1) o.burn = Math.max(o.burn, 3 * s); if (el === 'bang') { o.chill += s; o.slow = 1.2; FX.smoke(o.x, o.y + 1, o.z, 1, 0xd8ecff, .7); if (o.chill >= 3 && !h.ult) { o.chill = 0; this.later(.04, () => o.hp > 0 && o.freeze(1.25)); } } if (el === 'loi') { o.shock += s; if (o.shock >= 3) { o.shock = 0; FX.bolt(v3(o.x + rnds(1), 9, o.z), v3(o.x, o.y + 1, o.z), f.c, .1, .25); SND.play('zap', .9, o.x); this.raw(o, 34, f, 1); this.word('GIẬT ĐIỆN', f, 1); } } if (el === 'am') { const v = h.dmg * .13 * s; f.heal(v); o.en = Math.max(0, o.en - 4 * s); } if (el === 'phong') f.en = Math.min(100, f.en + 3 * s);
       },
-      startClash(f, o) { this.clash = { a: f, b: o, t: 0, v: 0, s: 0 }; f.set_('pose'); o.set_('pose'); f.pclip = f.wt === 'fist' ? 'punchR' : 'thrust'; o.pclip = o.wt === 'fist' ? 'punchR' : 'thrust'; f.pt = o.pt = .2; f.ang = f.to(); o.ang = o.to(); const mx = (f.x + o.x) / 2, mz = (f.z + o.z) / 2, q = f.dir(); f.x = mx - q.x * 1.25; f.z = mz - q.z * 1.25; o.x = mx + q.x * 1.25; o.z = mz + q.z * 1.25; f.kx = f.kz = o.kx = o.kz = 0; SND.play('parry', 1); SND.play('heavy', 1); POST.shock(mx, 1.2, mz, 1); FX.sphere(mx, 1.2, mz, 0xffffff, 2.4, .4); this.shake(.9); UI.clash(true); },
-      stepClash(dt, Ia, Ib) { const C = this.clash; C.t += dt; const [L, R] = C.a.side === 0 ? [C.a, C.b] : [C.b, C.a]; const pr = (f, I) => f.isAI ? (Math.random() < dt * [4.2, 6.4, 8.4, 10.5][this.diff] ? 1 : 0) : (I.light || I.heavy ? 1 : 0); C.v += (pr(L, Ia) - pr(R, Ib)) * .062; const mx = (L.x + R.x) / 2, mz = (L.z + R.z) / 2, q = L.dir(); const cx = mx + q.x * C.v * .3, cz = mz + q.z * C.v * .3; C.s -= dt; if (C.s <= 0) { C.s = .05; FX.hit(cx, 1.25, cz, Math.random() < .5 ? L.c : R.c, .8); FX.bolt(v3(cx, 1.25, cz), v3(cx + rnds(2), rand(.2, 3), cz + rnds(2)), Math.random() < .5 ? L.c : R.c, .04, .15); this.shake(.13); if (Math.random() < .5) SND.play('clang', .35, cx); } FX.aura(L, L.c, dt, .7); FX.aura(R, R.c, dt, .7); POST.rb = .35; UI.clashV(C.v); if (Math.abs(C.v) >= 1 || C.t > 3) { const w = C.v >= 0 ? L : R, l = w.opp; this.clash = null; UI.clash(false); w.end(); w.start({ clip: w.wt === 'fist' ? 'punchL' : 'slashA', kind: 'heavy', dur: .4, sp: 1.3, tr: [.03, .3], hits: [], ev: [] }); l.end(); FX.explode((L.x + R.x) / 2, 1.1, (L.z + R.z) / 2, w.c, 3, { sh: 1.2 }); this.dmg(w, l, { dmg: 120, kb: 15, up: 5, heavy: 1, stun: .8, st: 1, proj: 1 }); w.rage = Math.min(100, w.rage + 20); this.slow(.25, .4); this.word('ÁP ĐẢO!', w, 2); } },
+      startBeamClash(f, o, bf, bo) {
+        if (this.clash && this.clash.meshes) this.clash.meshes.forEach(m => m.removeFromParent());
+        const mkBeam = (coreCol, glowCol, r) => {
+          const g = new THREE.Group();
+          const cM = new THREE.MeshBasicMaterial({ color: new COL(coreCol).lerp(new COL(0xffffff), .35).multiplyScalar(1.9), transparent: true, opacity: .96, depthWrite: false });
+          const gM = new THREE.MeshBasicMaterial({ color: new COL(glowCol).multiplyScalar(1.5), transparent: true, opacity: .66, blending: THREE.AdditiveBlending, depthWrite: false });
+          const cCyl = new THREE.Mesh(new THREE.CylinderGeometry(r * .52, r * .52, 1, 16, 1, true).rotateX(PI / 2).translate(0, 0, .5), cM);
+          const gCyl = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r * 1.15, 1, 16, 1, true).rotateX(PI / 2).translate(0, 0, .5), gM);
+          g.add(cCyl, gCyl);
+          this.scene.add(g);
+          return g;
+        };
+        const cOrb = new THREE.Group();
+        const oCore = new THREE.Mesh(new THREE.SphereGeometry(.75, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, depthWrite: false }));
+        const oGlow = new THREE.Mesh(new THREE.SphereGeometry(1.35, 20, 14), new THREE.MeshBasicMaterial({ color: new COL(bf.glowCol).lerp(new COL(bo.glowCol), .5).multiplyScalar(1.8), transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false }));
+        cOrb.add(oCore, oGlow);
+        this.scene.add(cOrb);
+        const mx = (f.x + o.x) / 2, my = (f.y + o.y) / 2 + 1.22, mz = (f.z + o.z) / 2;
+        f.vy = o.vy = 0; f.kx = f.kz = o.kx = o.kz = 0;
+        f.scr = null; o.scr = null;
+        f.set_('pose'); o.set_('pose'); f.pclip = 'castF'; o.pclip = 'castF'; f.pt = o.pt = .26;
+        f.ang = Math.atan2(o.x - f.x, o.z - f.z); o.ang = Math.atan2(f.x - o.x, f.z - o.z);
+        const bA = mkBeam(bf.coreCol, bf.glowCol, Math.max(.42, bf.r || .45));
+        const bB = mkBeam(bo.coreCol, bo.glowCol, Math.max(.42, bo.r || .45));
+        this.clash = { beam: true, a: f, b: o, ba: bf, bb: bo, t: 0, v: 0, s: 0, bA, bB, cOrb, meshes: [bA, bB, cOrb] };
+        this.clashTap = 0;
+        SND.play('parry', 1); SND.play('boom', 1.1); POST.shock(mx, my, mz, 1.1);
+        this.shake(1.0);
+        UI.clash(true);
+        const ch4 = $('clash').querySelector('h4'); if (ch4) ch4.textContent = 'ĐẤU CHƯỞNG KAMEHAMEHA · 5.0s';
+        $('clash').style.setProperty('--a', hex(bf.glowCol));
+        $('clash').style.setProperty('--b', hex(bo.glowCol));
+        $('clk').textContent = isMob ? 'NÚT TRÒN' : (G.mode === 'pvp' ? 'P1: PHÍM CÁCH · P2: J / ENTER' : 'PHÍM CÁCH (SPACE)');
+      },
+      startClash(f, o) { this.clash = { a: f, b: o, t: 0, v: 0, s: 0 }; this.clashTap = 0; f.set_('pose'); o.set_('pose'); f.pclip = f.wt === 'fist' ? 'punchR' : 'thrust'; o.pclip = o.wt === 'fist' ? 'punchR' : 'thrust'; f.pt = o.pt = .2; f.ang = f.to(); o.ang = o.to(); const mx = (f.x + o.x) / 2, mz = (f.z + o.z) / 2, q = f.dir(); f.x = mx - q.x * 1.25; f.z = mz - q.z * 1.25; o.x = mx + q.x * 1.25; o.z = mz + q.z * 1.25; f.kx = f.kz = o.kx = o.kz = 0; SND.play('parry', 1); SND.play('heavy', 1); POST.shock(mx, 1.2, mz, 1); FX.sphere(mx, 1.2, mz, 0xffffff, 2.4, .4); this.shake(.9); UI.clash(true); },
+      stepClash(dt, Ia, Ib) {
+        const C = this.clash; C.t += dt;
+        const tap = this.clashTap > 0 ? (this.clashTap--, 1) : 0;
+        if (C.beam) {
+          const L = C.a, R = C.b, bL = C.ba, bR = C.bb;
+          const pr = (f, I, isP1) => f.isAI ? (Math.random() < dt * [4.6, 6.8, 8.8, 11.2][this.diff] ? 1 : 0) : isP1 ? (I.jump || Input.e.Space || tap ? 1 : 0) : (I.light || I.heavy || I.s2 || Input.e.Enter ? 1 : 0);
+          C.v = clamp(C.v + (pr(L, Ia, L.side === 0) - pr(R, Ib, R.side === 0)) * .058, -.92, .92);
+          const dx = R.x - L.x, dz = R.z - L.z, dl = Math.hypot(dx, dz) || 1, qx = dx / dl, qz = dz / dl;
+          L.ang = Math.atan2(qx, qz); R.ang = Math.atan2(-qx, -qz);
+          const pLx = L.x + qx * 1.1, pLy = L.y + 1.22, pLz = L.z + qz * 1.1;
+          const pRx = R.x - qx * 1.1, pRy = R.y + 1.22, pRz = R.z - qz * 1.1;
+          const u = .5 + C.v * .44;
+          const cx = lerp(pLx, pRx, u), cy = lerp(pLy, pRy, u), cz = lerp(pLz, pRz, u);
+          C.mx = cx; C.my = cy; C.mz = cz;
+          const lenL = Math.max(.25, Math.hypot(cx - pLx, cy - pLy, cz - pLz)), lenR = Math.max(.25, Math.hypot(cx - pRx, cy - pRy, cz - pRz));
+          const sL = clamp(.85 + C.v * .55, .28, 1.5), sR = clamp(.85 - C.v * .55, .28, 1.5);
+          C.bA.position.set(pLx, pLy, pLz); C.bA.lookAt(cx, cy, cz); C.bA.scale.set(sL, sL, lenL);
+          C.bB.position.set(pRx, pRy, pRz); C.bB.lookAt(cx, cy, cz); C.bB.scale.set(sR, sR, lenR);
+          C.cOrb.position.set(cx, cy, cz); C.cOrb.scale.setScalar(1 + Math.sin(C.t * 32) * .18);
+          C.s -= dt;
+          if (C.s <= 0) {
+            C.s = .055;
+            FX.hit(cx, cy, cz, Math.random() < .5 ? bL.glowCol : bR.glowCol, 1.1);
+            FX.bolt(v3(cx, cy, cz), v3(cx + rnds(2.4), cy + rnds(2), cz + rnds(2.4)), Math.random() < .5 ? bL.glowCol : bR.glowCol, .06, .18);
+            this.shake(.18);
+            if (Math.random() < .45) SND.play('zap', .45, cx);
+          }
+          FX.aura(L, bL.glowCol, dt, .9); FX.aura(R, bR.glowCol, dt, .9);
+          POST.rb = .42;
+          const ch4 = $('clash').querySelector('h4'); if (ch4) ch4.textContent = `ĐẤU CHƯỞNG KAMEHAMEHA · ${Math.max(0, 5 - C.t).toFixed(1)}s`;
+          UI.clashV(C.v);
+          if (C.t >= 5) {
+            const w = C.v >= 0 ? L : R, l = w === L ? R : L, wb = w === L ? bL : bR;
+            C.meshes.forEach(m => m.removeFromParent());
+            this.clash = null;
+            UI.clash(false);
+            if (ch4) ch4.textContent = 'ĐẤU LỰC';
+            w.end(); l.end();
+            kameBeam(w, 24, (wb.r || .45) * 2.5, 1.35, 155, wb.coreCol, wb.glowCol, true, true);
+            FX.sphere(l.x, l.y + 1, l.z, wb.glowCol, 4.8, .75);
+            FX.explode(l.x, l.y + 1, l.z, wb.glowCol, 3.8, { sh: 1.35 });
+            POST.shock(l.x, l.y + 1, l.z, 1.3);
+            this.dmg(w, l, { dmg: 155, kb: 16, up: 6, heavy: 1, unb: 1, stun: .9, st: 1, proj: 1 });
+            w.rage = Math.min(100, w.rage + 25);
+            this.slow(.25, .45);
+            this.word('ÁP ĐẢO CHƯỞNG!', w, 2);
+          }
+          return;
+        }
+        const [L, R] = C.a.side === 0 ? [C.a, C.b] : [C.b, C.a]; const pr = (f, I, isP1) => f.isAI ? (Math.random() < dt * [4.2, 6.4, 8.4, 10.5][this.diff] ? 1 : 0) : isP1 ? (I.light || I.heavy || I.jump || Input.e.Space || tap ? 1 : 0) : (I.light || I.heavy ? 1 : 0); C.v += (pr(L, Ia, true) - pr(R, Ib, false)) * .062; const mx = (L.x + R.x) / 2, mz = (L.z + R.z) / 2, q = L.dir(); const cx = mx + q.x * C.v * .3, cz = mz + q.z * C.v * .3; C.s -= dt; if (C.s <= 0) { C.s = .05; FX.hit(cx, 1.25, cz, Math.random() < .5 ? L.c : R.c, .8); FX.bolt(v3(cx, 1.25, cz), v3(cx + rnds(2), rand(.2, 3), cz + rnds(2)), Math.random() < .5 ? L.c : R.c, .04, .15); this.shake(.13); if (Math.random() < .5) SND.play('clang', .35, cx); } FX.aura(L, L.c, dt, .7); FX.aura(R, R.c, dt, .7); POST.rb = .35; UI.clashV(C.v); if (Math.abs(C.v) >= 1 || C.t > 3) { const w = C.v >= 0 ? L : R, l = w.opp; this.clash = null; UI.clash(false); w.end(); w.start({ clip: w.wt === 'fist' ? 'punchL' : 'slashA', kind: 'heavy', dur: .4, sp: 1.3, tr: [.03, .3], hits: [], ev: [] }); l.end(); FX.explode((L.x + R.x) / 2, 1.1, (L.z + R.z) / 2, w.c, 3, { sh: 1.2 }); this.dmg(w, l, { dmg: 120, kb: 15, up: 5, heavy: 1, stun: .8, st: 1, proj: 1 }); w.rage = Math.min(100, w.rage + 20); this.slow(.25, .4); this.word('ÁP ĐẢO!', w, 2); }
+      },
       startCine(f) { this.cine = { f, t: 0 }; this.lock = true; f.set_('pose'); f.pclip = 'castUp'; f.pt = 0; f.ang = f.to(); f.inv = 3; f.kx = f.kz = 0; UI.cine(f); SND.play('power', 1.1); SND.play('gong', .7); SND.duckT(.35); },
       startUICine(f) { this.cine = { f, t: 0, ui: 1, rt: 0, vOn: 0, vDone: 0, done: 0 }; this.lock = true; f.set_('pose'); f.pclip = 'charge'; f.pt = 0; f.ang = f.to(); f.inv = 25; f.kx = f.kz = 0; f.y = 0; f.vy = 0; SND.play('power', 1.45, f.x, .95); FX.ring(f.x, .08, f.z, 0xe8f6ff, 5, .7); this.shake(.5); },
       stepCine(dt) {
@@ -10208,8 +10336,8 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       endRound(w) { if (this.state !== 'fight') return; this.state = 'ko'; this.stT = 0; this.winner = w; if (w) { this.wins[w.side]++; this.slow(.16, 1.5); POST.flash(0xffffff, 1.2); POST.rb = 1.3; this.shake(1.2); SND.play('gong', 1); SND.play('boom', 1); UI.big('HẠ GỤC', w.c); } else UI.big('HẾT GIỜ', 0xffffff); SND.uiMusic(false); SND.topMusic(false); SND.music(null); UI.pips(); },
       // --- bắt đầu ---
       setArena(k) { if (this.arena && this.arena.key === k) return; if (this.arena) this.arena.dispose(); this.arenaKey = k; this.arena = new Arena(k); this.scene.add(this.arena.g); const T = this.arena.T; this.scene.environment = this.arena.env; this.scene.environmentIntensity = T.env; this.scene.fog = new THREE.FogExp2(T.fog, T.fogD); if (this.fs) this.fs.forEach(f => f.lit()); POST.bloom.strength = T.bloom; SND.amb(T.amb); },
-      resetRound() { SND.uiMusic(false); const uv = $('uiCutscene'); if (uv) { uv.pause(); uv.classList.remove('on'); } MOBS.clear(); this.list = []; this.projs.forEach(p => p.mesh && p.mesh.removeFromParent()); this.projs = []; this.zones = []; this.orbs.forEach(o => o.m.removeFromParent()); this.orbs = []; this.clash = this.cine = this.ultCam = null; this.lock = false; this.push.x = this.push.z = 0; this.ts = 1; this.hs = 0; this.haz = rand(12, 18); this.orbT = 9; this.time = 99; this.pull = this.ultT = 0; POST.des = 0; FX.clear(); this.arena.restoreMap && this.arena.restoreMap(); this.arena.resetPillars(); for (const f of this.fs) { f.scr = null; f.slam = 0; f.reset(); f.rig.cloth.forEach(c => c.init = false); } this.state = 'fight'; UI.clash(false); UI.cine(null); UI.pips(); this.lastSec = -1; },
-      startMatch() { this.coop = this.mode === 'coop' || (this.mode === 'online' && NET.coop); this.coopStage = 1; this.dm = this.mode === 'ai' || this.mode === 'arcade' ? [1, [.6, .85, 1, 1.2][this.diff]] : [1, 1]; this.train = this.mode === 'train'; this.fs[0].isAI = this.mode === 'demo'; this.fs[1].isAI = this.mode === 'online' ? false : this.mode !== 'coop' ? true : false; this.round = 1; this.wins = [0, 0]; this.startRound(); },
+      resetRound() { SND.uiMusic(false); const uv = $('uiCutscene'); if (uv) { uv.pause(); uv.classList.remove('on'); } MOBS.clear(); this.list = []; this.projs.forEach(p => p.mesh && p.mesh.removeFromParent()); this.projs = []; this.zones = []; this.orbs.forEach(o => o.m.removeFromParent()); this.orbs = []; if (this.clash && this.clash.meshes) this.clash.meshes.forEach(m => m.removeFromParent()); this.activeBeams = []; this.clash = this.cine = this.ultCam = null; this.clashTap = 0; this.lock = false; this.push.x = this.push.z = 0; this.ts = 1; this.hs = 0; this.haz = rand(12, 18); this.orbT = 9; this.time = 99; this.pull = this.ultT = 0; POST.des = 0; FX.clear(); this.arena.restoreMap && this.arena.restoreMap(); this.arena.resetPillars(); for (const f of this.fs) { f.scr = null; f.slam = 0; f.reset(); f.rig.cloth.forEach(c => c.init = false); } this.state = 'fight'; UI.clash(false); UI.cine(null); UI.pips(); this.lastSec = -1; },
+      startMatch() { this.coop = this.mode === 'coop' || (this.mode === 'online' && NET.coop); this.coopStage = 1; this.dm = this.mode === 'ai' || this.mode === 'arcade' ? [1, [.6, .85, 1, 1.2][this.diff]] : [1, 1]; this.train = this.mode === 'train'; this.fs[0].isAI = this.mode === 'demo'; this.fs[1].isAI = (this.mode === 'online' || this.mode === 'pvp' || this.mode === 'coop') ? false : true; this.round = 1; this.wins = [0, 0]; this.startRound(); },
       startRound() { this.resetRound(); if (this.round > 1 && this.kr) this.fs.forEach((f, i) => f.rage = this.kr[i]); if (this.coop) { this.fs[0].x = -2; this.fs[0].z = 2; if (this.mode === 'online') { this.fs[1].x = 2; this.fs[1].z = 2; } else { this.fs[1].hide = 1e9; this.fs[1].rig.setVisible(false); this.fs[1].hp = 0; } if (NET.role !== 'guest') MOBS.spawnStage(this.coopStage); } this.state = 'intro'; this.stT = 0; this.lock = true; UI.hud(true); UI.sync(); UI.big(this.coop ? `MÀN ${this.coopStage} / 5` : this.train ? 'LUYỆN TẬP' : `HIỆP ${this.round}`, 0xffd27a); SND.play('gong', .8); SND.music('fight'); SND.topMusic(this.arenaKey === 'top'); },
       demo() { this.mode = 'demo'; this.coop = false; this.coopStage = 1; this.train = false; this.dm = [.6, .6]; this.diff0 = this.diff; this.fs[0].isAI = this.fs[1].isAI = true; this.resetRound(); UI.hud(false); SND.topMusic(false); SND.music('menu'); },
       hazard(dt) {
@@ -10245,6 +10373,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         else if (this.mode === 'demo') { const q = now * .16; P.set(m.x + Math.sin(q) * (5 + sep * .5), 1.5 + my * .5 + Math.sin(now * .3) * .5, m.z + Math.cos(q) * (5 + sep * .5)); L.set(m.x, 1.1 + my * .4, m.z); k = 2.5; }
         else if (this.state === 'intro' && !this.train && this.stT < 1.9) { const t = this.stT, f = (t < .95 || (this.coop && this.mode !== 'online')) ? a : b, u = (t % .95) / .95, q = f.ang + (f === a ? 1 : -1) * lerp(.9, .35, u); P.set(f.x + Math.sin(q) * lerp(2.1, 2.9, u), lerp(.6, 1.5, u), f.z + Math.cos(q) * lerp(2.1, 2.9, u)); L.set(f.x, 1.3, f.z); k = 30; if (!this.iC || this.iC !== f) { this.iC = f; this.camP.copy(P); this.camL.copy(L); } }
         else if (this.state === 'ko' && this.won && this.winner) { const w = this.winner, q = w.ang + Math.sin(now * .4) * .35; P.set(w.x + Math.sin(q) * 3.1 * wide, .95, w.z + Math.cos(q) * 3.1 * wide); L.set(w.x, 1.35, w.z); k = 3.2; }
+        else if (this.clash && this.clash.beam) { const C = this.clash, dx = C.b.x - C.a.x, dz = C.b.z - C.a.z, bSep = Math.hypot(dx, dz), mx2 = (C.a.x + C.b.x) / 2, my2 = (C.a.y + C.b.y) / 2 + 1.2, mz2 = (C.a.z + C.b.z) / 2, ax = Math.atan2(dx, dz) + PI / 2 + Math.sin(C.t * .55) * .35, dist = Math.max(9.5, bSep * .95) * wide; P.set(mx2 + Math.sin(ax) * dist, my2 + 2.4, mz2 + Math.cos(ax) * dist); L.set(mx2, my2, mz2); fov = 52; k = 6.5; }
         else if (this.camMode === 1 || this.mode === 'online') { const me = (this.mode === 'online' && NET.role === 'guest') ? b : a; let en = me === a ? b : a; if (this.coop && MOBS.list.length) { en = MOBS.getTarget(me) || en; } const q = Math.atan2(en.x - me.x, en.z - me.z); this.cq = this.cq === undefined ? q : this.cq + angDiff(this.cq, q) * Math.min(1, dt * 5); const su = me.susanoo === 'full' ? 1 : 0, fl = G.mapShattered || me.flyT > 0 ? 1 : 0, dist = (this.mode === 'online' && this.camMode === 0 ? 5.2 : 4.3) + fl * 1.4, hY = (this.mode === 'online' && this.camMode === 0 ? 2.65 : 2.35) + fl * 1.2; P.set(me.x - Math.sin(this.cq) * (dist + su * 12.0) + Math.cos(this.cq) * (1.05 + su * 1.5), hY + me.y + su * 15.5, me.z - Math.cos(this.cq) * (dist + su * 12.0) - Math.sin(this.cq) * (1.05 + su * 1.5)); L.set(lerp(me.x, en.x, .55), 1.15 + Math.max(me.y, en.y || 0) * .85 + su * 4.8, lerp(me.z, en.z, .55)); fov = su ? 58 : fl ? 52 : 48; k = 9; }
         else { const ax = Math.atan2(tgt.x - a.x, tgt.z - a.z), c1 = ax + PI / 2, c2 = ax - PI / 2; const t = Math.abs(angDiff(this.camA, c1)) < Math.abs(angDiff(this.camA, c2)) ? c1 : c2; if (sep > .9) this.camA += angDiff(this.camA, t) * Math.min(1, dt * 1.7); const su = a.susanoo === 'full' || (b.hide <= 0 && b.susanoo === 'full') || (this.coop && MOBS.list.some(x => x.susanoo === 'full')) ? 1 : 0, fl = G.mapShattered || a.flyT > 0 || (b.hide <= 0 && b.flyT > 0) ? 1 : 0, r = (3.7 + sep * .74 + my * .55) * wide * (su ? 2.25 : fl ? 1.28 : 1); P.set(m.x + Math.sin(this.camA) * r, 1.35 + sep * .13 + my + (fl ? 2.2 : 0) + (su ? 15.5 : 0), m.z + Math.cos(this.camA) * r); const rr = Math.hypot(P.x, P.z); if (rr > AR + 2) { P.y += (rr - AR - 2) * .3; } L.set(m.x, 1.05 + my * .85 + sep * .015 + (su ? 4.8 : 0), m.z); fov = su ? 58 : fl ? 46 : fov; k = 5.5; if (this.ultT > 0) { this.ultT -= dt; P.y += .5; P.lerp(L, -.22); } if (this.clash) P.lerp(L, .22); if (this.pull > 0) { this.pull -= dt; const y = P.y; P.lerp(L, -.5); P.y = y * .8; L.y += 2.1; k = 3.5; fov = 46; } }
         { const r = Math.hypot(P.x, P.z), M = AR + 2; if (r > M) { P.x *= M / r; P.z *= M / r; P.y += (r - M) * .35; } } const e = 1 - Math.exp(-k * dt); this.camP.lerp(P, e); this.camL.lerp(L, Math.min(1, e * 1.25)); this.trauma = Math.max(0, this.trauma - dt * 1.7); const s = this.trauma ** 2, n = i => Math.sin(now * (31 + i * 7) + i * 9) * Math.cos(now * (23 + i * 5)); cam.position.copy(this.camP); cam.position.x += n(1) * s * .22; cam.position.y = Math.max(.35, cam.position.y + n(2) * s * .22); cam.position.z += n(3) * s * .22; cam.lookAt(this.camL); cam.rotateZ(n(4) * s * .035); const F = fov - s * 1.5; if (Math.abs(cam.fov - F) > .01) { cam.fov = damp(cam.fov, F, 8, dt); cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); this.focus.lerp(m, e); this.arena.update(sd || dt * .4, this.focus, cam); POST.render(cam, dt);
@@ -10297,7 +10426,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       clash(v) { $('clash').classList.toggle('on', v); if (v) { $('clash').style.setProperty('--a', hex(G.fs[0].c)); $('clash').style.setProperty('--b', hex(G.fs[1].c)); $('clk').textContent = G.mode === 'pvp' ? 'P1: F · P2: J' : 'F'; } }, clashV(v) { $('clb').style.width = `${50 + v * 50}%`; }, pips() { G.wins.forEach((w, i) => { $('p' + i).querySelectorAll('.pip').forEach((p, j) => p.classList.toggle('on', j < w)); }); },
       pause() { if (G.state === 'pause') { G.state = this.ps; this.show(null); SND.ctx && SND.ctx.resume(); } else if (['fight', 'intro'].includes(G.state) && G.mode !== 'demo') { this.ps = G.state; G.state = 'pause'; this.show('pause'); } },
       menu() { NET.close(); this.show('menu'); G.demo(); AUTH.renderUser(); },
-      select(mode) { G.mode = mode; G.coop = mode === 'coop' || (mode === 'online' && NET.coop); G.camMode = 0; this.sel = mode === 'online' && NET.role === 'guest' ? 1 : 0; G.arcI = 0; const mySide = mode === 'online' && NET.role === 'guest' ? 1 : 0; if (!AUTH.hasHero(G.fs[mySide].key)) G.fs[mySide].set('loi'); $('selT').textContent = { ai: 'Đấu với máy', arcade: 'Tháp vô cực', train: 'Luyện tập', coop: 'Đánh Quái & Zombie (5 Màn)', online: NET.coop ? `Đánh Quái Online (${NET.code || ''})` : `Đấu Đối Kháng (${NET.code || ''})` }[mode]; $('dfw').style.display = mode === 'train' || (mode === 'online' && !NET.coop) ? 'none' : ''; this.show('select'); this.hud(false); G.resetRound(); G.state = 'select'; this.place(); this.renderSel(); $('selG').textContent = mode === 'online' && NET.role === 'guest' ? 'Chờ chủ phòng khai chiến...' : 'Khai chiến'; $('selG').disabled = mode === 'online' && NET.role === 'guest'; },
+      select(mode) { G.mode = mode; G.coop = mode === 'coop' || (mode === 'online' && NET.coop); G.camMode = 0; this.sel = mode === 'online' && NET.role === 'guest' ? 1 : 0; G.arcI = 0; const mySide = mode === 'online' && NET.role === 'guest' ? 1 : 0; if (!AUTH.hasHero(G.fs[mySide].key)) G.fs[mySide].set('loi'); $('selT').textContent = { ai: 'Đấu với máy', pvp: 'Đấu 2 người (P1 vs P2)', arcade: 'Tháp vô cực', train: 'Luyện tập', coop: 'Đánh Quái & Zombie (5 Màn)', online: NET.coop ? `Đánh Quái Online (${NET.code || ''})` : `Đấu Đối Kháng (${NET.code || ''})` }[mode]; $('dfw').style.display = mode === 'train' || mode === 'pvp' || (mode === 'online' && !NET.coop) ? 'none' : ''; this.show('select'); this.hud(false); G.resetRound(); G.state = 'select'; this.place(); this.renderSel(); $('selG').textContent = mode === 'online' && NET.role === 'guest' ? 'Chờ chủ phòng khai chiến...' : 'Khai chiến'; $('selG').disabled = mode === 'online' && NET.role === 'guest'; },
       place() { G.fs.forEach((f, i) => { f.reset(); f.x = (i ? 1 : -1) * (innerWidth < 900 ? .75 : .95); f.z = 0; f.ang = i ? -.32 : .32; f.scr = null; f.rig.cloth.forEach(c => c.init = false); }); },
       renderSel() { const arc = G.mode === 'arcade', ol = G.mode === 'online', coop = G.coop; $('hg').innerHTML = HK.map(k => { const lk = !AUTH.hasHero(k); return `<button class="hc ${G.fs[0].key === k ? 'a' : ''} ${!arc && !(coop && !ol) && G.fs[1].key === k ? 'b' : ''} ${lk ? 'locked' : ''}" data-k="${k}" style="--c:${hex(HEROES[k].color)}">${lk ? '<b class="hc-lock">🔒</b>' : ''}<img src="${this.por[k]}" alt=""><span>${HEROES[k].name}</span><u>${EL[HEROES[k].el].n}</u></button>`; }).join(''); $('hg').querySelectorAll('button').forEach(b => b.onclick = () => { SND.play('ok', .6); this.pickH(b.dataset.k); }); const seat = $('seat'); seat.innerHTML = [0, 1].map(i => `<button class="${this.sel === i ? 'on' : ''}" data-i="${i}">${i ? (ol ? 'Người chơi 2' : 'Đối thủ') : (ol ? 'Người chơi 1' : 'Bạn')}</button>`).join(''); seat.style.display = arc || ol || coop ? 'none' : ''; seat.querySelectorAll('button').forEach(b => b.onclick = () => { this.sel = +b.dataset.i; SND.play('tick', .5); this.renderSel(); }); const hideP2 = arc || (coop && !ol); G.fs[1].rig.setVisible(!hideP2); G.fs[1].hide = hideP2 ? 1e9 : 0; for (const i of [0, 1]) { const f = G.fs[i], H = f.H, e = $('inf' + i); e.style.visibility = i && hideP2 ? 'hidden' : ''; e.style.setProperty('--c', hex(H.color)); e.innerHTML = `<h3>${H.name}</h3><p class="ti">${H.title}</p><p>${H.desc}</p><div class="stt">${['Sức mạnh', 'Tốc độ', 'Phòng thủ'].map((n, j) => `<label>${n}<i>${'<s></s>'.repeat(H.st[j])}${'<s class="n"></s>'.repeat(5 - H.st[j])}</i></label>`).join('')}</div><ul>${H.sk.map(s => `<li>${s[0]}</li>`).join('')}<li class="u">${H.ult}</li></ul>`; } $('ars').innerHTML = Object.keys(ARENAS).map(k => `<button class="${G.arenaKey === k ? 'on' : ''}" data-k="${k}"><b>${ARENAS[k].name}</b><span>${ARENAS[k].desc}</span></button>`).join(''); $('ars').querySelectorAll('button').forEach(b => b.onclick = () => { SND.play('ok', .6); $('ars').classList.add('w'); setTimeout(() => { G.setArena(b.dataset.k); $('ars').classList.remove('w'); AUTH.save(); this.renderSel(); }, 30); }); const dfArr = coop ? ['Dễ', 'Trung bình', 'Khó'] : DIFFS, curD = coop ? (G.coopDiff || 0) : G.diff; $('dfs').innerHTML = dfArr.map((d, i) => `<button class="${curD === i ? 'on' : ''}">${d}</button>`).join(''); $('dfs').querySelectorAll('button').forEach((b, i) => b.onclick = () => { if (coop) { G.coopDiff = i; if (ol && NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: i }); } else G.diff = i; SND.play('tick', .5); AUTH.save(); this.renderSel(); }); },
       pickH(k, sideOverride) { const side = sideOverride !== undefined ? sideOverride : this.sel; if (sideOverride === undefined && (side === 0 || (G.mode === 'online' && NET.role === 'guest' && side === 1)) && !AUTH.hasHero(k)) { UI.toast(`🔒 ${HEROES[k].name} chưa mở khóa! Vào Sự Kiện ở góc phải sảnh để quay mảnh mở khóa.`, 0xff8a4a); return; } const f = G.fs[side]; f.set(k); this.place(); f.set_('pose'); f.pclip = COMBO[f.wt][4]; f.pt = 0; const t0 = performance.now(); const an = () => { if (f.state !== 'pose' || G.state !== 'select') return; f.pt = (performance.now() - t0) / 1000; if (f.pt > clipLen(f.pclip) + .25) f.end(); else requestAnimationFrame(an); }; an(); if (side === 0) AUTH.save(); this.renderSel(); if (G.mode === 'online' && sideOverride === undefined) NET.send({ t: 'hero', side, k }); },
@@ -11287,8 +11416,8 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
     addEventListener('resize', () => { checkOrient(); renderer && G.camera && POST.comp && Q.apply(); });
     addEventListener('keydown', e => { const ae = document.activeElement; if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Tab'].includes(e.code) && !UI.scr) e.preventDefault(); if (e.repeat) return; Input.k[e.code] = 1; Input.e[e.code] = 1; if (e.code === 'KeyT' && !UI.scr && G.state === 'fight' && !G.lock && G.fs) { const f = G.fs[0]; if (f && f.key === 'viem' && !f.isAI && !f.ssj2 && !f.ssj3 && !f.ssg && !f.ssb && !f.uiSign && f.awk <= 0 && f.cds[1] <= 0 && f.en >= f.H.sk[1][1] && (f.grounded || f.y <= 1.6) && (f.state === 'atk' ? (f.A.kind !== 'skill' && f.A.kind !== 'ult' && f.at > (f.A.hits[0] || { t: .1 }).t + .02) : (f.canAct || f.state === 'dash'))) { SND.gokuT(); f._gtPlayed = 1; } } if (e.code === 'Escape') UI.scr === 'help' ? $('helpB').click() : UI.scr === 'events' ? $('evB').click() : UI.pause(); if ((e.code === 'KeyB' || e.code === 'Tab' || e.code === 'KeyV') && G.coop && (G.state === 'fight' || G.state === 'intro') && !UI.scr) { const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0]; MOBS.cyclePin(me); } if (e.code === 'KeyC' && !UI.scr) { G.camMode ^= 1; G.cq = undefined; } if (e.code === 'KeyN' && !UI.scr && (G.state === 'fight' || G.state === 'intro') && !G.lock && G.mode !== 'pvp' && G.fs) { const me = (G.mode === 'online' && NET.role === 'guest') ? G.fs[1] : G.fs[0]; if (me && me.fly() && G.mode === 'online') NET.send({ t: 'fly', side: me.side }); } }); addEventListener('keyup', e => { Input.k[e.code] = 0; }); addEventListener('blur', () => { Input.k = {}; if (G.state === 'fight' && G.mode !== 'demo') UI.pause(); });
     {
-      const on = (id, f) => $(id).onclick = () => { SND.play('ok', .6); f(); }; on('mAi', () => UI.select('ai')); on('mAr', () => UI.select('arcade')); on('mCoop', () => { NET.close(); NET.coop = false; G.coopDiff = G.coopDiff || 0; UI.select('coop'); }); on('mOl', () => { NET.close(); NET.coop = false; UI.show('online'); NET.host(); }); on('olModeBtn', () => { NET.coop = !NET.coop; NET.syncLobby(); if (NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: G.coopDiff || 0 }); }); document.querySelectorAll('.ol-df').forEach(b => b.onclick = () => { G.coopDiff = +b.dataset.d; SND.play('tick', .5); NET.syncLobby(); if (NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: G.coopDiff }); }); on('olHost', () => NET.host()); on('olJoin', () => NET.join($('olJoinIn').value)); on('olCpCode', () => { if (NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); on('olAva1', () => { if ((!NET.conn || !NET.conn.open) && NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); on('olReady', () => { if (!NET.role) { NET.host(); return; } if (NET.conn && NET.conn.open) { NET.send({ t: 'sel', coop: NET.coop ? 1 : 0, d: G.coopDiff || 0 }); UI.select('online'); } else if (NET.coop && NET.role === 'host') { UI.select('coop'); } }); on('olChatSend', () => { const i = $('olChatIn'), v = i.value.trim(); if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); i.value = ''; }); $('olQuick').onchange = e => { const v = e.target.value; if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); e.target.value = ''; }; on('olB', () => UI.menu()); on('olHome', () => UI.menu()); on('mTr', () => UI.select('train')); on('menuEventBtn', () => AUTH.openEvents()); on('evB', () => UI.menu()); $('evPull1').onclick = () => AUTH.pullGacha(1); $('evPull10').onclick = () => AUTH.pullGacha(10); $('evTabShop').onclick = () => { SND.play('tick', .5); AUTH.setEvTab('shop'); }; $('evTabQuest').onclick = () => { SND.play('tick', .5); AUTH.setEvTab('quest'); }; $('gachaClose').onclick = () => { $('gachaOverlay').classList.remove('on'); AUTH.spinning = false; SND.play('ok', .6); }; let bk; const help = b => { bk = b; UI.show('help'); }; on('mHe', () => help('menu')); on('paH', () => help('pause')); on('helpB', () => UI.show(bk)); on('selB', () => UI.menu()); on('selG', () => { lockLand(); UI.go(); }); on('paR', () => UI.pause()); on('paA', () => { UI.show(null); G.startMatch(); }); on('paM', () => { SND.topMusic(false); UI.menu(); }); on('paS', () => { SND.topMusic(false); UI.select(G.mode); }); on('reS', () => UI.select(G.mode)); on('reM', () => UI.menu()); const q = $('qual'); q.innerHTML = QL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); q.value = Q.mode; q.onchange = () => { Q.mode = +q.value; localStorage.setItem('game_qual', Q.mode); Q.apply(); AUTH.save(); }; const fs = $('fpsSel'); fs.innerHTML = FPSL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); fs.value = Q.fps; fs.onchange = () => { Q.fps = +fs.value; localStorage.setItem('game_fps', Q.fps); AUTH.save(); }; $('vs').oninput = e => { SND.vol.sfx = +e.target.value; if (SND.sfx) SND.sfx.gain.value = SND.vol.sfx; AUTH.save(); }; $('vm').oninput = e => { SND.vol.mus = +e.target.value; if (SND.mus) SND.mus.gain.value = (SND.uiOn || SND.topOn || SND.song === 'menu') ? 0 : SND.vol.mus; const u = $('uiBGM'), t = $('topBGM'), m = $('menuBGM'); if (u) u.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.9, SND.vol.mus * 1.8)) : 0; if (t) t.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; if (m) m.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; AUTH.save(); };
-      AUTH.bindUI(); addEventListener('beforeunload', () => AUTH.save());
+      const on = (id, f) => $(id).onclick = () => { SND.play('ok', .6); f(); }; on('mAi', () => UI.select('ai')); on('mPvp', () => UI.select('pvp')); on('mAr', () => UI.select('arcade')); on('mCoop', () => { NET.close(); NET.coop = false; G.coopDiff = G.coopDiff || 0; UI.select('coop'); }); on('mOl', () => { NET.close(); NET.coop = false; UI.show('online'); NET.host(); }); on('olModeBtn', () => { NET.coop = !NET.coop; NET.syncLobby(); if (NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: G.coopDiff || 0 }); }); document.querySelectorAll('.ol-df').forEach(b => b.onclick = () => { G.coopDiff = +b.dataset.d; SND.play('tick', .5); NET.syncLobby(); if (NET.role === 'host') NET.send({ t: 'cfg', coop: NET.coop ? 1 : 0, d: G.coopDiff }); }); on('olHost', () => NET.host()); on('olJoin', () => NET.join($('olJoinIn').value)); on('olCpCode', () => { if (NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); on('olAva1', () => { if ((!NET.conn || !NET.conn.open) && NET.code) { navigator.clipboard && navigator.clipboard.writeText(NET.code); UI.toast('Đã sao chép ID phòng: ' + NET.code); } }); on('olReady', () => { if (!NET.role) { NET.host(); return; } if (NET.conn && NET.conn.open) { NET.send({ t: 'sel', coop: NET.coop ? 1 : 0, d: G.coopDiff || 0 }); UI.select('online'); } else if (NET.coop && NET.role === 'host') { UI.select('coop'); } }); on('olChatSend', () => { const i = $('olChatIn'), v = i.value.trim(); if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); i.value = ''; }); $('olQuick').onchange = e => { const v = e.target.value; if (!v) return; const who = NET.role === 'guest' ? 'Bạn bè (P2)' : 'Chủ phòng (P1)'; NET.chat(who, v); NET.send({ t: 'chat', from: who, msg: v }); e.target.value = ''; }; on('olB', () => UI.menu()); on('olHome', () => UI.menu()); on('mTr', () => UI.select('train')); on('menuEventBtn', () => AUTH.openEvents()); on('evB', () => UI.menu()); $('evPull1').onclick = () => AUTH.pullGacha(1); $('evPull10').onclick = () => AUTH.pullGacha(10); $('evTabShop').onclick = () => { SND.play('tick', .5); AUTH.setEvTab('shop'); }; $('evTabQuest').onclick = () => { SND.play('tick', .5); AUTH.setEvTab('quest'); }; $('gachaClose').onclick = () => { $('gachaOverlay').classList.remove('on'); AUTH.spinning = false; SND.play('ok', .6); }; let bk; const help = b => { bk = b; UI.show('help'); }; on('mHe', () => help('menu')); on('paH', () => help('pause')); on('helpB', () => UI.show(bk)); on('selB', () => UI.menu()); on('selG', () => { lockLand(); UI.go(); }); on('paR', () => UI.pause()); on('paA', () => { UI.show(null); G.startMatch(); }); on('paM', () => { SND.topMusic(false); UI.menu(); }); on('paS', () => { SND.topMusic(false); UI.select(G.mode); }); on('reS', () => UI.select(G.mode)); on('reM', () => UI.menu()); const q = $('qual'); q.innerHTML = QL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); q.value = Q.mode; q.onchange = () => { Q.mode = +q.value; localStorage.setItem('game_qual', Q.mode); Q.apply(); AUTH.save(); }; const fs = $('fpsSel'); fs.innerHTML = FPSL.map(x => `<option value="${x[1]}">${x[0]}</option>`).join(''); fs.value = Q.fps; fs.onchange = () => { Q.fps = +fs.value; localStorage.setItem('game_fps', Q.fps); AUTH.save(); }; $('vs').oninput = e => { SND.vol.sfx = +e.target.value; if (SND.sfx) SND.sfx.gain.value = SND.vol.sfx; AUTH.save(); }; $('vm').oninput = e => { SND.vol.mus = +e.target.value; if (SND.mus) SND.mus.gain.value = (SND.uiOn || SND.topOn || SND.song === 'menu') ? 0 : SND.vol.mus; const u = $('uiBGM'), t = $('topBGM'), m = $('menuBGM'); if (u) u.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.9, SND.vol.mus * 1.8)) : 0; if (t) t.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; if (m) m.volume = SND.vol.mus > 0 ? Math.min(1, Math.max(.75, SND.vol.mus * 1.5)) : 0; AUTH.save(); };
+      AUTH.bindUI(); $('clashTapBtn').addEventListener('pointerdown', e => { e.preventDefault(); G.clashTap = (G.clashTap || 0) + 1; }); addEventListener('beforeunload', () => AUTH.save());
       const row = (n, k) => `<tr><td>${n}</td><td>${KN(KEYS1[k])}</td><td>${KN(KEYS2A[k])}</td><td>${KN(KEYS2B[k])}</td><td>${{ jump: 'A', dash: 'B', light: 'X', heavy: 'Y', block: 'LT', s0: 'LB', s1: 'RB', s2: 'RT', ult: 'R3', awk: 'L3', charge: '–' }[k]}</td></tr>`; $('ktb').innerHTML = `<tr><th></th><th>1 người</th><th>P1 (2 người)</th><th>P2 (2 người)</th><th>Tay cầm</th></tr><tr><td>Di chuyển</td><td>W A S D</td><td>W A S D</td><td>← ↑ ↓ →</td><td>Cần trái</td></tr>` + [['Đánh thường', 'light'], ['Đòn mạnh / hất tung', 'heavy'], ['Đỡ / phản đòn', 'block'], ['Lướt né', 'dash'], ['Nhảy', 'jump'], ['Kỹ năng 1', 's0'], ['Kỹ năng 2', 's1'], ['Kỹ năng 3', 's2'], ['Tuyệt kỹ', 'ult'], ['Thức tỉnh', 'awk'], ['Vận khí (giữ)', 'charge']].map(r => row(...r)).join('');
     }
 
