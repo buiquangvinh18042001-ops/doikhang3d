@@ -11063,9 +11063,17 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         this.shards[k] -= need;
         this.unlocked.push(k);
         this.save();
-        SND.play('gong', .7);
-        UI.toast(`🎉 Đã đổi thành công và mở khóa ${HEROES[k].name}!`);
+        SND.play('gong', .75);
         this.renderEvents();
+        const r = this.rarityOf(k), h = HEROES[k];
+        $('gachaSpinWrap').style.display = 'none';
+        $('gachaRays').style.setProperty('--rc', r.ray);
+        $('gachaRevHead').textContent = `Chúc mừng bạn đã nhận được ${h.name}!`;
+        const grid = $('gachaRevGrid');
+        grid.classList.add('single');
+        grid.innerHTML = `<div class="gc-card ${r.cls}"><img src="${UI.por[k] || ''}" alt=""><b>${h.name}</b><span>${h.title}</span></div>`;
+        $('gachaReveal').classList.add('on');
+        $('gachaOverlay').classList.add('on');
       },
       claimQuest(id) {
         const q = this.TOKEN_QUESTS.find(x => x.id === id);
