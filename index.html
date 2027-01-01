@@ -9235,7 +9235,51 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       // GOKU SIÊU XAYDA CẤP 2 (SSJ2): Liên Hoàn Lôi Quyền, Bùng Nổ Siêu Xayda, Dịch Chuyển Kamehameha
       // GOKU SIÊU XAYDA CẤP 3 (SSJ3)
       viemSSJ3: [
-        (f, o) => f.start({ clip: 'punchR', kind: 'skill', heavy: 1, dur: .78, mv: [.05, .55, clamp(f.dist - 1, 1.5, 9) / .45], track: .4, hits: [], ev: [0, 1, 2, 3].map(i => [.1 + i * .15, f => { f.start({ clip: ['punchR', 'punchL', 'punchR', 'kick'][i], kind: 'skill', dur: .28, sp: 1.45, hits: [], ev: [] }); FX.bolt(f.rig.handW.R, v3(o.x, o.y + 1.1, o.z), 0x4fc8ff, .075, .2, .35); FX.ring(o.x, 1.1, o.z, 0xffd23f, 2.0, .28); SND.play('hit', 1.0, o.x, 1.2); G.area(f, o.x, o.z, 2.5, { dmg: 29, kb: i === 3 ? 10 : 1.8, up: i === 3 ? 7 : 1, st: .85, heavy: i === 3, stun: .55 }); }]) }),
+        (f, o) => {
+          f.inv = 1.05;
+          f.start({ clip: 'tpPunch', kind: 'skill', heavy: 1, pass: 1, dur: 1.05, hits: [], ev: [] });
+          SND.play('zap', .75, f.x, 1.35);
+          f.rig.ghost(0xffd23f, .35);
+          FX.ring(f.x, f.y + 1.1, f.z, 0xffd23f, 1.4, .22);
+          G.later(.06, () => {
+            if (!o || o.hp <= 0) return;
+            const a = o.ang;
+            f.x = o.x + Math.sin(a) * 1.35; f.z = o.z + Math.cos(a) * 1.35;
+            const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; }
+            f.y = o.y; f.vy = 0; f.ang = f.to();
+            f.rig.ghost(0xffd23f, .4);
+            FX.ring(f.x, f.y + 1.1, f.z, 0xffd23f, 1.8, .25);
+            f.start({ clip: 'rising', kind: 'skill', heavy: 1, dur: .42, sp: 1.35, hits: [], ev: [] });
+          });
+          G.later(.16, () => {
+            if (!o || o.hp <= 0) return;
+            SND.play('hit', 1.1, o.x, 1.15); SND.play('whoosh', .9, f.x, 1.25);
+            FX.explode(o.x, o.y + 1.1, o.z, 0xffd23f, 1.8);
+            FX.ring(o.x, o.y + 1.1, o.z, 0xffd23f, 2.2, .3);
+            G.shake(.55);
+            G.area(f, o.x, o.z, 2.8, { dmg: 48, kb: 1.2, up: 14.5, st: 1.1, heavy: 1, stun: .85, yr: 4 });
+          });
+          G.later(.48, () => {
+            if (!o || o.hp <= 0) return;
+            f.rig.ghost(0xffd23f, .38);
+            FX.ring(f.x, f.y + 1.1, f.z, 0xffd23f, 1.4, .22);
+            SND.play('zap', .8, o.x, 1.45);
+            const q = f.dir();
+            f.x = o.x - q.x * .95; f.z = o.z - q.z * .95;
+            const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; }
+            f.y = Math.max(o.y + 1.6, 4.8); f.vy = 0; f.ang = f.to();
+            f.rig.ghost(0xffd23f, .42);
+            f.start({ clip: 'slam', kind: 'skill', heavy: 1, dur: .5, sp: 1.45, hits: [], ev: [] });
+          });
+          G.later(.58, () => {
+            if (!o || o.hp <= 0) return;
+            SND.play('boom', 1.25, o.x, .95); SND.play('hit', 1.15, o.x, .9);
+            G.shake(1.1); POST.flash(0xffd23f, .35);
+            FX.explode(o.x, o.y + .8, o.z, 0xffd23f, 2.8);
+            FX.ring(o.x, .25, o.z, 0xffd23f, 4.6, .48, [PI / 2, 0, 0]);
+            G.area(f, o.x, o.z, 3.4, { dmg: 76, kb: 18, up: 4.5, st: 1.3, heavy: 1, gb: 2.0, stun: .9, yr: 8 });
+          });
+        },
         f => f.start({ clip: 'castUp', kind: 'skill', heavy: 1, armor: 1, dur: .7, hits: [], ev: [[.08, f => SND.play('power', 1.1, f.x, 1.25)], [.3, f => { SND.play('boom', 1.2, f.x); SND.play('thunder', .95, f.x); G.shake(.95); FX.sphere(f.x, 1.1, f.z, 0xffd23f, 4.8, .48); FX.tornado(f.x, f.z, 3.6, 9, 1.0, 0xffd23f); FX.ring(f.x, .1, f.z, 0xffd23f, 6.2, .55); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; FX.bolt(v3(f.x, 1.2, f.z), v3(f.x + Math.cos(a) * 5.2, .5, f.z + Math.sin(a) * 5.2), 0x4fc8ff, .09, .32, .45); } G.area(f, f.x, f.z, 5.0, { dmg: 112, kb: 13, up: 8, st: 1, heavy: 1, gb: 2.4, stun: .8 }); }]] }),
         f => chargeKame(f, 2, 16, .54, .78, 29, true)
       ],
