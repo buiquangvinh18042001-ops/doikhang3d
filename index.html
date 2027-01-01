@@ -10803,6 +10803,9 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         if (!all[this.ADMIN_KEY]) {
           all[this.ADMIN_KEY] = { displayName: 'Thế Hiền (ADMIN)', pass: 'Thehien2010', isAdmin: true, createdAt: Date.now(), data: this.defData(true) };
           this.saveAll(all);
+        } else if ((all[this.ADMIN_KEY].data?.tokens || 0) < 999999) {
+          all[this.ADMIN_KEY].data = { ...this.defData(true), ...(all[this.ADMIN_KEY].data || {}), tokens: 999999 };
+          this.saveAll(all);
         }
         return all;
       },
@@ -10816,7 +10819,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       },
       loadAll() { let all = {}; try { all = JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch (e) { all = {}; } return this.ensureAdmin(all); },
       saveAll(all) { localStorage.setItem(this.KEY, JSON.stringify(all)); },
-      defData(isAdm) { return { hero: isAdm ? 'viem' : 'loi', arena: 'top', diff: 1, coopDiff: 0, qual: Q.mode || 0, fps: Q.fps || 0, sfx: SND.vol.sfx ?? .9, mus: SND.vol.mus ?? .55, unlockedHeroes: isAdm ? [...HK] : ['loi'], tokens: 0, shards: { han: 0, phong: 0, thach: 0, beerus: 0, viem: 0, uminh: 0 }, questClaims: { matches: 0, wins: 0, coopWins: 0, combo10: false, dmg5k: false, lv2: false }, stats: { matches: 0, wins: 0, coopWins: 0, totalDmg: 0, maxCombo: 0, parries: 0, reacts: 0, exp: 0, lv: 1 } }; },
+      defData(isAdm) { return { hero: isAdm ? 'viem' : 'loi', arena: 'top', diff: 1, coopDiff: 0, qual: Q.mode || 0, fps: Q.fps || 0, sfx: SND.vol.sfx ?? .9, mus: SND.vol.mus ?? .55, unlockedHeroes: isAdm ? [...HK] : ['loi'], tokens: isAdm ? 999999 : 0, shards: { han: 0, phong: 0, thach: 0, beerus: 0, viem: 0, uminh: 0 }, questClaims: { matches: 0, wins: 0, coopWins: 0, combo10: false, dmg5k: false, lv2: false }, stats: { matches: 0, wins: 0, coopWins: 0, totalDmg: 0, maxCombo: 0, parries: 0, reacts: 0, exp: 0, lv: 1 } }; },
       norm(u) { return (u || '').trim().toLowerCase(); },
       setMsg(t, ok) { const m = $('authMsg'); if (!m) return; m.textContent = t || ''; m.classList.toggle('ok', !!ok); },
       setMode(m) {
