@@ -7602,8 +7602,8 @@ float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+1.7
         sk: [['Tam Cầu Khí Vàng', 20, 5, 4, 13], ['Dịch Chuyển Tức Thời', 25, 7, 0, 10], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Quả Cầu Kênh Khi'
       },
       loi: {
-        name: 'Vegeta', title: 'Hoàng Tử Saiyan', el: 'loi', color: 0x4fc8ff, hp: 920, spd: 6.7, pow: .96, reach: 1.75, asp: 1.22, desc: 'Hoàng tử Saiyan dồn ép bằng Mưa Đạn Khí, Tốc Biến Kamehameha, Siêu Kamehameha và Final Flash.', st: [3, 5, 2],
-        sk: [['Mưa Đạn Khí', 20, 6, 3, 12], ['Tốc Biến Kamehameha', 25, 7, 0, 12], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Final Flash'
+        name: 'Vegeta', title: 'Hoàng Tử Saiyan', el: 'loi', color: 0x4fc8ff, hp: 920, spd: 6.7, pow: .96, reach: 1.75, asp: 1.22, desc: 'Hoàng tử Saiyan dồn ép bằng Mưa Đạn Khí, Tốc Biến Kamehameha, Siêu Kamehameha và Quả Cầu Sét Tím.', st: [3, 5, 2],
+        sk: [['Mưa Đạn Khí', 20, 6, 3, 12], ['Tốc Biến Kamehameha', 25, 7, 0, 12], ['Siêu Kamehameha', 30, 9, 4, 15]], ult: 'Quả Cầu Sét Tím'
       },
       han: {
         name: 'Piccolo', title: 'Chiến Binh Namek', el: 'bang', color: 0x56d848, hp: 950, spd: 6, pow: 1, reach: 2, asp: 1.08, desc: 'Chiến binh Namek với Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e và Masenko.', st: [3, 4, 3],
@@ -8115,6 +8115,8 @@ float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+1.7
       kick: [[.1, { h: [0, -.08, 0], hr: [-.05, .5, 0], c: [.1, .2, 0], hd: [0, -.4, 0], rf: [-.12, .5, .1, .4, .3], lf: [.05, 0, 0, 0, .8] }], [.2, { h: [.02, .02, .12], hr: [-.35, 1.0, -.2], c: [.1, .3, .2], hd: [.1, -.9, 0], rf: [0, 1.22, .95, -.5, .6], lf: [.05, 0, 0, 0, 1.2], r: [-.35, -.2, -.1], l: [.25, 0, .3] }, 'o'], [.32, { h: [.02, .02, .12], hr: [-.35, 1.1, -.2], c: [.1, .3, .2], hd: [.1, -1, 0], rf: [.15, 1.15, .85, -.5, .8], lf: [.05, 0, 0, 0, 1.2], r: [-.35, -.2, -.1], l: [.25, 0, .3] }]],
       spin: [[.12, { h: [0, -.2, 0], hr: [.1, -1.2, 0], c: [.1, -.7, 0], hd: [0, .8, 0], r: [-.45, -.05, .1], w: [-1, 0, .1], l: [.4, -.05, .1], w2: [1, 0, .1] }], [.55, { h: [0, -.2, .1], hr: [.1, TAU * 2 - .3, 0], c: [.1, .5, 0], hd: [0, .3, 0], r: [-.45, 0, .25], w: [-.9, 0, .5], l: [.42, 0, .1], w2: [1, 0, .1], rf: [-.25, 0, -.2, 0, 0], lf: [.25, 0, .2, 0, 0] }, 'io'], [.7, { h: [0, -.24, .1], hr: [.1, TAU * 2 + .2, 0], c: [.1, .7, 0], hd: [0, -.2, 0], r: [.05, 0, .45], w: [.7, 0, .7], l: [.4, 0, 0], w2: [1, 0, -.2], rf: [-.25, 0, -.3, 0, 0], lf: [.2, 0, .35, 0, 0] }, 'o']],
       castF: [[.16, { h: [0, -.18, -.08], hr: [.05, -.7, 0], c: [0, -.4, 0], hd: [0, .9, 0], l: [.2, -.1, .05], r: [-.35, -.25, -.1], w: [-.4, .6, -.4] }], [.28, { h: [0, -.2, .18], hr: [.15, -.5, 0], c: [.1, -.45, 0], hd: [-.1, .85, 0], l: [.12, .1, .58], r: [-.36, -.2, -.05], w: [-.6, .5, -.4], ...LUNGER }, 'o'], [.5, { h: [0, -.2, .18], hr: [.15, -.5, 0], c: [.1, -.45, 0], hd: [-.1, .85, 0], l: [.12, .1, .57], r: [-.36, -.2, -.05], w: [-.6, .5, -.4], ...LUNGER }]],
+      kameF: [[.16, { h: [0, -.14, -.04], hr: [.05, 0, 0], c: [.05, 0, 0], hd: [-.05, 0, 0], r: [-.12, .16, .42], l: [.12, .16, .42], w: [-.1, .35, .6], w2: [.1, .35, .6] }], [.3, { h: [0, -.16, .14], hr: [.1, 0, 0], c: [.12, 0, 0], hd: [-.12, 0, 0], r: [-.11, .28, .58], l: [.11, .28, .58], w: [-.08, .55, .75], w2: [.08, .55, .75], ...LUNGER }, 'o'], [.55, { h: [0, -.16, .14], hr: [.1, 0, 0], c: [.12, 0, 0], hd: [-.12, 0, 0], r: [-.11, .28, .58], l: [.11, .28, .58], w: [-.08, .55, .75], w2: [.08, .55, .75], ...LUNGER }]],
+      oneHandUp: [[.22, { h: [0, .02, 0], hr: [-.06, 0, 0], c: [-.12, 0, 0], hd: [-.15, 0, 0], r: [-.18, .64, .06], l: [.26, -.16, .06], w: [-.12, 1.05, .05], w2: [.25, -.1, .05] }], [4.1, { h: [0, .02, 0], hr: [-.06, 0, 0], c: [-.12, 0, 0], hd: [-.15, 0, 0], r: [-.18, .66, .06], l: [.26, -.16, .06], w: [-.12, 1.08, .05], w2: [.25, -.1, .05] }]],
       castUp: [[.2, { h: [0, -.28, 0], c: [.35, 0, 0], hr: [.1, 0, 0], hd: [.1, 0, 0], r: [-.2, -.4, .3], l: [.2, -.4, .3], w: [-.2, -.3, 1], w2: [.2, -.3, 1] }], [.38, { h: [0, .04, 0], hr: [-.05, 0, 0], c: [-.3, 0, 0], hd: [-.35, 0, 0], r: [-.26, .46, .1], l: [.28, .46, .1], w: [-.15, 1, .1], w2: [.15, 1, .1], rf: [-.2, 0, -.05, 0, -.3], lf: [.2, 0, .05, 0, .3] }, 'o'], [.7, { h: [0, .04, 0], hr: [-.05, 0, 0], c: [-.32, 0, 0], hd: [-.35, 0, 0], r: [-.26, .47, .08], l: [.28, .47, .08], w: [-.15, 1, 0], w2: [.15, 1, 0], rf: [-.2, 0, -.05, 0, -.3], lf: [.2, 0, .05, 0, .3] }]],
       slam: [[.2, { h: [0, .06, 0], hr: [-.2, 0, 0], c: [-.4, 0, 0], hd: [.1, 0, 0], r: [-.14, .46, 0], l: [.14, .46, 0], w: [0, .4, -1], w2: [0, .4, -1] }], [.32, { h: [0, -.5, .12], hr: [.6, 0, 0], c: [.65, 0, 0], hd: [-.7, 0, 0], r: [-.1, -.42, .42], l: [.12, -.42, .42], w: [0, -.7, .8], w2: [0, -.7, .8], rf: [-.28, 0, -.35, .5, -.3], lf: [.28, 0, .32, 0, .2] }, 'o'], [.62, { h: [0, -.5, .12], hr: [.6, 0, 0], c: [.68, 0, 0], hd: [-.7, 0, 0], r: [-.1, -.44, .4], l: [.12, -.44, .4], w: [0, -.7, .8], w2: [0, -.7, .8], rf: [-.28, 0, -.35, .5, -.3], lf: [.28, 0, .32, 0, .2] }]],
       leap: [[.16, { h: [0, -.42, 0], hr: [.4, 0, 0], c: [.4, 0, 0], hd: [-.5, 0, 0], r: [-.3, -.4, -.2], l: [.3, -.4, -.2], w: [-.2, -.2, -1] }], [.34, { h: [0, .05, 0], hr: [-.1, -.2, 0], c: [-.45, 0, 0], hd: [.3, 0, 0], r: [-.12, .46, -.05], l: [.12, .46, -.05], w: [0, .2, -1], rf: [-.14, .45, -.2, .8, 0], lf: [.14, .6, .1, .3, 0] }, 'o'], [.62, { h: [0, .02, 0], hr: [.1, -.1, 0], c: [-.4, 0, 0], hd: [.2, 0, 0], r: [-.12, .46, -.05], l: [.12, .46, -.05], w: [0, .3, -1], rf: [-.14, .4, -.2, .8, 0], lf: [.14, .55, .15, .2, 0] }], [.72, { h: [0, -.46, .1], hr: [.55, 0, 0], c: [.6, 0, 0], hd: [-.7, 0, 0], r: [-.06, -.36, .45], l: [.1, -.4, .4], w: [0, -.5, 1], w2: [0, -.5, 1], rf: [-.25, 0, -.35, .6, -.3], lf: [.25, 0, .35, 0, .2] }, 'o'], [1.0, { h: [0, -.44, .1], hr: [.55, 0, 0], c: [.6, 0, 0], hd: [-.7, 0, 0], r: [-.06, -.36, .43], l: [.1, -.4, .4], w: [0, -.5, 1], w2: [0, -.5, 1], rf: [-.25, 0, -.35, .6, -.3], lf: [.25, 0, .35, 0, .2] }]],
@@ -8864,7 +8866,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         return true;
       }
       skill(i) { if (this.state === 'atk' ? !(this.A.kind !== 'skill' && this.A.kind !== 'ult' && this.at > (this.A.hits[0] || { t: .1 }).t + .02) : !this.canAct && this.state !== 'dash') return false; const S = this.H.sk[i]; if (this.cds[i] > 0 || this.en < S[1] || G.lock) { if (!this.isAI) SND.play('tick', .25, undefined, .6, 0); return false; } if (!this.grounded && this.y > 1.6) return false; this.en -= S[1]; this.cds[i] = S[2]; if (!this.flyT && !G.mapShattered) { this.y = 0; this.vy = 0; } const form = this.key === 'uminh' ? (this.susanoo === 'full' ? 'uminhSusanooFull' : this.susanoo === 'rib' ? 'uminhSusanooRib' : 'uminh') : this.key !== 'viem' ? this.key : this.awk > 0 ? 'viemUI' : this.uiSign ? 'viemUISign' : this.ssb ? 'viemSSB' : this.ssg ? 'viemSSG' : this.ssj3 ? 'viemSSJ3' : this.ssj2 ? 'viemSSJ2' : 'viem'; const NM = { uminhSusanooFull: ['Kiếm Khí Dọc', 'Phi Thiên Chọc Kiếm', 'Thiên Lôi Giáng Thế'], uminhSusanooRib: ['Cung Tiễn Susanoo', 'Lá Chắn Tuyệt Đối', 'Gầm Thét Susanoo'], viemUI: ['Cú Đấm Khí Áp', 'Thần Tốc Liên Kích', 'Bản Năng Kamehameha'], viemUISign: ['Khí Áp Vô Thức', 'Thần Tốc Bóng Đêm', 'Bản Năng Kamehameha'], viemSSB: ['Lam Thần Xung Kích', 'Kaioken Thần Tốc', 'Thần Lam Kamehameha'], viemSSG: ['Hỏa Thần Liên Đạn', 'Thần Long Phá', 'Thần Hỏa Kamehameha'], viemSSJ3: ['Long Quyền Lôi Kích', 'Bùng Nổ Cấp 3', 'Siêu Kamehameha Vàng'], viemSSJ2: ['Liên Hoàn Lôi Quyền', 'Bùng Nổ Siêu Xayda', 'Dịch Chuyển Kamehameha'] }; G.skillName(NM[form] ? NM[form][i] : S[0], this); SKILLS[form][i](this, this.target); if (G.mode === 'online' && NET.role === 'host') NET.send({ t: 'sk', side: this.side, i }); return true; }
-      ult() { const tgt = this.target; const canUlt = this.canAct || this.state === 'dash' || (this.state === 'atk' && this.A && this.A.kind !== 'ult'); if (this.rage < 100 || !canUlt || G.lock || (!this.grounded && this.y > 1.6) || G.cine || !tgt || tgt.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; if (!this.flyT && !G.mapShattered) { this.y = 0; this.vy = 0; } this.scr = null; if (G.mode === 'online' && NET.role === 'host') NET.send({ t: 'ult', side: this.side }); if (this.key === 'uminh' && this.susanoo === 'full') { ULTS.uminhFull(this, tgt); return true; } G.startCine(this); return true; }
+      ult() { const tgt = this.target; const canUlt = this.canAct || this.state === 'dash' || (this.state === 'atk' && this.A && this.A.kind !== 'ult'); if (this.rage < 100 || !canUlt || G.lock || (!this.grounded && this.y > 1.6) || G.cine || !tgt || tgt.hp <= 0 || (this.key === 'viem' && this.awk > 0 && this.uiUltUsed)) return false; this.rage = 0; if (!this.flyT && !G.mapShattered) { this.y = 0; this.vy = 0; } this.scr = null; if (G.mode === 'online' && NET.role === 'host') NET.send({ t: 'ult', side: this.side }); if (this.key === 'uminh' && this.susanoo === 'full') { ULTS.uminhFull(this, tgt); return true; } if (this.key === 'loi') { this.ang = this.to(); ULTS.loi(this, tgt); return true; } G.startCine(this); return true; }
       // ---- cập nhật ----
       update(dt, I) {
         this.inp = I; const o = this.target; this.t -= dt; for (let i = 0; i < 3; i++) this.cds[i] = Math.max(0, this.cds[i] - dt * (this.awk > 0 ? 1.6 : 1)); for (const k of ['cT', 'inv', 'armT', 'absShield', 'blackBurn', 'dcd', 'burst', 'slow', 'awk', 'bufT', 'counter', 'flash', 'flyT']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); this.launchT += dt; this.hitT += dt; if (this.hitT > 1.1 && !['hit', 'air', 'stun', 'frozen', 'down'].includes(this.state)) { this.hits = 0; this.hitDmg = 0; } this.en = Math.min(100, this.en + dt * (this.awk > 0 ? 13 : 5.5)); if (this.state !== 'block') this.guard = Math.min(100, this.guard + dt * 14); this.hpS = this.hitT > .5 ? damp(this.hpS, this.hp, 5, dt) : this.hpS; if (this.chill > 0) this.chill = Math.max(0, this.chill - dt * .28); if (this.shock > 0) this.shock = Math.max(0, this.shock - dt * .25); if (this.aura && (this.aura.t -= dt) <= 0) this.aura = null; if (this.inf && (this.inf.t -= dt) <= 0) this.inf = null; if ((this.key === 'viem' && this.awk > 0) || this.absShield > 0) { this.burn = 0; this.blackBurn = 0; this.slow = 0; } if (this.burn > 0) { this.burn -= dt; G.dot(this, 11 * dt); if (Math.random() < dt * 26) FX.flame(this.x + rnds(.25), this.y + rand(.3, 1.4), this.z + rnds(.25), 1, .1, [4, 1.2, .2], .5, 1.6); } if (this.blackBurn > 0) { G.dot(this, 26 * dt); if (Math.random() < dt * 36) FX.p(this.x + rnds(.35), this.y + rand(.2, 1.5), this.z + rnds(.35), rnds(.4), rand(1.4, 3.2), rnds(.4), { smoke: 1, k: 1, c: Math.random() < .7 ? [.03, .01, .05] : [2.4, .45, 4.2], s: .42, s1: .95, l: .55, a: .9 }); }
@@ -9088,11 +9090,11 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         G.activeBeams.push({ f, r, dmg, coreCol, glowCol, fx });
       }
     }
-    function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noKameSnd = false) {
+    function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noKameSnd = false, clip = 'castF') {
       let ch = 0, fired = 0, rel = 0, relT = 0; const maxCh = 10.0, aiHold = f.isAI ? rand(.45, 1.2) : 0;
       const orb = FX.orbMesh(glowCol, isSuper ? .36 : .24); orb.visible = false;
       SND.play('power', .9, f.x, 1.2); if (!noKameSnd) SND.kame(true);
-      f.start({ clip: 'castF', kind: 'skill', heavy: 1, armor: isSuper ? 1 : 0, dur: 15, hits: [], ev: [] });
+      f.start({ clip, kind: 'skill', heavy: 1, armor: isSuper ? 1 : 0, dur: 15, hits: [], ev: [] });
       FX.push(orb, maxCh + 1, (e, u, dt) => {
         const ks = !noKameSnd ? $('kameSFX') : null;
         if (fired || f.state !== 'atk') { if (!fired && ks) { ks.loop = false; ks.pause(); } e.dead = 1; return; }
@@ -9216,7 +9218,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       loi: [
         f => f.start({ clip: 'punchR', kind: 'skill', dur: .78, sp: 1.1, hits: [], ev: [0, 1, 2, 3, 4].map(i => [.12 + i * .12, (f, o) => { const a = f.to() + rnds(.12), m = FX.orbMesh(0xffd23f, .18); SND.play('zap', .5, f.x, 1.5); G.proj({ f, x: f.x + Math.sin(a) * .9, y: 1.2 + rnds(.2), z: f.z + Math.cos(a) * .9, vx: Math.sin(a) * 20, vz: Math.cos(a) * 20, r: .5, life: .8, mesh: m, h: { dmg: 22, kb: 1.8, st: .4, stun: .3, snd: 'hit' }, up(p) { FX.p(p.x, p.y, p.z, 0, 0, 0, { c: [4, 3, .6], s: .2, l: .15 }); } }); }]) }),
         (f, o) => f.start({ clip: 'tpPunch', kind: 'skill', heavy: 1, pass: 1, dur: .95, hits: [], ev: [[.04, f => { f.inv = .65; f.rig.ghost(0xffd23f, .35); FX.ring(f.x, 1.3, f.z, 0xffd23f, 1.4, .22); SND.play('zap', .7, f.x, 1.3); }], [.42, f => { const a = o.ang + PI; f.x = o.x + Math.sin(a) * 1.85; f.z = o.z + Math.cos(a) * 1.85; const R = Math.hypot(f.x, f.z); if (R > AR - 1) { f.x *= (AR - 1) / R; f.z *= (AR - 1) / R; } f.y = o.y; f.ang = f.to(); f.rig.ghost(0xffd23f, .4); FX.ring(f.x, 1.1, f.z, 0xffd23f, 1.8, .28); SND.play('zap', .8, f.x, 1.4); }], [.56, f => { SND.play('boom', .8, f.x, 1.25); G.shake(.35); kameBeam(f, 8.5, .42, .55, 58, 0xfff4a8, 0xffd23f, true); }]] }),
-        f => chargeKame(f, 2, 12, .32, .72, 22, true, 0xfff4a8, 0xffd23f, true)
+        f => chargeKame(f, 2, 12, .32, .72, 22, true, 0xfff4a8, 0xffd23f, true, 'kameF')
       ],
       // PICCOLO (han): Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e, Ma Thiểm
       han: [
@@ -9903,8 +9905,97 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
           G.area(f, tx, tz, 15.5, { dmg: 620, kb: 18, up: 16, st: 2.5, unb: 1, heavy: 1, stun: 1.8, ult: 1, yr: 18 });
         };
       },
-      // VEGETA: Final Flash
-      loi(f, o) { f.inv = 2.8; f.start({ clip: 'castUp', kind: 'ult', dur: 1.9, sp: .75, hits: [], ev: [] }); SND.play('power', 1.3, f.x, 1.1); FX.pillar(f.x, f.z, 0xffd23f, 1.4, 8, 1); G.later(.85, () => { f.start({ clip: 'castF', kind: 'ult', dur: 1.0, hits: [], ev: [] }); const q = f.dir(), x = f.x + q.x * 6, z = f.z + q.z * 6; SND.play('thunder', 1.2, f.x); SND.play('boom', 1.2, f.x); POST.flash(0xffe066, 1.1); POST.rb = 1.2; G.shake(1.8); for (let i = 0; i < 6; i++) { const p = v3(f.x + q.x * (1.5 + i * 2.1), 1.2, f.z + q.z * (1.5 + i * 2.1)); FX.ring(p.x, p.y, p.z, 0xffd23f, 2.4 + i * .25, .6, [PI / 2, f.ang, 0]); FX.explode(p.x, 1, p.z, 0xffd23f, 2.6); G.area(f, p.x, p.z, 2.9, { dmg: 65, kb: 6, up: 7, st: 1, unb: .5, heavy: 1, ult: 1, yr: 6, stun: .9, nohs: i < 5 }); } }); },
+      // VEGETA: Bay lên trời giơ 1 tay tạo quả cầu tím trong 4 giây rồi phi tới đối thủ
+      loi(f, o) {
+        f.inv = 5.2;
+        const startY = f.y;
+        f.start({ clip: 'oneHandUp', kind: 'ult', dur: 4.1, sp: 1, hits: [], ev: [] });
+        SND.play('roar', 1.15, f.x, 1.05);
+        SND.play('power', 1.25, f.x, 1.1);
+        FX.pillar(f.x, f.z, 0xb84dff, 1.4, 9, 1.1);
+
+        const orb = new THREE.Group();
+        const oCore = new THREE.Mesh(new THREE.SphereGeometry(.85, 22, 16), new THREE.MeshBasicMaterial({ color: 0x5d12d6 }));
+        const oAura = new THREE.Mesh(new THREE.SphereGeometry(1.18, 22, 16), new THREE.MeshBasicMaterial({ color: 0xc76bff, transparent: true, opacity: .78, blending: THREE.AdditiveBlending, depthWrite: false }));
+        orb.add(oCore, oAura);
+        let crackleT = 0;
+
+        FX.push(orb, 4.02, (e, u, dt) => {
+          f.ang = f.to();
+          if (u < .13) {
+            const k = 1 - Math.pow(1 - u / .13, 2);
+            f.y = startY + k * 6.2;
+          } else {
+            f.y = startY + 6.2 + Math.sin(u * 16) * .08;
+          }
+          f.vy = 0;
+          const hw = f.rig.handW && f.rig.handW.R ? f.rig.handW.R : v3(f.x, f.y + 2.45, f.z);
+          const ox = hw.x, oy = hw.y + .45 + u * .7, oz = hw.z;
+          orb.position.set(ox, oy, oz);
+          const sc = (.22 + u * 1.18) * (1 + Math.sin(u * 48) * .05);
+          orb.scale.setScalar(sc);
+          FX.aura(f, 0xb84dff, dt, 1.4 + u * .8);
+          crackleT -= dt;
+          if (crackleT <= 0) {
+            crackleT = .14;
+            const r = 1.4 + u * 1.4;
+            FX.bolt(v3(ox, oy, oz), v3(ox + (Math.random() - .5) * r, oy + (Math.random() - .5) * r, oz + (Math.random() - .5) * r), 0xe6a8ff, .09, .14, 1);
+            if (Math.random() < .6) SND.play('zap', .32, ox, 1.35);
+          }
+        });
+
+        // Sau 4 giây: phi quả cầu tím tới đối thủ và nổ tung tia sét tím
+        G.later(4.0, () => {
+          f.start({ clip: 'castF', kind: 'ult', dur: .55, sp: 1.15, hits: [], ev: [] });
+          const q = f.dir();
+          const hw = f.rig.handW && f.rig.handW.R ? f.rig.handW.R : v3(f.x, f.y + 2.45, f.z);
+          const sx = hw.x, sy = hw.y + 1.1, sz = hw.z;
+          const tx = o ? o.x : f.x + q.x * 7.5, tz = o ? o.z : f.z + q.z * 7.5;
+          SND.play('power', 1.35, sx, 1.25);
+
+          const dropY = f.y;
+          const dropDummy = new THREE.Object3D();
+          FX.push(dropDummy, .42, (e, u) => {
+            f.y = dropY * (1 - u);
+            f.vy = 0;
+          });
+
+          const shot = new THREE.Group();
+          const sCore = new THREE.Mesh(new THREE.SphereGeometry(1.05, 22, 16), new THREE.MeshBasicMaterial({ color: 0x5d12d6 }));
+          const sAura = new THREE.Mesh(new THREE.SphereGeometry(1.42, 22, 16), new THREE.MeshBasicMaterial({ color: 0xc76bff, transparent: true, opacity: .82, blending: THREE.AdditiveBlending, depthWrite: false }));
+          shot.add(sCore, sAura);
+          const flyDur = .32;
+          FX.push(shot, flyDur, (e, u) => {
+            shot.position.set(sx + (tx - sx) * u, sy + (1.0 - sy) * u, sz + (tz - sz) * u);
+            FX.p(shot.position.x, shot.position.y, shot.position.z, (Math.random() - .5) * 4, (Math.random() - .5) * 4, (Math.random() - .5) * 4, 0xd47bff, .28, .42);
+          });
+
+          G.later(flyDur, () => {
+            SND.play('boom', 1.45, tx, .86);
+            SND.play('thunder', 1.35, tx, 1.05);
+            SND.play('zap', .9, tx, 1.15);
+            POST.flash(0xb84dff, 1.1);
+            POST.rb = 1.25;
+            POST.shock(tx, 1.2, tz, 1.15);
+            G.shake(1.9);
+            FX.explode(tx, 1.0, tz, 0xb84dff, 4.0);
+            FX.ring(tx, .35, tz, 0xd47bff, 8.8, .72, [PI / 2, 0, 0]);
+            FX.ring(tx, .7, tz, 0xe6a8ff, 6.4, .56, [PI / 2, 0, 0]);
+
+            for (let i = 0; i < 14; i++) {
+              const ang = (i / 14) * PI2 + (Math.random() - .5) * .35;
+              const rad = 5.5 + Math.random() * 4.5;
+              const ey = .35 + Math.random() * 4.2;
+              FX.bolt(v3(tx, 1.1, tz), v3(tx + Math.cos(ang) * rad, ey, tz + Math.sin(ang) * rad), i % 2 === 0 ? 0xd47bff : 0xf0c4ff, .16, .34, 1);
+            }
+            for (let k = 0; k < 24; k++) {
+              const ang = Math.random() * PI2, spd = 5 + Math.random() * 9;
+              FX.p(tx, 1.0, tz, Math.cos(ang) * spd, 2 + Math.random() * 6, Math.sin(ang) * spd, 0xd47bff, .28, .65);
+            }
+            G.area(f, tx, tz, 8.5, { dmg: 340, kb: 14, up: 9, st: 1.5, unb: 1, heavy: 1, ult: 1, yr: 8, stun: 1.1 });
+          });
+        });
+      },
       // PICCOLO: Lựu Đạn Địa Ngục (Hellzone Grenade)
       han(f, o) { f.inv = 3; f.start({ clip: 'castUp', kind: 'ult', dur: 2.2, hits: [], ev: [] }); SND.play('power', 1.1, f.x, 1.3); const x = o.x, z = o.z; FX.telegraph(x, z, 4.2, 0x56d848, 1.6); for (let i = 0; i < 12; i++) G.later(i * .06, () => { const a = i / 12 * TAU, ox = x + Math.cos(a) * 3.4, oz = z + Math.sin(a) * 3.4, m = FX.orbMesh(0xb8ff5c, .26); SND.play('zap', .4, ox, 1.5); FX.push(m, 1.4 - i * .06, (e, u) => { const k = u > .65 ? ((u - .65) / .35) ** 2 : 0; m.position.set(lerp(ox, o.x, k), lerp(2.2 + (i % 3) * .5, o.y + 1, k), lerp(oz, o.z, k)); }); }); G.later(1.45, () => { FX.explode(o.x, 1, o.z, 0x56d848, 4.5, { sh: 1.9, vol: 1.3 }); FX.pillar(o.x, o.z, 0xb8ff5c, 2.4, 12, 1.1); POST.flash(0xb8ff5c, 1); POST.rb = 1.1; SND.play('boom', 1.3, o.x); G.area(f, o.x, o.z, 4.5, { dmg: 330, kb: 9, up: 10, st: 2, unb: .5, heavy: 1, ult: 1, yr: 8, stun: 1 }); }); },
       // NARUTO: Phong Độn - Rasenshuriken
@@ -10834,7 +10925,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         }
         else if (m.t === 'ult' && this.role === 'guest') {
           const f = G.fs[m.side]; if (!f) return;
-          if (f.key === 'uminh' && f.susanoo === 'full') ULTS.uminhFull(f, f.target); else G.startCine(f);
+          if (f.key === 'uminh' && f.susanoo === 'full') ULTS.uminhFull(f, f.target); else if (f.key === 'loi') { f.ang = f.to(); ULTS.loi(f, f.target); } else G.startCine(f);
         }
         else if (m.t === 'awk' && this.role === 'guest') {
           const f = G.fs[m.side]; if (!f) return; f.awkU = false; f.awaken(true);
