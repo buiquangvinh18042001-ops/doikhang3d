@@ -10302,7 +10302,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       pickH(k, sideOverride) { const side = sideOverride !== undefined ? sideOverride : this.sel; if (sideOverride === undefined && (side === 0 || (G.mode === 'online' && NET.role === 'guest' && side === 1)) && !AUTH.hasHero(k)) { UI.toast(`🔒 ${HEROES[k].name} chưa mở khóa! Vào Sự Kiện ở góc phải sảnh để quay mảnh mở khóa.`, 0xff8a4a); return; } const f = G.fs[side]; f.set(k); this.place(); f.set_('pose'); f.pclip = COMBO[f.wt][4]; f.pt = 0; const t0 = performance.now(); const an = () => { if (f.state !== 'pose' || G.state !== 'select') return; f.pt = (performance.now() - t0) / 1000; if (f.pt > clipLen(f.pclip) + .25) f.end(); else requestAnimationFrame(an); }; an(); if (side === 0) AUTH.save(); this.renderSel(); if (G.mode === 'online' && sideOverride === undefined) NET.send({ t: 'hero', side, k }); },
       go() { const mySide = G.mode === 'online' && NET.role === 'guest' ? 1 : 0; if (!AUTH.hasHero(G.fs[mySide].key)) G.fs[mySide].set('loi'); SND.play('gong', .8); if (G.mode === 'online') { if (NET.role !== 'host') return; NET.send({ t: 'go', h0: G.fs[0].key, h1: G.fs[1].key }); this.show(null); G.fs.forEach(f => f.hide = 0); G.startMatch(); } else if (G.mode === 'arcade') this.arcNext(); else { this.show(null); G.fs.forEach(f => f.hide = 0); G.startMatch(); } },
       arcNext() { const l = HK.filter(k => k !== G.fs[0].key); if (!G.arcI) { G.arcL = [...l.sort(() => Math.random() - .5), G.fs[0].key]; G.arcD = G.diff; } G.fs[1].set(G.arcL[G.arcI]); G.diff = Math.min(3, G.arcD + (G.arcI >= 4 ? 1 : 0)); G.setArena('top'); G.fs[1].hide = 0; this.show(null); G.startMatch(); this.toast(`TẦNG ${G.arcI + 1} / 6`); },
-      result() { G.state = 'res'; const arc = G.mode === 'arcade', win = G.coop ? (G.coopStage >= 5 && (G.fs[0].hp > 0 || (!G.fs[1].isAI && G.fs[1].hp > 0))) : G.wins[0] > G.wins[1]; const expRes = G.mode !== 'demo' ? AUTH.recordMatch(win, G.coop, G.fs[0]) : null; const reEl = $('resExp'); if (reEl) { if (expRes && expRes.gainedExp > 0) { reEl.style.display = 'block'; reEl.textContent = `+${expRes.gainedExp} EXP` + (expRes.leveledUp ? ` · 🎉 LÊN CẤP Lv.${expRes.lv}!` : ` · Lv.${expRes.lv} (${expRes.exp} EXP)`); } else { reEl.style.display = 'none'; } } $('rt').textContent = G.coop ? (win ? 'Chinh phục 5 Màn Quái & Boss Sasuke!' : `Thất bại ở Màn ${G.coopStage} / 5`) : arc && win && G.arcI >= 5 ? 'Chinh phục Tháp Vô Cực' : `${G.fs[win ? 0 : 1].H.name} chiến thắng`; $('rt').style.setProperty('--c', hex(G.coop ? (win ? 0xffd27a : 0xff3b2f) : G.fs[win ? 0 : 1].c)); $('rs').innerHTML = [['Sát thương', x => Math.round(x.stat.dmg)], ['Liên kích dài nhất', x => x.stat.maxC], ['Phản đòn', x => x.stat.parry], ['Phản ứng nguyên tố', x => x.stat.react]].map(([n, g]) => `<tr><td>${g(G.fs[0])}</td><th>${n}</th><td>${G.coop && G.mode !== 'online' ? '–' : g(G.fs[1])}</td></tr>`).join(''); $('rn').textContent = arc && win && G.arcI < 5 ? 'Lên tầng tiếp theo' : arc && win ? 'Về sảnh chính' : 'Đấu lại'; $('rn').onclick = () => { SND.play('ok', .7); if (arc && win) { G.arcI++; if (G.arcI > 5) { G.diff = G.arcD; this.menu(); } else this.arcNext(); } else { this.show(null); G.startMatch(); } }; this.show('res'); SND.music('menu'); }
+      result() { G.state = 'res'; const arc = G.mode === 'arcade', win = G.coop ? (G.coopStage >= 5 && (G.fs[0].hp > 0 || (!G.fs[1].isAI && G.fs[1].hp > 0))) : G.wins[0] > G.wins[1]; const expRes = G.mode !== 'demo' ? AUTH.recordMatch(win, G.coop, G.fs[0]) : null; const reEl = $('resExp'); if (reEl) { if (expRes && expRes.gainedExp > 0) { reEl.style.display = 'block'; reEl.textContent = `+${expRes.gainedExp} EXP` + (expRes.leveledUp ? ` · 🎉 LÊN CẤP Lv.${expRes.lv}!` : ` · Lv.${expRes.lv} (${expRes.exp} EXP)`); } else { reEl.style.display = 'none'; } } $('rt').textContent = G.coop ? (win ? `Chinh phục 5 Màn Quái & Boss ${['Piccolo', 'Orochimaru', 'Sasuke'][G.coopDiff || 0]}!` : `Thất bại ở Màn ${G.coopStage} / 5`) : arc && win && G.arcI >= 5 ? 'Chinh phục Tháp Vô Cực' : `${G.fs[win ? 0 : 1].H.name} chiến thắng`; $('rt').style.setProperty('--c', hex(G.coop ? (win ? 0xffd27a : 0xff3b2f) : G.fs[win ? 0 : 1].c)); $('rs').innerHTML = [['Sát thương', x => Math.round(x.stat.dmg)], ['Liên kích dài nhất', x => x.stat.maxC], ['Phản đòn', x => x.stat.parry], ['Phản ứng nguyên tố', x => x.stat.react]].map(([n, g]) => `<tr><td>${g(G.fs[0])}</td><th>${n}</th><td>${G.coop && G.mode !== 'online' ? '–' : g(G.fs[1])}</td></tr>`).join(''); $('rn').textContent = arc && win && G.arcI < 5 ? 'Lên tầng tiếp theo' : arc && win ? 'Về sảnh chính' : 'Đấu lại'; $('rn').onclick = () => { SND.play('ok', .7); if (arc && win) { G.arcI++; if (G.arcI > 5) { G.diff = G.arcD; this.menu(); } else this.arcNext(); } else { this.show(null); G.startMatch(); } }; this.show('res'); SND.music('menu'); }
     };
     const DIFFS = ['Tập sự', 'Cao thủ', 'Tông sư', 'Ma thần'];
     const MOBS = {
@@ -10391,12 +10391,13 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       spawn(tp, x, z, dm, id) {
         const mid = id || this.nextId++;
         if (tp === 'boss') {
-          const m = new Fighter('uminh', 2);
+          const bk = ['han', 'phong', 'uminh'][G.coopDiff || 0] || 'han';
+          const m = new Fighter(bk, 2);
           m.reset();
-          m.id = mid; m.tp = 'boss'; m.name = 'BOSS SASUKE';
+          m.id = mid; m.tp = 'boss'; m.name = `BOSS ${HEROES[bk].name.toUpperCase()}`;
           m.x = x; m.z = z; m.h = 2.5;
           m.hp = m.max = m.hpS = Math.round(1850 * dm);
-          m.H = { ...HEROES.uminh, pow: dm };
+          m.H = { ...HEROES[bk], pow: dm };
           m.isAI = true; m.isBoss = true;
           m.rig.root.scale.setScalar(1.25);
           m.rig.root.position.set(x, 0, z);
@@ -10492,7 +10493,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         if (!this.list.length && !this.clearing) {
           this.clearing = 1;
           if (G.coopStage >= 5) {
-            UI.big('CHIẾN THẮNG! ĐÃ HẠ BOSS SASUKE!', 0xffd27a);
+            UI.big(`CHIẾN THẮNG! ĐÃ HẠ BOSS ${['PICCOLO', 'OROCHIMARU', 'SASUKE'][G.coopDiff || 0]}!`, 0xffd27a);
             G.later(2.0, () => G.endRound(G.fs[0]));
           } else {
             UI.big(`HOÀN THÀNH MÀN ${G.coopStage}!`, 0x58e8ff);
