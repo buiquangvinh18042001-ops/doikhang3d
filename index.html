@@ -10257,7 +10257,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       const I = Input.blank(), A = f.ai, o = f.opp, d = f.dist; if (G.lock || (G.train && f.side === 1)) return I; A.t -= dt; A.hold = (A.hold || 0) - dt; A.lt = (A.lt || 0) - dt; const sk = [.25, .5, .75, .95][lv], R = Math.random; const q = f.to(), fx = Math.sin(q), fz = Math.cos(q);
       const near = G.projs.some(p => p.f === o && Math.hypot(p.x - f.x, p.z - f.z) < 3.4), threat = (o.state === 'atk' && d < 3.6 && o.A.hits.length && o.at < o.A.hits.at(-1).t + .02) || near;
       if (threat && !A.re) { A.re = 1; const r = R(); if (r < sk * .62) A.hold = rand(.25, .55); else if (r < sk * .85) { const s = R() < .5 ? 1 : -1; I.x = fz * s; I.z = -fx * s; I.dash = 1; return I; } } if (!threat) A.re = 0; if (A.hold > 0) { I.block = 1; return I; }
-      if (['hit', 'air'].includes(f.state) && f.hits > 4 && f.en > 45 && R() < dt * 2.4 * sk) { I.dash = 1; return I; } if (f.state === 'frozen') { I.light = R() < sk * .25; return I; } if (f.hp < f.max * .38 && !f.awkU && R() < dt * 2) { I.awk = 1; return I; } if (f.rage >= 100 && f.canAct && o.state !== 'down' && d < 9 && R() < dt * (.7 + sk * 1.6)) { I.ult = 1; return I; }
+      if (['hit', 'air'].includes(f.state) && f.hits > 4 && f.en > 45 && R() < dt * 2.4 * sk) { I.dash = 1; return I; } if (f.state === 'frozen') { I.light = R() < sk * .25; return I; } if (f.hp < f.max * (f.isBoss ? .55 : .38) && !f.awkU && R() < dt * (f.isBoss ? 4 : 2)) { I.awk = 1; return I; } if (f.rage >= 100 && f.canAct && o.state !== 'down' && d < (f.isBoss ? 13 : 9) && R() < dt * (.7 + sk * 1.6)) { I.ult = 1; return I; }
       if (o.state === 'air' && o.launchT < .6 && d < 4 && R() < dt * 9 * sk) { I.jump = 1; return I; } if (!f.grounded) { if (d < 3 && R() < dt * 12) I.light = 1; return I; } if (f.state === 'atk') { if (f.A.kind === 'light' && d < f.H.reach + 1.2 && A.lt <= 0) { A.lt = .06; const r = R(); if (r < .5 + sk * .5) I[r < .1 * sk && f.combo > 2 ? 'heavy' : r > .93 - sk * .1 && f.combo > 2 ? 's' + (R() * 3 | 0) : 'light'] = 1; } return I; }
       if (A.t <= 0) { A.t = rand(.12, .5) * (1.45 - sk); A.str = R() < .4 ? (R() < .5 ? 1 : -1) : 0; A.mode = R() < .1 ? 'back' : 'go'; if (d > 7 && f.en < 40 && R() < .5) { A.mode = 'charge'; A.t = rand(.6, 1.2); } for (const i of [0, 1, 2].sort(() => R() - .5)) { const S = f.H.sk[i]; if (f.cds[i] <= 0 && f.en >= S[1] && d >= S[3] && d <= S[4] && o.state !== 'down' && R() < .2 + sk * .34) { I['s' + i] = 1; I.x = fx; I.z = fz; return I; } } if (d < f.H.reach + .9 && o.state !== 'down') { const r = R(); if (r < .2) { I.heavy = 1; if (R() < .45 || o.state === 'block') { I.x = fx; I.z = fz; } return I; } if (r < .55 + sk * .4) { I.light = 1; return I; } } else if (d > 5 && R() < .3 * sk + .1) { I.dash = 1; I.x = fx; I.z = fz; return I; } if (d < 3 && R() < .05) I.jump = 1; }
       const orb = G.orbs.find(o => Math.hypot(o.m.position.x - f.x, o.m.position.z - f.z) < 5); if (orb && lv > 0) { const a = Math.atan2(orb.m.position.x - f.x, orb.m.position.z - f.z); I.x = Math.sin(a); I.z = Math.cos(a); return I; } if (A.mode === 'charge') { I.charge = d > 4.5 ? 1 : 0; return I; } const g = A.mode === 'back' ? -1 : d > f.H.reach * .85 ? 1 : 0, s = d < 6 ? A.str || 0 : 0; I.x = fx * g + fz * s * .8; I.z = fz * g - fx * s * .8; if (o.state === 'down' && d < 2.5) { I.x = -fx; I.z = -fz; } return I;
@@ -10510,9 +10510,11 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
           m.opp = tgt;
           if (m.isBoss) {
             const lv = [1, 2, 3][G.coopDiff || 0];
+            m.en = Math.min(100, m.en + dt * 6);
+            m.rage = Math.min(100, m.rage + dt * 3.5);
             m.update(dt, aiThink(m, dt, lv));
             if (m.hp <= 0 && !m.dead) {
-              FX.explode(m.x, m.y + 1, m.z, 0x8a38ff, 3.5);
+              FX.explode(m.x, m.y + 1, m.z, m.c || 0x8a38ff, 3.5);
               m.rig.remove();
               if (m.hpEl) m.hpEl.remove();
               m.dead = 1;
@@ -11146,12 +11148,12 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         const oldLv = this.calcLevel(this.stats.exp || 0);
         if (win) {
           this.stats.wins = (this.stats.wins || 0) + 1;
-          if (isCoop) {
-            this.stats.coopWins = (this.stats.coopWins || 0) + 1;
-            gainedExp = 10 + Math.floor(Math.random() * 11);
-            this.stats.exp = (this.stats.exp || 0) + gainedExp;
-          }
+          if (isCoop) this.stats.coopWins = (this.stats.coopWins || 0) + 1;
+          gainedExp = isCoop ? (10 + Math.floor(Math.random() * 11)) : (8 + Math.floor(Math.random() * 8));
+        } else {
+          gainedExp = isCoop ? (4 + Math.floor(Math.random() * 5)) : (3 + Math.floor(Math.random() * 4));
         }
+        this.stats.exp = (this.stats.exp || 0) + gainedExp;
         const newLv = this.calcLevel(this.stats.exp || 0);
         this.stats.lv = newLv;
         leveledUp = newLv > oldLv;
