@@ -2215,7 +2215,8 @@ LÀM
       color: rgba(242, 236, 224, .78)
     }
 
-    #authLogoutBtn {
+    #authLogoutBtn,
+    #authExportBtn {
       padding: 7px 12px;
       font-size: 13px;
       border-radius: 6px;
@@ -2223,6 +2224,16 @@ LÀM
       background: rgba(180, 35, 30, .35);
       color: #ffd5cc;
       cursor: pointer
+    }
+
+    #authExportBtn {
+      border-color: rgba(80, 195, 255, .55);
+      background: rgba(25, 115, 175, .35);
+      color: #d6f1ff
+    }
+
+    #authExportBtn:hover {
+      background: rgba(35, 145, 215, .6)
     }
 
     #authLogoutBtn:hover {
@@ -2400,6 +2411,78 @@ LÀM
 
     #authSubmit:hover {
       filter: brightness(1.1)
+    }
+
+    #authSyncBtn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(90, 200, 255, .45);
+      background: rgba(20, 90, 145, .35);
+      color: #bfe8ff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    #authSyncBtn:hover {
+      background: rgba(30, 120, 190, .55)
+    }
+
+    #authSyncWrap {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(10, 16, 28, .75);
+      border: 1px solid rgba(90, 200, 255, .28)
+    }
+
+    #authSyncWrap.on {
+      display: block
+    }
+
+    #authSyncCode {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 58px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      background: rgba(0, 0, 0, .45);
+      color: #f4efe4;
+      font-size: 12px;
+      resize: vertical
+    }
+
+    .auth-sync-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center
+    }
+
+    #authSyncApply {
+      flex: 1;
+      padding: 9px;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(135deg, #2fb8ff, #1577d2);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    #authSyncFileLbl {
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      background: rgba(255, 255, 255, .08);
+      color: #f4efe4;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap
     }
 
     .hc {
@@ -3100,6 +3183,7 @@ LÀM
         <div class="mu-exp"><i id="menuUserExpFill"></i><span id="menuUserExpText">0 / 100 EXP</span></div>
         <span id="menuUserStats">0 trận · 0 thắng</span>
       </div>
+      <button id="authExportBtn" title="Sao lưu & chuyển dữ liệu tài khoản sang máy khác">Chuyển máy</button>
       <button id="authLogoutBtn">Đăng xuất</button>
     </div>
     <div>
@@ -3223,6 +3307,15 @@ LÀM
       </div>
       <div id="authMsg"></div>
       <button type="button" id="authSubmit">Đăng nhập vào game</button>
+      <button type="button" id="authSyncBtn">Chuyển dữ liệu từ máy cũ</button>
+      <div id="authSyncWrap">
+        <textarea id="authSyncCode" placeholder="Dán mã chuyển máy (DK3D:...) từ máy cũ vào đây"></textarea>
+        <div class="auth-sync-row">
+          <label id="authSyncFileLbl" for="authSyncFile">Chọn file sao lưu</label>
+          <input id="authSyncFile" type="file" accept=".json,.txt" style="display:none">
+          <button type="button" id="authSyncApply">Khôi phục & Vào game</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="screen pn" id="events">
@@ -11436,7 +11529,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         const key = this.norm(u);
         if (!key || !p) return this.setMsg('Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.');
         const all = this.loadAll(), acc = all[key];
-        if (!acc) return this.setMsg('Tài khoản không tồn tại.');
+        if (!acc) return this.setMsg('Tài khoản chưa có trên máy này. Hãy bấm "Chuyển dữ liệu từ máy cũ" bên dưới để khôi phục từ máy cũ!');
         if (acc.pass !== p) return this.setMsg('Mật khẩu không chính xác.');
         this.user = key;
         localStorage.setItem(this.SESS, key);
@@ -11460,12 +11553,80 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         if (this.mode === 'up') this.register(u, p, p2);
         else this.login(u, p);
       },
+      exportAccount() {
+        this.save();
+        if (!this.user) return;
+        const all = this.loadAll(), acc = all[this.user];
+        if (!acc) return;
+        const payload = { v: 1, key: this.user, acc };
+        const json = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const code = 'DK3D:' + btoa(bin);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => { });
+        }
+        try {
+          const blob = new Blob([json], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${(acc.displayName || this.user).replace(/[^\p{L}\p{N}_-]+/gu, '_')}_backup.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (e) { }
+        UI.toast('Đã sao chép Mã chuyển máy & tải file sao lưu tài khoản!');
+      },
+      importAccount(rawText) {
+        const s = (rawText || '').trim();
+        if (!s) return this.setMsg('Vui lòng dán mã chuyển máy hoặc chọn file sao lưu.');
+        try {
+          let jsonStr = s;
+          if (s.startsWith('DK3D:')) {
+            const bin = atob(s.slice(5).trim());
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            jsonStr = new TextDecoder().decode(bytes);
+          }
+          const parsed = JSON.parse(jsonStr);
+          if (!parsed || !parsed.key || !parsed.acc || !parsed.acc.data) {
+            return this.setMsg('Mã hoặc file sao lưu không hợp lệ.');
+          }
+          const key = this.norm(parsed.key);
+          const all = this.loadAll();
+          all[key] = { ...parsed.acc, data: { ...this.defData(key === this.ADMIN_KEY), ...parsed.acc.data } };
+          this.saveAll(all);
+          this.user = key;
+          localStorage.setItem(this.SESS, key);
+          this.applyData(all[key].data);
+          this.setMsg('Khôi phục dữ liệu từ máy cũ thành công!', true);
+          SND.play('ok', .7);
+          $('authSyncWrap').classList.remove('on');
+          this.enterAfterAuth();
+        } catch (e) {
+          this.setMsg('Không đọc được dữ liệu sao lưu. Hãy kiểm tra lại mã hoặc file.');
+        }
+      },
       bindUI() {
         this.loadAll();
         $('authTabIn').onclick = () => { SND.play('tick', .5); this.setMode('in'); };
         $('authTabUp').onclick = () => { SND.play('tick', .5); this.setMode('up'); };
         $('authSubmit').onclick = () => this.submit();
         $('authLogoutBtn').onclick = () => { SND.play('ok', .6); this.logout(); };
+        if ($('authExportBtn')) $('authExportBtn').onclick = () => { SND.play('ok', .6); this.exportAccount(); };
+        if ($('authSyncBtn')) $('authSyncBtn').onclick = () => { SND.play('tick', .5); $('authSyncWrap').classList.toggle('on'); };
+        if ($('authSyncApply')) $('authSyncApply').onclick = () => this.importAccount($('authSyncCode').value);
+        if ($('authSyncFile')) $('authSyncFile').onchange = e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const fr = new FileReader();
+          fr.onload = () => this.importAccount(String(fr.result || ''));
+          fr.readAsText(file);
+          e.target.value = '';
+        };
         ['authUser', 'authPass', 'authPass2'].forEach(id => {
           $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); this.submit(); } });
         });
