@@ -10396,7 +10396,8 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
           m.reset();
           m.id = mid; m.tp = 'boss'; m.name = `BOSS ${HEROES[bk].name.toUpperCase()}`;
           m.x = x; m.z = z; m.h = 2.5;
-          m.hp = m.max = m.hpS = Math.round(1850 * dm);
+          const bossBaseHp = [1150, 1400, 1850][G.coopDiff || 0] || 1150;
+          m.hp = m.max = m.hpS = Math.round(bossBaseHp * dm);
           m.H = { ...HEROES[bk], pow: dm };
           m.isAI = true; m.isBoss = true;
           m.rig.root.scale.setScalar(1.25);
