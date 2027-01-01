@@ -9044,30 +9044,31 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
         if (tk <= 0 && u < .85) { tk = .18; G.melee(f, { r: L + 1.5, arc: .65, dmg, kb: 4, up: 2, st: .6, heavy: 1, stun: .45, yr: 3.4, snd: 'boom' }); }
       });
     }
-    function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol = 0xe6f9ff, glowCol = 0x38b6ff) {
+    function chargeKame(f, idx, baseLen, baseR, baseDur, baseDmg, isSuper, coreCol = 0xe6f9ff, glowCol = 0x38b6ff, noKameSnd = false) {
       let ch = 0, fired = 0, rel = 0, relT = 0; const maxCh = 10.0, aiHold = f.isAI ? rand(.45, 1.2) : 0;
       const orb = FX.orbMesh(glowCol, isSuper ? .36 : .24); orb.visible = false;
-      SND.play('power', .9, f.x, 1.2); SND.kame(true);
+      SND.play('power', .9, f.x, 1.2); if (!noKameSnd) SND.kame(true);
       f.start({ clip: 'castF', kind: 'skill', heavy: 1, armor: isSuper ? 1 : 0, dur: 15, hits: [], ev: [] });
       FX.push(orb, maxCh + 1, (e, u, dt) => {
-        const ks = $('kameSFX');
+        const ks = !noKameSnd ? $('kameSFX') : null;
         if (fired || f.state !== 'atk') { if (!fired && ks) { ks.loop = false; ks.pause(); } e.dead = 1; return; }
         const curT = (ks && !ks.paused) ? ks.currentTime : ch;
-        orb.visible = ch >= 2.8 && curT >= 2.8;
+        orb.visible = noKameSnd ? ch >= .2 : (ch >= 2.8 && curT >= 2.8);
         if (!orb.visible) return;
-        const h = f.rig.handW.R, s = .35 + Math.min(1, (curT - 2.8) / 4.5) * 2.1;
+        const h = f.rig.handW.R, s = noKameSnd ? (.25 + Math.min(1, ch / 3) * 1.1) : (.35 + Math.min(1, (curT - 2.8) / 4.5) * 2.1);
         orb.position.copy(h); orb.scale.setScalar(s); orb.rotation.y += dt * 8;
         FX.light(h.x, h.y, h.z, glowCol, 35 * s, 9);
       });
       const shoot = () => {
         fired = 1; f.scr = null; f.at = .26; f.A.dur = 4.15;
         const c = Math.min(5.0, ch), m = 1 + c * .45;
+        const beamCore = noKameSnd ? coreCol : 0x3898ff, beamGlow = noKameSnd ? glowCol : 0x0055ff, ringCol = noKameSnd ? glowCol : 0x1e78ff;
         SND.play('boom', 1.1, f.x, isSuper ? .9 : 1.05);
-        if (isSuper || c > 1) { SND.play('thunder', .7, f.x); POST.flash(0x1e78ff, .22 + Math.min(.28, c * .06)); }
+        if (isSuper || c > 1) { SND.play('thunder', .7, f.x); POST.flash(ringCol, .22 + Math.min(.28, c * .06)); }
         G.shake(.45 + Math.min(1, c * .2));
         const q = f.dir();
-        FX.ring(f.x + q.x * 1.0, 1.15, f.z + q.z * 1.0, 0x1e78ff, 1.8 + c * .5, .4, [PI / 2, f.ang, 0]);
-        kameBeam(f, baseLen * (1.3 + c * .25), baseR * (2.6 + c * .55), 4.0, Math.round(baseDmg * m), 0x3898ff, 0x0055ff, true);
+        FX.ring(f.x + q.x * 1.0, 1.15, f.z + q.z * 1.0, ringCol, 1.8 + c * .5, .4, [PI / 2, f.ang, 0]);
+        kameBeam(f, baseLen * (1.3 + c * .25), baseR * (2.6 + c * .55), 4.0, Math.round(baseDmg * m), beamCore, beamGlow, true);
       };
       f.scr = dt => {
         if (fired) return;
@@ -9079,13 +9080,13 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
           return;
         }
         ch += dt; f.at = Math.min(f.at, .15);
-        const ks = $('kameSFX');
+        const ks = !noKameSnd ? $('kameSFX') : null;
         FX.aura(f, glowCol, dt, .8 + Math.min(2, ch * .4));
         if (Math.random() < dt * 16) FX.p(f.x + rnds(2), 1.1 + rnds(.8), f.z + rnds(2), 0, 1.5, 0, { c: hdr(glowCol, 3.2), s: .3, l: .3 });
         const held = f.isAI ? ch < aiHold : (f.inp && f.inp.skH && f.inp.skH[idx]);
         if ((!held && ch >= .02) || ch >= maxCh) {
           if (ks) { ks.loop = false; if (ch < 8.0) { ks.pause(); ks.currentTime = 0; } }
-          SND.kameFire();
+          if (!noKameSnd) SND.kameFire();
           if (ch < 9.0 && !held) { rel = 1; relT = 0; } else shoot();
         }
       };
@@ -9171,7 +9172,7 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,y));c=
       loi: [
         f => f.start({ clip: 'punchR', kind: 'skill', dur: .78, sp: 1.1, hits: [], ev: [0, 1, 2, 3, 4].map(i => [.12 + i * .12, (f, o) => { const a = f.to() + rnds(.12), m = FX.orbMesh(0xffd23f, .18); SND.play('zap', .5, f.x, 1.5); G.proj({ f, x: f.x + Math.sin(a) * .9, y: 1.2 + rnds(.2), z: f.z + Math.cos(a) * .9, vx: Math.sin(a) * 20, vz: Math.cos(a) * 20, r: .5, life: .8, mesh: m, h: { dmg: 22, kb: 1.8, st: .4, stun: .3, snd: 'hit' }, up(p) { FX.p(p.x, p.y, p.z, 0, 0, 0, { c: [4, 3, .6], s: .2, l: .15 }); } }); }]) }),
         f => f.start({ clip: 'castUp', kind: 'skill', heavy: 1, dur: .72, hits: [], ev: [[.08, f => { SND.play('power', .7, f.x, 1.5); FX.sphere(f.x, 1.4, f.z, 0x4fc8ff, .5, .28); }], [.34, (f, o) => { const a = f.to(), m = FX.orbMesh(0x4fc8ff, .52); SND.play('boom', .8, f.x, 1.2); G.proj({ f, x: f.x + Math.sin(a), y: 1.35, z: f.z + Math.cos(a), vx: Math.sin(a) * 14, vz: Math.cos(a) * 14, r: 1.1, life: 1.1, mesh: m, h: { dmg: 112, kb: 10, up: 7, st: 1, heavy: 1, stun: .75, snd: 'boom' }, up(p) { FX.p(p.x, p.y, p.z, rnds(1), rnds(1), rnds(1), { c: [.7, 2.4, 4.5], s: .4, l: .25 }); }, end(p) { FX.explode(p.x, Math.max(.5, p.y), p.z, 0x4fc8ff, 3.2, { sh: 1 }); POST.shock(p.x, .5, p.z, .8); } }); }]] }),
-        f => chargeKame(f, 2, 17, .56, .78, 28, true)
+        f => chargeKame(f, 2, 12, .32, .72, 22, true, 0xfff4a8, 0xffd23f, true)
       ],
       // PICCOLO (han): Ma Quán Quang Sát Pháo, Hộ Thể Ba-ri-e, Ma Thiểm
       han: [
